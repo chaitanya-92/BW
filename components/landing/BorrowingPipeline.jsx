@@ -37,8 +37,7 @@ export default function BorrowingPipeline({ onOpenTour }) {
             <Reveal className="bc-eyebrow"><GitBranch size={15}/> THE BORROWER'S COPILOT WORKFLOW</Reveal>
             <Reveal as="h2">Small steps. <em>Better borrowing decisions.</em></Reveal>
             <Reveal as="p">Explore how the assessment moves from your financial profile to affordability and repayment insights. Select any stage to learn more.</Reveal>
-          </div>}
-            text="Watch your practice turn into progress. Select any stage to see how the journey works."/>
+          </div>
         </div>
         <ScaleReveal delay={.22}><Panel
           className={'ml-pipeline-surface' + (visible && !reduced ? ' ml-pipeline-running' : '')}
