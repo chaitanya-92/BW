@@ -4,7 +4,7 @@ MCA mini-project · Next.js, React, TypeScript, Tailwind CSS, DaisyUI, Motion an
 
 ## Local setup
 
-Requirements: Node.js 22, npm, Python 3.11+ and curl. From the repository root:
+Requirements: Node.js 22, npm, Python 3.11–3.13 (3.12 recommended) and curl. From the repository root:
 
 ```sh
 npm install
@@ -12,6 +12,12 @@ npm run dev:full
 ```
 
 Open http://localhost:3000. The script creates a Python virtual environment, installs dependencies, applies migrations (including example personas), starts Django on port 8000 and launches Next.js on port 3000. Stop both with Control+C. The default local database is SQLite for portability.
+
+### Python compatibility on macOS
+
+If pip reports no matching distribution for Django 5.2, your existing virtual environment may be using an old Python interpreter. Install a supported interpreter with `brew install python@3.12`, then rerun `npm run dev:full`. The script finds a compatible Python, backs up an incompatible virtual environment and creates a new one without touching the SQLite database or project source. Set `BC_PYTHON` to a supported executable's full path if needed.
+
+A Next.js API response of 503 usually means Django is unavailable. Check `http://127.0.0.1:8000/api/health/` and start the complete application rather than only `npm run dev`.
 
 ## PostgreSQL
 
