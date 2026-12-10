@@ -36,7 +36,13 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     const output = new Headers({ "Cache-Control": "no-store" });
     if (path.join("/") === "auth/google/callback") {
       const location = response.headers.get("location");
-      if (location && /^\/(?:login\?google=(?:invalid|cancelled|existing|unavailable)|dashboard\?google=success)$/.test(location)) output.set("Location",location);
+      if (
+        location &&
+        /^\/(?:login\?google=(?:invalid|cancelled|existing|unavailable)|dashboard\?google=success)$/.test(
+          location,
+        )
+      )
+        output.set("Location", location);
     }
     const type = response.headers.get("content-type");
     if (type) output.set("content-type", type);

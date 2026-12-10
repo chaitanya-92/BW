@@ -138,10 +138,13 @@ function Chrome({
     };
   }, [path]);
   useEffect(() => {
-    if (path === "/dashboard" && new URLSearchParams(window.location.search).get("google") === "success") {
+    if (
+      path === "/dashboard" &&
+      new URLSearchParams(window.location.search).get("google") === "success"
+    ) {
       clearGuestResult();
       notify("Signed in with Google.");
-      window.history.replaceState(null,"","/dashboard");
+      window.history.replaceState(null, "", "/dashboard");
     }
   }, [path]);
   async function signOut() {
