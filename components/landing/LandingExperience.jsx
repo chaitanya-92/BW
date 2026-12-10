@@ -17,7 +17,7 @@ import { Footer } from "../shell";
 import { HeroAction, AnimatedMetric } from "../landing-effects";
 import GradientText from "../reactbits/GradientText";
 import Strands from "../reactbits/Strands";
-import CircularCarousel from "../reactbits/CircularCarousel/CircularCarousel";
+import BorrowerSpotlight from "./BorrowerSpotlight";
 import VocabularyInfiniteMenu from "../reactbits/VocabularyInfiniteMenu";
 import ElasticSlider from "../reactbits/ElasticSlider";
 import LandingHeader from "./LandingHeader";
@@ -31,48 +31,6 @@ import BorrowingLogoLoop from "./BorrowingLogoLoop";
 import BorrowingPipeline from "./BorrowingPipeline";
 import { features, glossary } from "./landing-data";
 
-const personas = [
-  {
-    title: "Salaried engineer",
-    subtitle: "Stable monthly income",
-    initial: "SE",
-    color: "#2D705A",
-  },
-  {
-    title: "Self-employed trader",
-    subtitle: "Documented business income",
-    initial: "ST",
-    color: "#697D4C",
-  },
-  { title: "Gig worker", subtitle: "Variable income sources", initial: "GW", color: "#36755E" },
-  {
-    title: "Education borrower",
-    subtitle: "Planning study costs",
-    initial: "ED",
-    color: "#52665C",
-  },
-  {
-    title: "Household borrower",
-    subtitle: "Existing financial obligations",
-    initial: "HH",
-    color: "#34483C",
-  },
-];
-const personaCards = personas.map((p) => ({
-  ...p,
-  alt: p.title,
-  src:
-    "data:image/svg+xml;charset=utf-8," +
-    encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" rx="20" fill="#EAF0E8"/><circle cx="200" cy="117" r="65" fill="' +
-        p.color +
-        '"/><text x="200" y="133" text-anchor="middle" font-family="sans-serif" font-size="46" fill="white">' +
-        p.initial +
-        '</text><path d="M100 216h200M130 234h140" stroke="' +
-        p.color +
-        '" stroke-width="5" stroke-linecap="round" opacity=".4"/></svg>',
-    ),
-}));
 const faqs = [
   [
     "Does this approve my loan?",
@@ -325,26 +283,9 @@ export default function LandingExperience() {
             <Intro
               kicker="BORROWER SCENARIOS"
               title="Different borrowers. Different circumstances."
-              description="Rotate the carousel to explore illustrative borrower profiles. These are not real customers or testimonials."
+              description="Select a borrower profile to explore their financial situation, repayment priorities and the questions that matter. All scenarios are illustrative."
             />
-            <div className="bc-panel bc-carousel-wrap">
-              <CircularCarousel
-                items={personaCards}
-                preset="orbit"
-                cardWidth={175}
-                aspectRatio={1.3}
-                gap={18}
-                autoplay={false}
-                captions
-                innerShade={0.08}
-                depthFade={0.2}
-                fadeColor="#1B2F28"
-                onItemClick={() => router.push("/personas")}
-              />
-            </div>
-            <Link href="/personas" className="btn btn-outline btn-sm mt-4">
-              Explore persona screens <ArrowRight size={15} />
-            </Link>
+            <BorrowerSpotlight />
           </section>
           <section className="bc-section">
             <Intro

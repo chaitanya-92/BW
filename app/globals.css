@@ -3,6 +3,7 @@
 @import "./landing-navigation.css";
 @import "./landing-experience.css";
 @import "./borrowing-workflow.css";
+@import "./borrower-spotlight.css";
 @plugin "daisyui" {
   themes: false;
 }

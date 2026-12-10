@@ -25,3 +25,7 @@ Run `npm run format` to format all application sources consistently, `npm run fo
 ## Landing motion migration
 
 Munnicato source components: GradientText, Magnet, CountUp, Strands, CircularCarousel, LandingMotion, LandingMotionBits, PremiumMotion and StudioMotionPolicy. Borrowing-specific adaptations: floating LandingHeader, MagicBentoGrid, parallax concepts, glossary wheel, ElasticSlider and seven-step walkthrough. Carousel images are local generated SVG illustrations; no external stock images. All financial preview values are illustrative. Backend scope remains pending.
+
+## Borrower profile explorer
+
+The landing page now uses React Bits SpotlightCard (https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/SpotlightCard) instead of the circular carousel. Five selectable fictional profiles show monthly budget inputs and cash remaining before a new loan. The original carousel source remains available but is not rendered on the landing page.

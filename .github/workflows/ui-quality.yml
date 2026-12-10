@@ -18,7 +18,9 @@ jobs:
           node-version: 22
       - run: npm install
       - name: Format repository source
-        run: npm run format
+        run: |
+          npm run format
+          npm run format
       - name: Commit formatting changes
         if: github.ref == 'refs/heads/main'
         run: |
