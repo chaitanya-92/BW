@@ -469,3 +469,6 @@
     border-radius: 0;
   }
 }
+
+/* Grid item must not exceed its inset content area. */
+.bc-workspace-chrome .bc-workspace { width: auto; max-width: 100%; box-sizing: border-box; }

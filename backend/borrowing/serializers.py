@@ -1,3 +1,4 @@
+from math import isfinite
 from rest_framework import serializers
 
 class AssessmentInput(serializers.Serializer):
@@ -28,6 +29,9 @@ class AssessmentInput(serializers.Serializer):
     shock = serializers.BooleanField(required=False)
 
     def validate(self, data):
+        for key, value in data.items():
+            if isinstance(value, float) and not isfinite(value):
+                raise serializers.ValidationError({key: "Enter a finite number."})
         if data["employment"] == "Self-employed" and "itr" not in data:
             raise serializers.ValidationError({"itr": "Enter documented monthly income (zero if unavailable)."})
         if data["employment"] == "Gig / informal":

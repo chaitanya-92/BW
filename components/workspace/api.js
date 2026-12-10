@@ -1,3 +1,4 @@
+/** @param {string} path @param {{ method?: string, data?: unknown }} [options] */
 export async function api(path, { method = "GET", data } = {}) {
   const headers = { Accept: "application/json" };
   if (method !== "GET") {
