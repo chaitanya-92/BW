@@ -258,3 +258,27 @@ def report_pdf(request):
     response["Content-Disposition"]='attachment; filename="borrower-assessment.pdf"'
     response["Cache-Control"]="no-store"
     return response
+
+
+@api_view(["GET","POST"])
+@permission_classes([IsAdminUser])
+def manage_personas(request):
+    if request.method=="POST":
+        data=request.data
+        name,description,active=data.get("name"),data.get("description"),data.get("active")
+        if not isinstance(name,str) or not name.strip() or len(name)>100 or not isinstance(description,str) or len(description)>300 or type(active) is not bool:
+            return Response({"detail":"Enter a valid name, description and active status."},status=400)
+        serializer=AssessmentInput(data=data.get("answers",{}))
+        serializer.is_valid(raise_exception=True)
+        values={"name":name.strip(),"description":description,"active":active,"answers":dict(serializer.validated_data)}
+        try:
+            with transaction.atomic():
+                if data.get("id"):
+                    persona=get_object_or_404(DemoPersona,pk=data["id"])
+                    for key,value in values.items(): setattr(persona,key,value)
+                    persona.save()
+                else:
+                    DemoPersona.objects.create(**values)
+        except IntegrityError:
+            return Response({"detail":"A demo profile with that name already exists."},status=400)
+    return Response(list(DemoPersona.objects.order_by("id").values("id","name","description","answers","active")))

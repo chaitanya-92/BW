@@ -103,9 +103,25 @@ class ApiTests(TestCase):
         response=client.post("/api/offers/multi/",body,format="json")
         self.assertEqual(response.status_code,200)
         self.assertLess(response.json()["offers"][0]["total"],response.json()["offers"][1]["total"])
+        self.assertEqual(response.json()["offers"][0]["apr"],10)
+        self.assertGreater(response.json()["offers"][1]["apr"],15)
         user=get_user_model().objects.create_user(username="sim-owner")
         client.force_authenticate(user=user)
         pk=client.post("/api/assessments/",SAMPLE,format="json").json()["id"]
         other=get_user_model().objects.create_user(username="sim-other")
         client.force_authenticate(user=other)
         self.assertEqual(client.post("/api/simulate/",{"assessmentId":pk,"scenario":{}},format="json").status_code,404)
+
+
+    def test_persona_admin_permissions(self):
+        client=APIClient()
+        user=get_user_model().objects.create_user(username="not-staff")
+        client.force_authenticate(user=user)
+        self.assertEqual(client.get("/api/admin/personas/").status_code,403)
+        user.is_staff=True
+        user.save()
+        created=client.post("/api/admin/personas/",{"name":"Fictional test","description":"Test only","answers":SAMPLE,"active":True},format="json")
+        self.assertEqual(created.status_code,200)
+        persona=next(p for p in created.json() if p["name"]=="Fictional test")
+        self.assertEqual(client.post("/api/admin/personas/",{**persona,"active":False},format="json").status_code,200)
+        self.assertFalse(any(p["name"]=="Fictional test" for p in client.get("/api/personas/").json()))

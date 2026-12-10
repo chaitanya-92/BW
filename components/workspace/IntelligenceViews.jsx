@@ -768,6 +768,7 @@ function MultiOffers() {
                 <tr>
                   <th>Lender</th>
                   <th>Rate</th>
+                  <th>Modeled APR</th>
                   <th>EMI</th>
                   <th>Interest</th>
                   <th>Fee</th>
@@ -782,6 +783,7 @@ function MultiOffers() {
                     <tr key={i}>
                       <td>{o.name}</td>
                       <td>{o.rate}%</td>
+                      <td>{o.apr}%</td>
                       <td>{currency(o.emi)}</td>
                       <td>{currency(o.interest)}</td>
                       <td>{currency(o.fee)}</td>

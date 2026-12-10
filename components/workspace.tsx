@@ -26,6 +26,7 @@ import BorrowerDashboard from "./dashboard/BorrowerDashboard";
 import OfferView from "./workspace/OfferView";
 import { IntelligenceView } from "./workspace/IntelligenceViews";
 import DocumentAnalyzer from "./workspace/DocumentAnalyzer";
+import { ReportLibrary, PersonaManager } from "./workspace/RecordsViews";
 import {
   SavedOffers,
   QuestionManager,
@@ -44,6 +45,7 @@ import {
   FileBarChart,
 } from "lucide-react";
 const descriptions: Record<string, [string, string]> = {
+  reports: ["My reports","Download PDF reports from saved assessments."],
   documents: ["Loan document analyzer", "Review extracted loan terms privately in your browser."],
   health: ["Financial health", "Explore the explainable readiness index."],
   simulator: ["What-if simulator", "Explore changes to your modeled borrowing capacity."],
@@ -517,6 +519,8 @@ export function Workspace({ route }: { route: string }) {
           "glossary",
         ].includes(route) ? (
         <IntelligenceView route={route} />
+      ) : route === "reports" ? (
+        <ReportLibrary />
       ) : route === "documents" ? (
         <DocumentAnalyzer />
       ) : route === "saved-offers" ? (
@@ -529,6 +533,8 @@ export function Workspace({ route }: { route: string }) {
         <PersonasView />
       ) : route === "settings" ? (
         <SettingsPanel />
+      ) : route === "admin/personas" ? (
+        <PersonaManager />
       ) : route === "admin/questions" ? (
         <QuestionManager />
       ) : route === "admin" || route.startsWith("admin/") ? (

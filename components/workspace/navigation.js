@@ -47,6 +47,7 @@ export const groups = [
     items: [
       { href: "/history", label: "Assessment history", icon: History },
       { href: "/saved-offers", label: "Saved offers", icon: BookOpen },
+      { href: "/reports", label: "My reports", icon: FileBarChart },
     ],
   },
   {
