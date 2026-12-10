@@ -4,6 +4,7 @@
 @import "./landing-experience.css";
 @import "./borrowing-workflow.css";
 @import "./borrower-spotlight.css";
+@import "./scrollbars.css";
 @plugin "daisyui" {
   themes: false;
 }

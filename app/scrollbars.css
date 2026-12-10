@@ -1,0 +1,96 @@
+/* Shared scrollbar treatment, adapted from Munnicato's sidebar-navigation.css.
+   Keep native scrolling, keyboard navigation and touch gestures intact. */
+:root {
+  --bc-scroll-thumb: color-mix(in srgb, var(--muni-accent, #2d705a) 30%, transparent);
+  --bc-scroll-thumb-hover: color-mix(in srgb, var(--muni-accent, #2d705a) 55%, transparent);
+  --bc-scroll-thumb-active: var(--muni-accent, #2d705a);
+  --bc-scroll-track: transparent;
+  --bc-scroll-size: 3px;
+}
+
+html,
+body,
+body * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bc-scroll-thumb) var(--bc-scroll-track);
+}
+
+/* Chromium and Safari: use the exact slim Munnicato geometry rather than
+   the browser-defined thickness of the standard thin scrollbar. */
+@supports selector(::-webkit-scrollbar) {
+  html,
+  body,
+  body * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  body *::-webkit-scrollbar {
+    width: var(--bc-scroll-size);
+    height: var(--bc-scroll-size);
+  }
+
+  html::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-track,
+  body *::-webkit-scrollbar-track,
+  html::-webkit-scrollbar-corner,
+  body::-webkit-scrollbar-corner,
+  body *::-webkit-scrollbar-corner {
+    background: var(--bc-scroll-track);
+  }
+
+  html::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-thumb,
+  body *::-webkit-scrollbar-thumb {
+    background: var(--bc-scroll-thumb);
+    border: 0;
+    border-radius: 99px;
+  }
+
+  html::-webkit-scrollbar-thumb:hover,
+  body::-webkit-scrollbar-thumb:hover,
+  body *::-webkit-scrollbar-thumb:hover {
+    background: var(--bc-scroll-thumb-hover);
+  }
+
+  html::-webkit-scrollbar-thumb:active,
+  body::-webkit-scrollbar-thumb:active,
+  body *::-webkit-scrollbar-thumb:active {
+    background: var(--bc-scroll-thumb-active);
+  }
+}
+
+/* The page scrollbar is slightly wider for easier dragging. */
+html {
+  --bc-scroll-size: 6px;
+}
+
+body {
+  --bc-scroll-size: 3px;
+}
+
+/* Match Munnicato's ultra-slim sidebar and give the horizontal feature
+   carousel a little more room for pointer-based scrolling. */
+.bc-sidebar {
+  --bc-scroll-size: 2px;
+}
+
+.ml-native-track {
+  --bc-scroll-size: 4px;
+}
+
+@media (forced-colors: active) {
+  html,
+  body,
+  body * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+    --bc-scroll-thumb: CanvasText;
+    --bc-scroll-thumb-hover: Highlight;
+    --bc-scroll-thumb-active: Highlight;
+    --bc-scroll-track: Canvas;
+    --bc-scroll-size: 12px;
+  }
+}
