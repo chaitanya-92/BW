@@ -36,7 +36,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     const output = new Headers({ "Cache-Control": "no-store" });
     const type = response.headers.get("content-type");
     if (type) output.set("content-type", type);
-    const disposition=response.headers.get("content-disposition");if(disposition)output.set("content-disposition",disposition);
+    const disposition = response.headers.get("content-disposition");
+    if (disposition) output.set("content-disposition", disposition);
     for (const cookie of response.headers.getSetCookie()) output.append("Set-Cookie", cookie);
     return new Response(response.status === 204 ? null : await response.arrayBuffer(), {
       status: response.status,

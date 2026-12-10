@@ -23,7 +23,12 @@ const WorkspaceSelect = SharedSelect as unknown as ComponentType<{
 }>;
 import BorrowerDashboard from "./dashboard/BorrowerDashboard";
 import OfferView from "./workspace/OfferView";
-import { SavedOffers, QuestionManager, AdvancedCalculator, SettingsPanel } from "./workspace/ExtendedViews";
+import {
+  SavedOffers,
+  QuestionManager,
+  AdvancedCalculator,
+  SettingsPanel,
+} from "./workspace/ExtendedViews";
 import {
   ArrowRight,
   ClipboardList,
@@ -351,14 +356,34 @@ function Assessment() {
       setBusy(false);
     }
   }
-  const [definitions, setDefinitions] = useState<(Field & {branch:string;section:number})[] | null>(null);
-  useEffect(() => { let live = true; api("questions").then(rows => { if(live && Array.isArray(rows) && rows.length) setDefinitions(rows); }).catch(() => {}); return () => { live=false; }; }, []);
-  const sections = definitions ? [0,1,2].map(section => definitions.filter(f => f.section === section && (!f.branch || f.branch === values.employment))).concat([[]]) : [
-    loanFields,
-    profileFields,
-    [...basicIncome, ...(branches[values.employment] || []), ...extraFields],
-    [],
-  ];
+  const [definitions, setDefinitions] = useState<
+    (Field & { branch: string; section: number })[] | null
+  >(null);
+  useEffect(() => {
+    let live = true;
+    api("questions")
+      .then((rows) => {
+        if (live && Array.isArray(rows) && rows.length) setDefinitions(rows);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const sections = definitions
+    ? [0, 1, 2]
+        .map((section) =>
+          definitions.filter(
+            (f) => f.section === section && (!f.branch || f.branch === values.employment),
+          ),
+        )
+        .concat([[]])
+    : [
+        loanFields,
+        profileFields,
+        [...basicIncome, ...(branches[values.employment] || []), ...extraFields],
+        [],
+      ];
   const titles = ["Loan details", "About you", "Income and obligations", "Review answers"];
   const fields = sections[step];
   const valid = fields.every((f) => {

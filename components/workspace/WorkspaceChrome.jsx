@@ -310,7 +310,8 @@ export default function WorkspaceChrome({ children, Brand, Footer }) {
     try {
       const stored = JSON.parse(localStorage.getItem("bc-workspace-appearance") || "{}");
       if (stored.mode === "dock") setMode("dock");
-      if (typeof stored.intensity === "number" && stored.intensity >= 0 && stored.intensity <= 100) setIntensity(stored.intensity);
+      if (typeof stored.intensity === "number" && stored.intensity >= 0 && stored.intensity <= 100)
+        setIntensity(stored.intensity);
       if (stored.labels === false) setLabels(false);
     } catch {}
     setReady(true);
