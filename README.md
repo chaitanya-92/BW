@@ -1,5 +1,16 @@
-# Borrower's Copilot
+# Borrower's Copilot — Munnicato-style UI preview
 
-MCA mini-project. Next.js + DaisyUI frontend; planned Django REST Framework and PostgreSQL backend. UI follows the Munnicato Botanical Light design system.
+Next.js, TypeScript, Tailwind CSS 4 and DaisyUI 5. Exact semantic tokens from Munnicato Botanical Light; Manrope and Geist Mono typography. Adapted landing, workspace navigation, assessment input and review, results layout, account and admin previews. Local EMI calculator is interactive.
 
-This initial UI milestone is a frontend preview, not a completed or validated financial decision engine.
+## Run
+```sh
+npm install
+npm run dev
+```
+Open http://localhost:3000. Run `npm run typecheck` and `npm run build` to verify.
+
+## Scope and limitations
+Frontend design milestone only. Django REST API, PostgreSQL, authentication, assessment storage, demo persona loading, full original rule engine and admin operations are not connected. No fake approvals or historical records. Authentication and admin write controls are disabled. This is not the final SRS-compliant release. Build and visual regression testing have not yet been executed.
+
+Design reference: https://github.com/chaitanya-92/Munnicato
+Original business engine reference: https://github.com/chaitanya-92/Borrower-Copilot
