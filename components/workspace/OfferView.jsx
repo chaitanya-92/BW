@@ -68,9 +68,18 @@ export default function OfferView() {
               placeholder="Select an assessment"
               options={[
                 ...(guest ? [{ value: "guest", label: "Current guest assessment" }] : []),
-                ...records.map(row => ({ value: String(row.id), label: "#" + row.id + " · " + currency(row.answers.amount) + " · " + row.result.verdict })),
+                ...records.map((row) => ({
+                  value: String(row.id),
+                  label:
+                    "#" +
+                    row.id +
+                    " · " +
+                    currency(row.answers.amount) +
+                    " · " +
+                    row.result.verdict,
+                })),
               ]}
-              onChange={value => {
+              onChange={(value) => {
                 setSelected(value);
                 setOutput(null);
               }}

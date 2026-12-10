@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("assessment dropdown keeps all option labels above the animated hover surface", async ({ page }) => {
+test("assessment dropdown keeps all option labels above the animated hover surface", async ({
+  page,
+}) => {
   await page.goto("/assessment");
   const trigger = page.getByRole("combobox", { name: "Loan purpose" });
   await trigger.click();
