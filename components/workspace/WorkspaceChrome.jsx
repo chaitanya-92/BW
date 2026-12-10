@@ -268,27 +268,27 @@ function Chrome({
         </div>
       </header>
       {mode === "sidebar" && (
-          <aside
-            id="desktop-workspace-navigation"
-            aria-label="Workspace navigation"
-            className={"bc-sidebar" + (collapsed ? " collapsed" : "")}
-          >
-            <div className="bc-sidebar-brand">
-              <Brand />
-            </div>
-            <NavigationLinks path={path} collapsed={collapsed} close={() => {}} />
-          </aside>
-        )}
-        <main className="bc-workspace" id="borrower-workspace">
-          <WorkspaceEntrance
-            key={path}
-            intensity={intensity}
-            mode="navigation"
-            className="bc-workspace-page"
-          >
-            {children}
-          </WorkspaceEntrance>
-        </main>
+        <aside
+          id="desktop-workspace-navigation"
+          aria-label="Workspace navigation"
+          className={"bc-sidebar" + (collapsed ? " collapsed" : "")}
+        >
+          <div className="bc-sidebar-brand">
+            <Brand />
+          </div>
+          <NavigationLinks path={path} collapsed={collapsed} close={() => {}} />
+        </aside>
+      )}
+      <main className="bc-workspace" id="borrower-workspace">
+        <WorkspaceEntrance
+          key={path}
+          intensity={intensity}
+          mode="navigation"
+          className="bc-workspace-page"
+        >
+          {children}
+        </WorkspaceEntrance>
+      </main>
       {mode === "dock" && (
         <DockNavigation
           view={path}

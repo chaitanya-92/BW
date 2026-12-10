@@ -25,10 +25,12 @@ test("desktop sidebar spans the full height and shares the header baseline", asy
   expect(geometry.header.x).toBeCloseTo(geometry.content.x, 0);
   expect(geometry.header.bottom).toBeCloseTo(geometry.content.y, 0);
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
-  await expect.poll(async () => {
-    const sidebar = await page.locator(".bc-sidebar").boundingBox();
-    return Math.round(sidebar?.width ?? 0);
-  }).toBe(64);
+  await expect
+    .poll(async () => {
+      const sidebar = await page.locator(".bc-sidebar").boundingBox();
+      return Math.round(sidebar?.width ?? 0);
+    })
+    .toBe(64);
 });
 
 test("mobile header and dashboard stay aligned without a desktop sidebar", async ({ page }) => {
