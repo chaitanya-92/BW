@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import BorrowerDashboard from "./dashboard/BorrowerDashboard";
 import {
   ArrowRight,
   ClipboardList,
@@ -360,6 +361,7 @@ function Links({
   );
 }
 export function Workspace({ route }: { route: string }) {
+  if (route === "dashboard") return <BorrowerDashboard />;
   const [title, desc] = descriptions[route] || ["Page not found", "Return to your workspace."];
   if (route === "login" || route === "register") return <Auth register={route === "register"} />;
   return (
@@ -368,41 +370,7 @@ export function Workspace({ route }: { route: string }) {
         <h1>{title}</h1>
         <p>{desc}</p>
       </div>
-      {route === "dashboard" ? (
-        <>
-          <Links
-            items={[
-              {
-                title: "New assessment",
-                href: "/assessment",
-                icon: ClipboardList,
-                text: "Prepare your borrower profile.",
-              },
-              {
-                title: "Loan calculator",
-                href: "/calculator",
-                icon: Calculator,
-                text: "Explore repayments.",
-              },
-              {
-                title: "Offer comparison",
-                href: "/offers",
-                icon: Scale,
-                text: "Review proposed terms.",
-              },
-              {
-                title: "Assessment history",
-                href: "/history",
-                icon: History,
-                text: "View saved assessments when connected.",
-              },
-            ]}
-          />
-          <div className="mt-4">
-            <Notice>Frontend preview · Django and PostgreSQL integration pending.</Notice>
-          </div>
-        </>
-      ) : route === "assessment" ? (
+      {route === "assessment" ? (
         <Assessment />
       ) : route === "calculator" || route === "offers" ? (
         <Calc offer={route === "offers"} />

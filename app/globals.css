@@ -5,6 +5,7 @@
 @import "./borrowing-workflow.css";
 @import "./borrower-spotlight.css";
 @import "./scrollbars.css";
+@import "./dashboard.css";
 @plugin "daisyui" {
   themes: false;
 }

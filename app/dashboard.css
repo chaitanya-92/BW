@@ -1,0 +1,102 @@
+/* Compact overview layout adapted from Munnicato's overview.css.
+   Keep the same typography, semantic colours and panel geometry. */
+.bd-dashboard {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  align-content: start;
+}
+.bd-dashboard .bc-panel {
+  min-width: 0;
+  padding: 14px 16px;
+  box-shadow: none;
+}
+.bd-page-header, .bd-section-heading, .bd-next, .bd-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bd-page-header h1 {
+  font-size: clamp(22px, 2vw, 26px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.bd-page-header p, .bd-section-heading p, .bd-status p {
+  font-size: 12px;
+  color: var(--muni-muted);
+  margin-top: 3px;
+}
+.bd-dashboard h2 {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.bd-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.bd-dashboard .btn { min-height: 34px; height: auto; padding-block: 6px; font-size: 12px; }
+.bd-dashboard .bd-next { background: var(--muni-surface-secondary); padding: 16px 18px; }
+.bd-next-content { display: flex; align-items: center; gap: 12px; flex: 1 1 320px; min-width: 0; }
+.bd-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--muni-control-border);
+  border-radius: 11px;
+  background: var(--muni-selected);
+  color: var(--muni-accent);
+  flex: none;
+}
+.bd-kicker { display: block; font-size: 10px; font-weight: 600; letter-spacing: .06em; color: var(--muni-accent); }
+.bd-next h2 { margin: 4px 0; font-size: 18px; }
+.bd-next p { font-size: 12px; color: var(--muni-muted); }
+.bd-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.bd-dashboard .bd-stat { display: grid; grid-template-columns: 23px minmax(0,1fr) auto; gap: 9px; align-items: center; }
+.bd-stat h2 { font-size: 13px; }
+.bd-stat p { font-size: 11px; margin-top: 2px; }
+.bd-stat > strong { font-size: 23px; line-height: 1; }
+.bd-main-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.bd-section-heading { margin-bottom: 13px; }
+.bd-calculator-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.bd-dashboard .bc-field { font-size: 11px; }
+.bd-dashboard .input { height: 36px; min-width: 0; width: 100%; font-size: 13px; }
+.bd-repayment-output { margin-top: 12px; padding: 12px; background: var(--muni-page); border: 1px solid var(--muni-border); border-radius: 9px; }
+.bd-output-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.bd-output-grid > div { display: grid; min-width: 0; gap: 3px; }
+.bd-output-grid span { color: var(--muni-muted); font-size: 11px; }
+.bd-output-grid strong { font-size: clamp(16px,1.6vw,22px); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bd-repayment-bar { height: 8px; background: #a4bbaa; border-radius: 99px; overflow: hidden; margin-top: 13px; }
+.bd-repayment-bar span { display: block; height: 100%; background: var(--muni-accent); border-radius: 99px 0 0 99px; }
+.bd-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 7px; }
+.bd-legend span { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muni-muted); }
+.bd-legend i { width: 7px; height: 7px; border-radius: 50%; }
+.bd-principal-key { background: var(--muni-accent); }
+.bd-interest-key { background: #a4bbaa; }
+.bd-footnote { font-size: 11px; color: var(--muni-muted); margin-top: 9px; }
+.bd-stages { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.bd-stages li { display: flex; gap: 9px; align-items: center; background: var(--muni-page); border-radius: 8px; padding: 7px 9px; }
+.bd-stages li > div { flex: 1; min-width: 0; }
+.bd-stages li strong { font-size: 12px; font-weight: 600; }
+.bd-stages li p { font-size: 11px; }
+.bd-stage-number { color: var(--muni-accent); font-family: var(--muni-font-mono); font-size: 11px; }
+.bd-empty { display: grid; gap: 5px; place-items: center; text-align: center; padding: 16px 10px; border: 1px dashed var(--muni-control-border); border-radius: 9px; }
+.bd-empty strong { font-size: 13px; font-weight: 600; }
+.bd-empty p { font-size: 11px; }
+.bd-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.bd-shortcuts .btn { justify-content: flex-start; text-align: left; white-space: normal; min-width: 0; padding: 8px; }
+.bd-shortcuts .btn span { flex: 1; min-width: 0; }
+.bd-status > div { flex: 1 1 210px; }
+.bd-status h2 { font-size: 13px; }
+@media (max-width: 1120px) {
+  .bd-main-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 850px) {
+  .bd-stats { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 480px) {
+  .bd-dashboard .bc-panel { padding: 12px; }
+  .bd-calculator-fields, .bd-output-grid { grid-template-columns: minmax(0,1fr); }
+  .bd-shortcuts { grid-template-columns: minmax(0,1fr); }
+  .bd-next-content { align-items: flex-start; }
+}
