@@ -237,8 +237,33 @@ export function ResultView() {
       </div>
       <Panel>
         <h2>Affordability comparison</h2>
-        {r.explanation&&<div className="grid gap-2 sm:grid-cols-3 mt-3">{[["FOIR-based headroom",currency(r.explanation.foirHeadroom)],["Cash-flow headroom",currency(r.explanation.cashFlowHeadroom)],["Safety reserve",currency(r.explanation.safetyBuffer)]].map(([label,value])=><div key={label} className="bc-notice"><p className="text-xs">{label}</p><strong>{value}</strong></div>)}<p className="sm:col-span-3 text-xs bc-muted">Limiting factor: {r.explanation.limitingFactor}. The safe ceiling is the lower of the two headroom values.{r.explanation.distressOverride?" Distress override triggered.":""}</p></div>}
-        {r.confidenceDetail&&<details className="mt-3 text-sm"><summary>Confidence inputs · {r.confidenceDetail.completeness}% complete</summary><p className="mt-2">Missing or unknown: {r.confidenceDetail.missing.join(", ")||"None"}</p></details>}
+        {r.explanation && (
+          <div className="grid gap-2 sm:grid-cols-3 mt-3">
+            {[
+              ["FOIR-based headroom", currency(r.explanation.foirHeadroom)],
+              ["Cash-flow headroom", currency(r.explanation.cashFlowHeadroom)],
+              ["Safety reserve", currency(r.explanation.safetyBuffer)],
+            ].map(([label, value]) => (
+              <div key={label} className="bc-notice">
+                <p className="text-xs">{label}</p>
+                <strong>{value}</strong>
+              </div>
+            ))}
+            <p className="sm:col-span-3 text-xs bc-muted">
+              Limiting factor: {r.explanation.limitingFactor}. The safe ceiling is the lower of the
+              two headroom values.
+              {r.explanation.distressOverride ? " Distress override triggered." : ""}
+            </p>
+          </div>
+        )}
+        {r.confidenceDetail && (
+          <details className="mt-3 text-sm">
+            <summary>Confidence inputs · {r.confidenceDetail.completeness}% complete</summary>
+            <p className="mt-2">
+              Missing or unknown: {r.confidenceDetail.missing.join(", ") || "None"}
+            </p>
+          </details>
+        )}
         <div className="grid gap-2 sm:grid-cols-3 mt-3">
           {[
             ["Income", currency(r.normalizedIncome)],
