@@ -42,3 +42,21 @@ class AssessmentInput(serializers.Serializer):
         if data["coBorrower"] and not data.get("coIncome"):
             raise serializers.ValidationError("Enter committed co-borrower income.")
         return data
+
+
+class OfferInput(serializers.Serializer):
+    assessmentId = serializers.IntegerField(required=False, min_value=1)
+    answers = AssessmentInput(required=False)
+    amount = serializers.FloatField(min_value=1, max_value=1e9)
+    rate = serializers.FloatField(min_value=0, max_value=100)
+    tenure = serializers.IntegerField(min_value=1, max_value=600)
+    fee = serializers.FloatField(min_value=0, max_value=1e9)
+
+    def validate(self, data):
+        if any(not isfinite(data[k]) for k in ("amount", "rate", "fee")):
+            raise serializers.ValidationError("Enter finite numeric terms.")
+        if data["fee"] >= data["amount"]:
+            raise serializers.ValidationError({"fee": "Fee must be less than the loan amount."})
+        if ("assessmentId" in data) == ("answers" in data):
+            raise serializers.ValidationError("Provide a saved assessment or guest assessment inputs.")
+        return data

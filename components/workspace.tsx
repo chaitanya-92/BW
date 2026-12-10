@@ -22,6 +22,7 @@ const WorkspaceSelect = SharedSelect as unknown as ComponentType<{
   placeholder?: string;
 }>;
 import BorrowerDashboard from "./dashboard/BorrowerDashboard";
+import OfferView from "./workspace/OfferView";
 import {
   ArrowRight,
   ClipboardList,
@@ -458,8 +459,10 @@ export function Workspace({ route }: { route: string }) {
       </div>
       {route === "assessment" ? (
         <Assessment />
-      ) : route === "calculator" || route === "offers" ? (
-        <Calc offer={route === "offers"} />
+      ) : route === "calculator" ? (
+        <Calc />
+      ) : route === "offers" ? (
+        <OfferView />
       ) : route === "results" ? (
         <ResultView />
       ) : route === "history" ? (

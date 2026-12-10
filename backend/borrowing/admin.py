@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Assessment, RuleSet, DemoPersona
+from .models import Assessment, RuleSet, DemoPersona, LenderOffer
 
 @admin.register(Assessment)
 class AssessmentAdmin(admin.ModelAdmin):
@@ -17,3 +17,5 @@ class RuleSetAdmin(admin.ModelAdmin):
         return False
 
 admin.site.register(DemoPersona)
+
+admin.site.register(LenderOffer)

@@ -12,9 +12,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import AccessToken
-from .engine import assess, CAPS
-from .models import Assessment, DemoPersona, RuleSet
-from .serializers import AssessmentInput
+from .engine import assess, emi, CAPS
+from .models import Assessment, DemoPersona, RuleSet, LenderOffer
+from .serializers import AssessmentInput, OfferInput
 
 User = get_user_model()
 
@@ -148,3 +148,41 @@ def rules(request):
 def reports(request):
     return Response({"users": User.objects.count(), "assessments": Assessment.objects.count(),
                      "personas": DemoPersona.objects.filter(active=True).count()})
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def compare_offer(request):
+    serializer = OfferInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = dict(serializer.validated_data)
+    assessment = None
+    if "assessmentId" in data:
+        if not request.user.is_authenticated:
+            return Response({"detail": "Sign in to use a saved assessment."}, status=401)
+        assessment = get_object_or_404(Assessment, pk=data["assessmentId"], owner=request.user)
+        result = assessment.result
+    else:
+        _, caps = active_rules()
+        result = assess(data["answers"], caps)
+    p, rate, n, fee = (data[k] for k in ("amount", "rate", "tenure", "fee"))
+    actual = emi(p, rate, n)
+    benchmark_rate = result["assumedRate"]
+    benchmark = emi(p, benchmark_rate, n)
+    terms = {k: data[k] for k in ("amount", "rate", "tenure", "fee")}
+    comparison = {
+        "offerEmi": round(actual, 2), "offerInterest": round(actual * n - p, 2),
+        "offerTotal": round(actual * n + fee, 2),
+        "benchmarkEmi": round(benchmark, 2),
+        "benchmarkRate": benchmark_rate,
+        "benchmarkInterest": round(benchmark * n - p, 2),
+        "interestDifference": round((actual - benchmark) * n, 2),
+        "safeEmi": result["safeEmi"],
+        "rateBand": result["rateBand"],
+        "fitsSafeEmi": actual <= result["safeEmi"],
+        "disclaimer": "Same amount and tenure; benchmark is a project heuristic, not an available lender quote. Interest difference excludes fees."
+    }
+    if assessment:
+        offer = LenderOffer.objects.create(assessment=assessment, terms=terms, comparison=comparison)
+        return Response({"id": offer.pk, "comparison": comparison}, status=201)
+    return Response({"id": None, "comparison": comparison})

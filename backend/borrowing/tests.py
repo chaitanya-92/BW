@@ -36,3 +36,14 @@ class ApiTests(TestCase):
         self.assertEqual(client.get("/api/assessments/").json(), [])
         self.assertEqual(client.get(f"/api/assessments/{saved.json()['id']}/").status_code, 404)
         self.assertEqual(client.get("/api/admin/reports/").status_code, 403)
+
+
+    def test_offer_comparison(self):
+        client = APIClient()
+        response = client.post("/api/offers/compare/", {"answers": SAMPLE, "amount": 300000,
+                              "rate": 20, "tenure": 36, "fee": 3000}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(response.json()["comparison"]["interestDifference"], 0)
+        response = client.post("/api/offers/compare/", {"answers": SAMPLE, "amount": 100,
+                              "rate": 20, "tenure": 36, "fee": 100}, format="json")
+        self.assertEqual(response.status_code, 400)

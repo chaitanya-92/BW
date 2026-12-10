@@ -27,3 +27,13 @@ class DemoPersona(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class LenderOffer(models.Model):
+    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="offers")
+    terms = models.JSONField()
+    comparison = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
