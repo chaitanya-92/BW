@@ -1,0 +1,310 @@
+[
+  {
+    "key": "purpose",
+    "label": "Loan purpose",
+    "help_text": "Helps identify the purpose of borrowing.",
+    "input_type": "select",
+    "options": [
+      "Personal",
+      "Education",
+      "Medical",
+      "Business",
+      "Home renovation",
+      "Debt consolidation"
+    ],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 0,
+    "position": 0
+  },
+  {
+    "key": "product",
+    "label": "Loan product",
+    "help_text": "Different loan products have different indicative terms.",
+    "input_type": "select",
+    "options": [
+      "Personal loan",
+      "Loan against property",
+      "Gold loan",
+      "Business loan"
+    ],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 0,
+    "position": 1
+  },
+  {
+    "key": "amount",
+    "label": "Requested amount (₹)",
+    "help_text": "The amount you intend to borrow.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 0,
+    "position": 2
+  },
+  {
+    "key": "tenure",
+    "label": "Tenure (months)",
+    "help_text": "Repayment duration.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 0,
+    "position": 3
+  },
+  {
+    "key": "age",
+    "label": "Age",
+    "help_text": "Helps establish the borrower profile.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 1,
+    "position": 4
+  },
+  {
+    "key": "employment",
+    "label": "Employment type",
+    "help_text": "Determines relevant income questions.",
+    "input_type": "select",
+    "options": [
+      "Salaried",
+      "Self-employed",
+      "Gig / informal"
+    ],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 1,
+    "position": 5
+  },
+  {
+    "key": "credit",
+    "label": "Credit score",
+    "help_text": "Unknown is not treated as a poor score.",
+    "input_type": "select",
+    "options": [
+      "Unknown",
+      "Below 650",
+      "650–749",
+      "750+"
+    ],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 1,
+    "position": 6
+  },
+  {
+    "key": "income",
+    "label": "Monthly income (₹)",
+    "help_text": "Used to estimate repayment headroom.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 2,
+    "position": 7
+  },
+  {
+    "key": "emi",
+    "label": "Existing monthly EMIs (₹)",
+    "help_text": "Existing loan obligations.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 2,
+    "position": 8
+  },
+  {
+    "key": "expenses",
+    "label": "Essential household expenses (₹)",
+    "help_text": "Used to estimate residual cash flow.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "",
+    "section": 2,
+    "position": 9
+  },
+  {
+    "key": "employmentYears",
+    "label": "Years with employer",
+    "help_text": "Employment stability.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "Salaried",
+    "section": 2,
+    "position": 10
+  },
+  {
+    "key": "itr",
+    "label": "Monthly documented income (₹)",
+    "help_text": "Verifiable income.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "Self-employed",
+    "section": 2,
+    "position": 11
+  },
+  {
+    "key": "businessYears",
+    "label": "Years in business",
+    "help_text": "Business stability.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "Self-employed",
+    "section": 2,
+    "position": 12
+  },
+  {
+    "key": "incomeMin",
+    "label": "Minimum monthly income (₹)",
+    "help_text": "Lowest typical income.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "Gig / informal",
+    "section": 2,
+    "position": 13
+  },
+  {
+    "key": "incomeMax",
+    "label": "Maximum monthly income (₹)",
+    "help_text": "Highest typical income.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "Gig / informal",
+    "section": 2,
+    "position": 14
+  },
+  {
+    "key": "sources",
+    "label": "Number of income sources",
+    "help_text": "Income stability.",
+    "input_type": "number",
+    "options": [],
+    "is_required": true,
+    "branch_condition": "Gig / informal",
+    "section": 2,
+    "position": 15
+  },
+  {
+    "key": "savings",
+    "label": "Emergency savings (months)",
+    "help_text": "Adjusts the safe ceiling.",
+    "input_type": "number",
+    "options": [],
+    "is_required": false,
+    "branch_condition": "",
+    "section": 2,
+    "position": 16
+  },
+  {
+    "key": "upcoming",
+    "label": "Upcoming large expenses (₹)",
+    "help_text": "Annual expense buffer.",
+    "input_type": "number",
+    "options": [],
+    "is_required": false,
+    "branch_condition": "",
+    "section": 2,
+    "position": 17
+  },
+  {
+    "key": "collateral",
+    "label": "Unencumbered collateral value (₹)",
+    "help_text": "Enter zero if none; secured loans put assets at risk.",
+    "input_type": "number",
+    "options": [],
+    "is_required": false,
+    "branch_condition": "",
+    "section": 2,
+    "position": 18
+  },
+  {
+    "key": "coBorrower",
+    "label": "Committed co-borrower?",
+    "help_text": "Only explicitly committed income is included.",
+    "input_type": "select",
+    "options": [
+      "true",
+      "false"
+    ],
+    "is_required": false,
+    "branch_condition": "",
+    "section": 2,
+    "position": 19
+  },
+  {
+    "key": "coIncome",
+    "label": "Co-borrower monthly income (₹)",
+    "help_text": "Used only when co-borrower is committed.",
+    "input_type": "number",
+    "options": [],
+    "is_required": false,
+    "branch_condition": "",
+    "section": 2,
+    "position": 20
+  },
+  {
+    "key": "bounced",
+    "label": "Recent bounced payment?",
+    "help_text": "Recent payment distress.",
+    "input_type": "select",
+    "options": [
+      "true",
+      "false"
+    ],
+    "is_required": false,
+    "branch_condition": "",
+    "section": 2,
+    "position": 21
+  },
+  {
+    "key": "highCost",
+    "label": "Existing debt above 24% APR?",
+    "help_text": "High-cost debt signal.",
+    "input_type": "select",
+    "options": [
+      "true",
+      "false"
+    ],
+    "is_required": false,
+    "branch_condition": "",
+    "section": 2,
+    "position": 22
+  },
+  {
+    "key": "shock",
+    "label": "Recent income-negative shock?",
+    "help_text": "Job loss or household income reduction.",
+    "input_type": "select",
+    "options": [
+      "true",
+      "false"
+    ],
+    "is_required": false,
+    "branch_condition": "",
+    "section": 2,
+    "position": 23
+  },
+  {
+    "key": "productivity",
+    "label": "Expected productive loan return (₹)",
+    "help_text": "Optional productive-use signal.",
+    "input_type": "number",
+    "options": [],
+    "is_required": false,
+    "branch_condition": "",
+    "section": 2,
+    "position": 24
+  }
+]

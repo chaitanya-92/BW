@@ -19,3 +19,25 @@ class RuleSetAdmin(admin.ModelAdmin):
 admin.site.register(DemoPersona)
 
 admin.site.register(LenderOffer)
+
+from .models import BorrowerProfile, QuestionDefinition, AssessmentAnswer, AssessmentResult
+
+admin.site.register(BorrowerProfile)
+
+@admin.register(QuestionDefinition)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display=("key","label","branch_condition","is_required","is_active")
+    readonly_fields=("key","input_type","is_required","branch_condition","options","section","position")
+    def has_add_permission(self,request): return False
+    def has_delete_permission(self,request,obj=None): return False
+    def save_model(self,request,obj,form,change):
+        if obj.is_required: obj.is_active=True
+        super().save_model(request,obj,form,change)
+
+class SnapshotAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request): return False
+    def has_change_permission(self, request, obj=None): return False
+    def has_delete_permission(self, request, obj=None): return False
+
+admin.site.register(AssessmentAnswer,SnapshotAdmin)
+admin.site.register(AssessmentResult,SnapshotAdmin)

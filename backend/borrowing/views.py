@@ -15,6 +15,8 @@ from rest_framework_simplejwt.tokens import AccessToken
 from .engine import assess, emi, CAPS
 from .models import Assessment, DemoPersona, RuleSet, LenderOffer
 from .serializers import AssessmentInput, OfferInput
+from .persistence import save_assessment
+from .models import BorrowerProfile, QuestionDefinition
 
 User = get_user_model()
 
@@ -57,6 +59,7 @@ def register(request):
         with transaction.atomic():
             user.set_password(password)
             user.save()
+            BorrowerProfile.objects.create(user=user, full_name=name)
     except ValidationError as e:
         return Response({"detail": " ".join(e.messages)}, status=400)
     except IntegrityError:
@@ -91,7 +94,7 @@ def record(a):
             "createdAt": a.created_at.isoformat(), "ruleVersion": a.rule_version}
 
 def active_rules():
-    latest = RuleSet.objects.order_by("-version").first()
+    latest = RuleSet.objects.filter(is_active=True).order_by("-version").first()
     return (latest.version, latest.caps) if latest else (1, CAPS)
 
 @api_view(["GET", "POST"])
@@ -107,7 +110,8 @@ def assessments(request):
     version, caps = active_rules()
     result = assess(answers, caps)
     if request.user.is_authenticated:
-        a = Assessment.objects.create(owner=request.user, answers=answers, result=result, rule_version=version)
+        with transaction.atomic():
+            a = save_assessment(request.user, answers, result, version)
         return Response(record(a), status=201)
     return Response({"id": None, "answers": answers, "result": result, "ruleVersion": version}, status=200)
 
@@ -147,7 +151,8 @@ def rules(request):
 @permission_classes([IsAdminUser])
 def reports(request):
     return Response({"users": User.objects.count(), "assessments": Assessment.objects.count(),
-                     "personas": DemoPersona.objects.filter(active=True).count()})
+                     "personas": DemoPersona.objects.filter(active=True).count(),
+                     "offers": LenderOffer.objects.count(), "questions": QuestionDefinition.objects.filter(is_active=True).count()})
 
 
 @api_view(["POST"])
@@ -183,6 +188,40 @@ def compare_offer(request):
         "disclaimer": "Same amount and tenure; benchmark is a project heuristic, not an available lender quote. Interest difference excludes fees."
     }
     if assessment:
-        offer = LenderOffer.objects.create(assessment=assessment, terms=terms, comparison=comparison)
+        offer = LenderOffer.objects.create(assessment=assessment, terms=terms, comparison=comparison, offered_amount=p, offered_rate=rate, tenure_months=n, processing_fee=fee)
         return Response({"id": offer.pk, "comparison": comparison}, status=201)
     return Response({"id": None, "comparison": comparison})
+
+
+@api_view(["GET"])
+def saved_offers(request):
+    return Response([{"id":o.pk,"assessmentId":o.assessment_id,"terms":o.terms,"comparison":o.comparison,"createdAt":o.created_at.isoformat()} for o in LenderOffer.objects.filter(assessment__owner=request.user)[:100]])
+
+@api_view(["DELETE"])
+def delete_offer(request, pk):
+    get_object_or_404(LenderOffer,pk=pk,assessment__owner=request.user).delete()
+    return Response(status=204)
+
+def question_record(q):
+    return {"key":q.key,"label":q.label,"help":q.help_text,"kind":q.input_type,"options":q.options if q.input_type=="select" else None,"optional":not q.is_required,"branch":q.branch_condition,"section":q.section,"active":q.is_active}
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def questions(request):
+    return Response([question_record(q) for q in QuestionDefinition.objects.filter(is_active=True)])
+
+@api_view(["GET","POST"])
+@permission_classes([IsAdminUser])
+def manage_questions(request):
+    if request.method=="POST":
+        q=get_object_or_404(QuestionDefinition,key=request.data.get("key"))
+        label=request.data.get("label")
+        help_text=request.data.get("help","")
+        active=request.data.get("active")
+        if not isinstance(label,str) or not label.strip() or len(label)>150 or not isinstance(help_text,str) or len(help_text)>500 or type(active) is not bool:
+            return Response({"detail":"Invalid question wording or status."},status=400)
+        if q.is_required and not active:
+            return Response({"detail":"Required engine inputs cannot be disabled."},status=400)
+        q.label,q.help_text,q.is_active=label.strip(),help_text,active
+        q.save(update_fields=["label","help_text","is_active"])
+    return Response([question_record(q) for q in QuestionDefinition.objects.all()])
