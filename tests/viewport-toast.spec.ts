@@ -10,7 +10,9 @@ for (const width of [1440, 390]) {
     await expect(chapters).toHaveCount(9);
     for (const chapter of await chapters.all()) {
       await chapter.scrollIntoViewIfNeeded();
-      await expect.poll(async () => (await chapter.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(899);
+      await expect
+        .poll(async () => (await chapter.boundingBox())?.height ?? 0)
+        .toBeGreaterThanOrEqual(899);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true,

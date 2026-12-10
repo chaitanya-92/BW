@@ -877,10 +877,42 @@ export function DashboardIntelligence({ record }) {
   );
 }
 
-function CashFlow({record}) {
-  const r=record.result,a=record.answers;
-  const rows=[["Monthly income",r.normalizedIncome],["Essential expenses",a.expenses],["Existing EMIs",a.emi],["Proposed EMI",r.requestedEmi],["Remaining cash",r.normalizedIncome-a.expenses-a.emi-r.requestedEmi]];
-  const max=Math.max(1,...rows.map(([,value])=>Math.abs(value)));
-  const policy=useStudioMotion();
-  return <Panel><h2>Monthly cash flow</h2>{rows.map(([label,value])=><div key={label} className="bi-bar-row" style={{gridTemplateColumns:"minmax(100px,150px) minmax(0,1fr) minmax(70px,auto)"}}><span>{label}</span><div className="bi-bar"><motion.span initial={false} animate={{width:Math.abs(value)/max*100+"%"}} transition={{duration:policy.duration(220)}} style={{background:value<0?"var(--color-error)":"var(--muni-accent)"}}/></div><strong>{currency(value)}</strong></div>)}<p className="text-xs bc-muted">From the displayed assessment. Negative remaining cash indicates a modeled shortfall.</p></Panel>
+function CashFlow({ record }) {
+  const r = record.result,
+    a = record.answers;
+  const rows = [
+    ["Monthly income", r.normalizedIncome],
+    ["Essential expenses", a.expenses],
+    ["Existing EMIs", a.emi],
+    ["Proposed EMI", r.requestedEmi],
+    ["Remaining cash", r.normalizedIncome - a.expenses - a.emi - r.requestedEmi],
+  ];
+  const max = Math.max(1, ...rows.map(([, value]) => Math.abs(value)));
+  const policy = useStudioMotion();
+  return (
+    <Panel>
+      <h2>Monthly cash flow</h2>
+      {rows.map(([label, value]) => (
+        <div
+          key={label}
+          className="bi-bar-row"
+          style={{ gridTemplateColumns: "minmax(100px,150px) minmax(0,1fr) minmax(70px,auto)" }}
+        >
+          <span>{label}</span>
+          <div className="bi-bar">
+            <motion.span
+              initial={false}
+              animate={{ width: (Math.abs(value) / max) * 100 + "%" }}
+              transition={{ duration: policy.duration(220) }}
+              style={{ background: value < 0 ? "var(--color-error)" : "var(--muni-accent)" }}
+            />
+          </div>
+          <strong>{currency(value)}</strong>
+        </div>
+      ))}
+      <p className="text-xs bc-muted">
+        From the displayed assessment. Negative remaining cash indicates a modeled shortfall.
+      </p>
+    </Panel>
+  );
 }
