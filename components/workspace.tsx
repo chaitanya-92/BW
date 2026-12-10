@@ -45,7 +45,7 @@ import {
   FileBarChart,
 } from "lucide-react";
 const descriptions: Record<string, [string, string]> = {
-  reports: ["My reports","Download PDF reports from saved assessments."],
+  reports: ["My reports", "Download PDF reports from saved assessments."],
   documents: ["Loan document analyzer", "Review extracted loan terms privately in your browser."],
   health: ["Financial health", "Explore the explainable readiness index."],
   simulator: ["What-if simulator", "Explore changes to your modeled borrowing capacity."],

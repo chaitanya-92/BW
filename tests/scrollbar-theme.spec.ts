@@ -5,7 +5,9 @@ test("landing and horizontal feature track share botanical scrollbar tokens", as
   const track = page.locator(".ml-native-track");
   await track.scrollIntoViewIfNeeded();
   await expect(track).toBeVisible();
-  await expect.poll(() => track.evaluate(el => getComputedStyle(el, "::-webkit-scrollbar").height)).toBe("4px");
+  await expect
+    .poll(() => track.evaluate((el) => getComputedStyle(el, "::-webkit-scrollbar").height))
+    .toBe("4px");
   const values = await track.evaluate((element) => {
     const style = getComputedStyle(element);
     return {
