@@ -30,7 +30,7 @@ import {
   useMovingHoverTarget,
   WorkspaceEntrance,
 } from "../motion/PremiumMotion";
-import { StudioMotionProvider, useStudioMotion } from "../motion/StudioMotionPolicy";
+import { StudioMotionProvider, useStudioMotion } from "../motion/StudioMotionPolicy.jsx";
 
 function NavigationLinks({ path, collapsed, close }) {
   const id = useId();

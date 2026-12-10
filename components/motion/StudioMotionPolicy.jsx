@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useMemo } from "react";
 import { MotionConfig, useReducedMotion } from "motion/react";
-import { studioMotionPolicy } from "./studioMotionPolicy.js";
+import { studioMotionPolicy } from "./motionTiming.js";
 const MotionPreference = createContext(70);
 export function StudioMotionProvider({ intensity = 70, children }) {
   return (

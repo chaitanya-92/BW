@@ -17,7 +17,7 @@ import {
   Check,
 } from "lucide-react";
 import { motion } from "motion/react";
-import { useStudioMotion } from "../motion/StudioMotionPolicy";
+import { useStudioMotion } from "../motion/StudioMotionPolicy.jsx";
 
 const shortcuts = [
   { href: "/assessment", label: "New assessment", icon: ClipboardList },
