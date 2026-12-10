@@ -7,7 +7,7 @@ for (const width of [1440, 390]) {
     const chapters = page.locator(
       ".bc-landing main > :is(.bc-hero-chapter,.bc-section,.ml-pipeline-section)",
     );
-    await expect(chapters).toHaveCount(8);
+    await expect(chapters).toHaveCount(9);
     for (const chapter of await chapters.all()) {
       const box = await chapter.boundingBox();
       expect(box?.height).toBeGreaterThanOrEqual(899);
@@ -24,8 +24,9 @@ test("preferences show dismissible toast below the workspace navbar", async ({ p
   const toast = page.getByTestId("app-toast-container").getByRole("status");
   await expect(toast).toHaveText("Workspace preferences saved.");
   const bar = await page.locator(".bc-topbar").boundingBox();
-  const rect = await toast.boundingBox();
-  expect(rect!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+  await expect
+    .poll(async () => (await toast.boundingBox())?.y ?? 0)
+    .toBeGreaterThanOrEqual(bar!.y + bar!.height);
   await toast.getByRole("button", { name: "Dismiss notification" }).click();
   await expect(toast).toHaveCount(0);
 });
