@@ -25,17 +25,12 @@ export default function ElasticSlider({
   return (
     <div className="reactbits-elastic-slider">
       <div className="reactbits-elastic-heading">
-        <label
-          htmlFor={id}
-          className="flex items-center gap-2 font-semibold text-xs"
-        >
+        <label htmlFor={id} className="flex items-center gap-2 font-semibold text-xs">
           <SlidersHorizontal size={15} aria-hidden="true" /> {label}
         </label>
-        <output
-          htmlFor={id}
-          className="badge badge-outline badge-sm tabular-nums"
-        >
-          {value}{unit}
+        <output htmlFor={id} className="badge badge-outline badge-sm tabular-nums">
+          {value}
+          {unit}
         </output>
       </div>
       <div className="reactbits-elastic-track">
@@ -59,9 +54,11 @@ export default function ElasticSlider({
             className="range range-primary range-xs"
           />
         </motion.div>
-        <span className="text-[11px] font-medium tabular-nums">{max}{unit}</span>
+        <span className="text-[11px] font-medium tabular-nums">
+          {max}
+          {unit}
+        </span>
       </div>
-      
     </div>
   );
 }

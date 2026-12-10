@@ -28,10 +28,13 @@
   box-shadow: none;
   backdrop-filter: none;
   pointer-events: auto;
-  transition: width 360ms cubic-bezier(.22,1,.36,1),
-    height 360ms cubic-bezier(.22,1,.36,1),
-    border-radius 360ms cubic-bezier(.22,1,.36,1),
-    background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+  transition:
+    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease;
 }
 .ml-page .ml-floating-header.is-compact .ml-header-inner {
   width: min(calc(var(--ml-editorial-width, 1080px) - 120px), calc(100% - 100px));
@@ -84,7 +87,10 @@
 .ml-page .ml-floating-header .ml-pill-navigation .motion-pill-active {
   background: var(--muni-accent) !important;
 }
-.ml-page .ml-floating-header .ml-pill-navigation[data-indicator-style="underline"] > .muni-tab-moving-hover {
+.ml-page
+  .ml-floating-header
+  .ml-pill-navigation[data-indicator-style="underline"]
+  > .muni-tab-moving-hover {
   position: absolute;
   inset: auto !important;
   top: 0 !important;
@@ -130,9 +136,13 @@
   height: 40px;
 }
 .ml-page .ml-floating-header .ml-mobile-menu-toggle,
-.ml-page .ml-floating-header .ml-mobile-menu { display: none; }
+.ml-page .ml-floating-header .ml-mobile-menu {
+  display: none;
+}
 @media (max-width: 980px) {
-  .ml-page .ml-floating-header { top: 12px; }
+  .ml-page .ml-floating-header {
+    top: 12px;
+  }
   .ml-page .ml-floating-header .ml-header-inner,
   .ml-page .ml-floating-header.is-compact .ml-header-inner {
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -141,7 +151,9 @@
     width: min(calc(100% - 28px), 760px);
     height: 62px;
   }
-  .ml-page .ml-floating-header .ml-nav.ml-pill-navigation { display: none; }
+  .ml-page .ml-floating-header .ml-nav.ml-pill-navigation {
+    display: none;
+  }
   .ml-page .ml-floating-header .ml-mobile-menu-toggle {
     display: grid;
     place-items: center;
@@ -173,7 +185,9 @@
   }
 }
 @media (max-width: 650px) {
-  .ml-page .ml-floating-header { top: 8px; }
+  .ml-page .ml-floating-header {
+    top: 8px;
+  }
   .ml-page .ml-floating-header .ml-header-inner,
   .ml-page .ml-floating-header.is-compact .ml-header-inner {
     height: 58px;
@@ -188,24 +202,53 @@
   }
 }
 @media (max-width: 380px) {
-  .ml-page .ml-floating-header .ml-brand > div { gap: 6px; }
-  .ml-page .ml-floating-header .ml-brand .brand-mark { width: 28px; height: 28px; }
-  .ml-page .ml-floating-header .ml-brand .brand-wordmark { font-size: 14px; }
-  .ml-page .ml-floating-header .ml-header-cta svg { display: none; }
+  .ml-page .ml-floating-header .ml-brand > div {
+    gap: 6px;
+  }
+  .ml-page .ml-floating-header .ml-brand .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+  .ml-page .ml-floating-header .ml-brand .brand-wordmark {
+    font-size: 14px;
+  }
+  .ml-page .ml-floating-header .ml-header-cta svg {
+    display: none;
+  }
 }
 @media (max-width: 340px) {
-  .ml-page .ml-floating-header .ml-brand .brand-wordmark { font-size: 12px; }
-  .ml-page .ml-floating-header .ml-header-cta { font-size: 11px !important; padding-inline: 7px !important; }
+  .ml-page .ml-floating-header .ml-brand .brand-wordmark {
+    font-size: 12px;
+  }
+  .ml-page .ml-floating-header .ml-header-cta {
+    font-size: 11px !important;
+    padding-inline: 7px !important;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ml-page .ml-floating-header .ml-header-inner,
-  .ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item.btn { transition: none; }
+  .ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item.btn {
+    transition: none;
+  }
 }
 
 /* At the narrowest supported viewport, reserve space for the full wordmark. */
-@media(max-width:340px){
- .ml-page .ml-floating-header .ml-header-inner,.ml-page .ml-floating-header.is-compact .ml-header-inner{column-gap:5px;padding-inline:7px}
- .ml-page .ml-floating-header .ml-brand .muni-logo{gap:4px}
- .ml-page .ml-floating-header .ml-brand .brand-mark{width:24px;height:24px;flex-shrink:0}
- .ml-page .ml-floating-header .ml-mobile-menu-toggle{width:36px;height:40px}
+@media (max-width: 340px) {
+  .ml-page .ml-floating-header .ml-header-inner,
+  .ml-page .ml-floating-header.is-compact .ml-header-inner {
+    column-gap: 5px;
+    padding-inline: 7px;
+  }
+  .ml-page .ml-floating-header .ml-brand .muni-logo {
+    gap: 4px;
+  }
+  .ml-page .ml-floating-header .ml-brand .brand-mark {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .ml-page .ml-floating-header .ml-mobile-menu-toggle {
+    width: 36px;
+    height: 40px;
+  }
 }

@@ -6,9 +6,9 @@
  * Only seven items are rendered. Avoids the WebGL/image texture pipeline
  * intended for galleries, since vocabulary items are plain text.
  */
-import React, { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, ArrowRight, BookOpen, X } from 'lucide-react';
+import React, { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, ArrowRight, BookOpen, X } from "lucide-react";
 
 export default function VocabularyInfiniteMenu({ words, onChoose, onClose }) {
   const [selected, setSelected] = useState(0);
@@ -19,10 +19,10 @@ export default function VocabularyInfiniteMenu({ words, onChoose, onClose }) {
   useEffect(() => {
     if (!length) return undefined;
     const onKeyboard = (event) => {
-      if (event.key === 'Escape') onClose?.();
+      if (event.key === "Escape") onClose?.();
     };
-    window.addEventListener('keydown', onKeyboard);
-    return () => window.removeEventListener('keydown', onKeyboard);
+    window.addEventListener("keydown", onKeyboard);
+    return () => window.removeEventListener("keydown", onKeyboard);
   }, [length, onClose]);
 
   if (!current) return null;
@@ -36,11 +36,11 @@ export default function VocabularyInfiniteMenu({ words, onChoose, onClose }) {
       className="card bg-base-100 border border-base-300 p-4 reactbits-infinite-menu"
       aria-label="Explore every borrowing term"
       onKeyDown={(event) => {
-        if (event.key === 'ArrowRight') {
+        if (event.key === "ArrowRight") {
           event.preventDefault();
           move(1);
         }
-        if (event.key === 'ArrowLeft') {
+        if (event.key === "ArrowLeft") {
           event.preventDefault();
           move(-1);
         }
@@ -89,10 +89,10 @@ export default function VocabularyInfiniteMenu({ words, onChoose, onClose }) {
             <motion.button
               type="button"
               role="option"
-              key={item.word + ':' + offset}
+              key={item.word + ":" + offset}
               aria-selected={offset === 0}
               tabIndex={offset === 0 ? 0 : -1}
-              className={'reactbits-infinite-word' + (offset === 0 ? ' is-active' : '')}
+              className={"reactbits-infinite-word" + (offset === 0 ? " is-active" : "")}
               animate={
                 reduced
                   ? {}
@@ -105,11 +105,11 @@ export default function VocabularyInfiniteMenu({ words, onChoose, onClose }) {
                     }
               }
               initial={false}
-              transition={{ type: 'spring', stiffness: 280, damping: 25, mass: 0.45 }}
+              transition={{ type: "spring", stiffness: 280, damping: 25, mass: 0.45 }}
               style={
                 reduced
                   ? {
-                      transform: 'translateX(' + offset * 94 + 'px)',
+                      transform: "translateX(" + offset * 94 + "px)",
                       opacity: Math.abs(offset) === 3 ? 0.34 : 1,
                     }
                   : undefined
@@ -142,7 +142,6 @@ export default function VocabularyInfiniteMenu({ words, onChoose, onClose }) {
         <p className="text-sm text-base-content/75 mt-1">{current.meaning}</p>
         <p className="text-sm italic mt-2">“{current.example}”</p>
         <div className="mt-3 flex gap-2 flex-wrap">
-          
           <button
             type="button"
             className="btn btn-primary btn-sm"

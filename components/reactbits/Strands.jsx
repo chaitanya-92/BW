@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from 'react';
-import './Strands.css';
+import { useEffect, useRef } from "react";
+import "./Strands.css";
 
 const MAX_COLORS = 8;
 const ROLES = 7;
@@ -279,8 +279,8 @@ void main() {
 `;
 
 const hexToRgb = (hex) => {
-  let h = String(hex).replace('#', '').trim();
-  if (h.length === 3) h = h.replace(/(.)/g, '$1$1');
+  let h = String(hex).replace("#", "").trim();
+  if (h.length === 3) h = h.replace(/(.)/g, "$1$1");
   const v = parseInt(h.slice(0, 6), 16);
   if (!isFinite(v)) return [1, 1, 1];
   return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
@@ -299,7 +299,7 @@ const createProgram = (gl) => {
   const program = gl.createProgram();
   gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERT));
   gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAG));
-  gl.bindAttribLocation(program, 0, 'position');
+  gl.bindAttribLocation(program, 0, "position");
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   return program;
@@ -318,13 +318,13 @@ const speech = (t) => {
 };
 
 const DEFAULT_COLORS = [
-  '#d95b56',
-  '#ba5046',
-  '#ffa24c',
-  '#ffe0b3',
-  '#93f1ff',
-  '#3569fa',
-  '#193d9b',
+  "#d95b56",
+  "#ba5046",
+  "#ffa24c",
+  "#ffe0b3",
+  "#93f1ff",
+  "#3569fa",
+  "#193d9b",
 ];
 
 export default function Strands({
@@ -355,7 +355,7 @@ export default function Strands({
   intro = true,
   lightMode = false,
   maxDevicePixelRatio = 2,
-  className = '',
+  className = "",
   style,
 }) {
   const containerRef = useRef(null);
@@ -393,12 +393,12 @@ export default function Strands({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const canvas = document.createElement('canvas');
-    canvas.style.display = 'block';
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.setAttribute('aria-hidden', 'true');
-    const gl = canvas.getContext('webgl2', {
+    const canvas = document.createElement("canvas");
+    canvas.style.display = "block";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    canvas.setAttribute("aria-hidden", "true");
+    const gl = canvas.getContext("webgl2", {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
@@ -410,31 +410,31 @@ export default function Strands({
     let buffer = null;
     let loc = {};
     const names = [
-      'uResolution',
-      'uMotion',
-      'uLevel',
-      'uColors',
-      'uCount',
-      'uAmplitude',
-      'uWaviness',
-      'uThickness',
-      'uGlow',
-      'uTaper',
-      'uSpread',
-      'uHueShift',
-      'uIntensity',
-      'uSaturation',
-      'uScale',
-      'uGlass',
-      'uRadius',
-      'uRefraction',
-      'uDispersion',
-      'uRim',
-      'uLean',
-      'uIntro',
-      'uPulse',
-      'uLight',
-      'uOpacity',
+      "uResolution",
+      "uMotion",
+      "uLevel",
+      "uColors",
+      "uCount",
+      "uAmplitude",
+      "uWaviness",
+      "uThickness",
+      "uGlow",
+      "uTaper",
+      "uSpread",
+      "uHueShift",
+      "uIntensity",
+      "uSaturation",
+      "uScale",
+      "uGlass",
+      "uRadius",
+      "uRefraction",
+      "uDispersion",
+      "uRim",
+      "uLean",
+      "uIntro",
+      "uPulse",
+      "uLight",
+      "uOpacity",
     ];
     const setup = () => {
       const next = createProgram(gl);
@@ -457,8 +457,8 @@ export default function Strands({
     }
 
     const query =
-      typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
         : null;
     const st = {
       clock: 0,
@@ -473,14 +473,14 @@ export default function Strands({
       pulseV: 0,
       introStart: -1,
       intro: propsRef.current.intro ? 0 : 1,
-      visible: typeof IntersectionObserver === 'undefined',
+      visible: typeof IntersectionObserver === "undefined",
       lost: false,
       raf: 0,
       last: 0,
       width: 0,
       height: 0,
       speechT: 0,
-      paletteKey: '',
+      paletteKey: "",
       palette: { flat: new Float32Array(MAX_COLORS * 3), count: 1 },
     };
 
@@ -500,7 +500,7 @@ export default function Strands({
     };
 
     const updatePalette = (list) => {
-      const key = list.join(',');
+      const key = list.join(",");
       if (key === st.paletteKey) return;
       st.paletteKey = key;
       const rgb = (list.length ? list : DEFAULT_COLORS).slice(0, MAX_COLORS).map(hexToRgb);
@@ -587,7 +587,7 @@ export default function Strands({
       st.burst *= Math.exp(-dt / 0.45);
       if (p.listening && !reduced) st.speechT += dt;
       const voice =
-        typeof p.level === 'number'
+        typeof p.level === "number"
           ? clamp(p.level, 0, 1)
           : p.listening && !reduced
             ? speech(st.speechT)
@@ -665,11 +665,11 @@ export default function Strands({
       if (setup()) wake();
     };
 
-    canvas.addEventListener('webglcontextlost', onLost);
-    canvas.addEventListener('webglcontextrestored', onRestored);
-    container.addEventListener('pointermove', onMove);
-    container.addEventListener('pointerleave', onLeave);
-    container.addEventListener('pointerdown', onDown);
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
+    container.addEventListener("pointermove", onMove);
+    container.addEventListener("pointerleave", onLeave);
+    container.addEventListener("pointerdown", onDown);
 
     const resizeObserver = new ResizeObserver(() => {
       resize();
@@ -679,7 +679,7 @@ export default function Strands({
     resize();
 
     let intersection = null;
-    if (typeof IntersectionObserver !== 'undefined') {
+    if (typeof IntersectionObserver !== "undefined") {
       intersection = new IntersectionObserver((entries) => {
         st.visible = entries[entries.length - 1].isIntersecting;
         if (st.visible) wake();
@@ -697,22 +697,22 @@ export default function Strands({
         st.raf = 0;
       }
     };
-    document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener("visibilitychange", onVisibility);
     wake();
 
     return () => {
       if (st.raf) cancelAnimationFrame(st.raf);
-      canvas.removeEventListener('webglcontextlost', onLost);
-      canvas.removeEventListener('webglcontextrestored', onRestored);
-      container.removeEventListener('pointermove', onMove);
-      container.removeEventListener('pointerleave', onLeave);
-      container.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
+      container.removeEventListener("pointermove", onMove);
+      container.removeEventListener("pointerleave", onLeave);
+      container.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("visibilitychange", onVisibility);
       resizeObserver.disconnect();
       intersection?.disconnect();
       if (program) gl.deleteProgram(program);
       if (buffer) gl.deleteBuffer(buffer);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     };
   }, []);
