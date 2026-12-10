@@ -24,15 +24,18 @@ test("profile menu closes with Escape and can switch navigation mode", async ({ 
   await trigger.click();
   await page.getByRole("menuitem", { name: "Switch to dock navigation" }).click();
   await expect(page.getByTestId("workspace-dock")).toBeVisible();
-  await page.getByRole("navigation", { name: "Dock navigation" }).getByRole("button", { name: "Loan calculator" }).click();
+  await page
+    .getByRole("navigation", { name: "Dock navigation" })
+    .getByRole("button", { name: "Loan calculator" })
+    .click();
   await expect(page.getByRole("heading", { name: "Loan calculator" })).toBeVisible();
 });
 
 test("mobile navigation opens and closes", async ({ page }) => {
-  await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
-  await page.getByRole("button",{name:"Open navigation sidebar"}).click();
-  await expect(page.getByRole("dialog",{name:"Mobile navigation"})).toBeVisible();
-  await page.getByRole("button",{name:"Close sidebar"}).click();
-  await expect(page.getByRole("dialog",{name:"Mobile navigation"})).not.toBeVisible();
+  await page.getByRole("button", { name: "Open navigation sidebar" }).click();
+  await expect(page.getByRole("dialog", { name: "Mobile navigation" })).toBeVisible();
+  await page.getByRole("button", { name: "Close sidebar" }).click();
+  await expect(page.getByRole("dialog", { name: "Mobile navigation" })).not.toBeVisible();
 });

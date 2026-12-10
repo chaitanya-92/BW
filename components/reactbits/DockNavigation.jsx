@@ -7,7 +7,7 @@
  * extra UI package. Pointer proximity updates MotionValues without
  * re-rendering the navigation or its buttons.
  */
-import React, { useId, useRef, useState } from 'react';
+import React, { useId, useRef, useState } from "react";
 import {
   LayoutGroup,
   motion,
@@ -15,10 +15,10 @@ import {
   useReducedMotion,
   useSpring,
   useTransform,
-} from 'motion/react';
-import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
-import { items } from '../workspace/navigation.js';
-import { useRouter } from 'next/navigation';
+} from "motion/react";
+import { SlidingIndicator } from "../motion/PremiumMotion.jsx";
+import { items } from "../workspace/navigation.js";
+import { useRouter } from "next/navigation";
 
 function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, hovered, onHover }) {
   const router = useRouter();
@@ -38,15 +38,15 @@ function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, h
       ref={buttonRef}
       type="button"
       className={
-        'btn btn-ghost btn-square reactbits-dock-item motion-pill-item' +
-        (selected ? ' is-current' : '')
+        "btn btn-ghost btn-square reactbits-dock-item motion-pill-item" +
+        (selected ? " is-current" : "")
       }
       style={{ scale }}
       aria-label={entry.label}
-      aria-current={selected ? 'page' : undefined}
+      aria-current={selected ? "page" : undefined}
       data-label={showLabels ? entry.label : undefined}
       onPointerEnter={(event) => {
-        if (event.pointerType !== 'touch') onHover(entry.id);
+        if (event.pointerType !== "touch") onHover(entry.id);
       }}
       onPointerDown={() => router.prefetch(entry.id)}
       onFocus={() => onHover(entry.id)}
@@ -63,16 +63,18 @@ function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, h
 }
 
 export default function DockNavigation({ view, navigate, intensity = 70, showLabels = true }) {
-  const entries = items.filter(item => !item.href.startsWith('/admin') && item.href !== '/login').map(item => ({...item,id:item.href}));
+  const entries = items
+    .filter((item) => !item.href.startsWith("/admin") && item.href !== "/login")
+    .map((item) => ({ ...item, id: item.href }));
   const selectedRoot = view;
   const pointer = useMotionValue(Number.POSITIVE_INFINITY);
   const groupId = useId();
   const [hovered, setHovered] = useState(null);
   return (
-    <LayoutGroup id={'dock-' + groupId}>
+    <LayoutGroup id={"dock-" + groupId}>
       <div
         className={
-          'reactbits-dock-wrap hidden md:flex' + (view === '/settings' ? ' is-settings' : '')
+          "reactbits-dock-wrap hidden md:flex" + (view === "/settings" ? " is-settings" : "")
         }
         data-testid="workspace-dock"
       >
@@ -80,7 +82,7 @@ export default function DockNavigation({ view, navigate, intensity = 70, showLab
           aria-label="Dock navigation"
           className="reactbits-dock"
           onPointerMove={(event) => {
-            if (event.pointerType !== 'touch') pointer.set(event.clientX);
+            if (event.pointerType !== "touch") pointer.set(event.clientX);
           }}
           onPointerLeave={() => {
             pointer.set(Number.POSITIVE_INFINITY);
