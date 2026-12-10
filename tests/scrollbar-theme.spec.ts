@@ -26,13 +26,28 @@ test("landing and horizontal feature track share botanical scrollbar tokens", as
   await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
 });
 
-test("workspace sidebar uses the slim theme scrollbar", async ({ page }) => {
+test("workspace sidebar has no visible scrollbar and fits laptop navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/dashboard");
   const sidebar = page.locator(".bc-sidebar");
-  await expect(sidebar).toBeVisible();
-  expect(
-    await sidebar.evaluate((element) =>
-      getComputedStyle(element).getPropertyValue("--bc-scroll-size").trim(),
-    ),
-  ).toBe("2px");
+  const nav = sidebar.locator(".bc-sidebar-scroll");
+  await expect(nav).toBeVisible();
+  await expect(nav).toHaveCSS("scrollbar-width", "none");
+  expect(await nav.evaluate((element) => getComputedStyle(element, "::-webkit-scrollbar").display)).toBe("none");
+  await expect.poll(() => nav.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+});
+
+test("short desktop and mobile navigation remain reachable without a visible scrollbar", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 480 });
+  await page.goto("/dashboard");
+  const nav = page.locator(".bc-sidebar .bc-sidebar-scroll");
+  await expect(nav).toHaveCSS("scrollbar-width", "none");
+  await nav.getByRole("link", { name: "Reports", exact: true }).focus();
+  await expect.poll(() => nav.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 390, height: 480 });
+  await page.getByRole("button", { name: "Open navigation sidebar" }).click();
+  const mobileNav = page.getByRole("dialog", { name: "Mobile navigation" }).locator(".bc-sidebar-scroll");
+  await expect(mobileNav).toHaveCSS("scrollbar-width", "none");
+  await mobileNav.getByRole("link", { name: "Reports", exact: true }).scrollIntoViewIfNeeded();
+  await expect.poll(() => mobileNav.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 });

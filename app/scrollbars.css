@@ -71,10 +71,35 @@ body {
   --bc-scroll-size: 3px;
 }
 
-/* Match Munnicato's ultra-slim sidebar and give the horizontal feature
-   carousel a little more room for pointer-based scrolling. */
-.bc-sidebar {
-  --bc-scroll-size: 2px;
+/* Keep the navigation canvas seamless; retain native scrolling only when
+   links cannot fit, including keyboard focus and mobile touch gestures. */
+.bc-sidebar,
+.bc-sidebar-scroll,
+.bc-mobile-drawer .bc-sidebar-scroll {
+  --bc-scroll-size: 0px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.bc-sidebar::-webkit-scrollbar,
+.bc-sidebar-scroll::-webkit-scrollbar,
+.bc-mobile-drawer .bc-sidebar-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Preserve a visible scroll affordance in high-contrast accessibility mode. */
+@media (forced-colors: active) {
+  .bc-sidebar-scroll,
+  .bc-mobile-drawer .bc-sidebar-scroll {
+    scrollbar-width: auto;
+  }
+  .bc-sidebar-scroll::-webkit-scrollbar,
+  .bc-mobile-drawer .bc-sidebar-scroll::-webkit-scrollbar {
+    display: block;
+    width: 12px;
+  }
 }
 
 .ml-native-track {

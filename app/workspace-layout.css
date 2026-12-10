@@ -235,3 +235,24 @@
 .bc-workspace-chrome[data-studio-motion="off"] {
   transition: none;
 }
+
+/* Fit all desktop navigation groups at normal laptop heights without a
+   second visible scrollbar. Smaller viewports retain invisible overflow. */
+@media (min-width: 768px) and (max-height: 880px) {
+  .bc-workspace-chrome > .bc-sidebar .bc-sidebar-scroll {
+    gap: 6px;
+    padding-top: 4px;
+    padding-bottom: 8px;
+  }
+  .bc-workspace-chrome > .bc-sidebar .bc-sidebar-scroll section {
+    gap: 2px;
+  }
+  .bc-workspace-chrome > .bc-sidebar .bc-sidebar-scroll .bc-side-link.motion-pill-item {
+    height: 35px;
+    min-height: 35px;
+  }
+  .bc-workspace-chrome > .bc-sidebar .bc-sidebar-scroll .bc-group-title {
+    padding-block: 2px;
+    margin-bottom: 2px;
+  }
+}
