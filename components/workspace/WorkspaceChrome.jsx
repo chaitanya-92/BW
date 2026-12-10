@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { groups, items } from "./navigation";
 import ActionMenu from "../ui/ActionMenu";
-import SelectControl from "../ui/SelectControl";
 import ProfileAvatar from "../ui/ProfileAvatar";
 import DockNavigation from "../reactbits/DockNavigation";
 import {
@@ -33,36 +32,16 @@ import { StudioMotionProvider, useStudioMotion } from "../motion/StudioMotionPol
 function NavigationLinks({ path, collapsed, close }) {
   const id = useId();
   const router = useRouter();
-  const [category, setCategory] = useState("all");
   const [hovered, setHovered] = useState(null);
   const nav = useRef(null);
-  const visible = groups.filter(
-    (group) => collapsed || category === "all" || category === group.label,
-  );
-  const target = useMovingHoverTarget(nav, JSON.stringify([hovered, path, collapsed, category]));
+  const visible = groups;
+  const target = useMovingHoverTarget(nav, JSON.stringify([hovered, path, collapsed]));
   useEffect(() => {
     setHovered(null);
-    if (collapsed) {
-      setCategory("all");
-    }
   }, [path, collapsed]);
 
   return (
     <LayoutGroup id={"borrower-sidebar-" + id}>
-      {!collapsed && (
-        <div className="bc-sidebar-category">
-          <SelectControl
-            label="Navigation category"
-            size="small"
-            value={category}
-            options={[
-              { value: "all", label: "All sections" },
-              ...groups.map((group) => ({ value: group.label, label: group.label })),
-            ]}
-            onChange={setCategory}
-          />
-        </div>
-      )}
       <motion.nav
         layoutScroll
         ref={nav}

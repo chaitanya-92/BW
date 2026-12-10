@@ -1,17 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("workspace navigation filters with the shared Munnicato dropdown", async ({ page }) => {
+test("sidebar shows all navigation without a search or category dropdown", async ({ page }) => {
   await page.goto("/dashboard");
   const sidebar = page.getByRole("complementary", { name: "Workspace navigation" });
-  await sidebar.getByRole("combobox", { name: "Navigation category" }).click();
-  await page.getByRole("option", { name: "Account", exact: true }).click();
-  await expect(sidebar.getByRole("link", { name: "Settings" })).toBeVisible();
-  await expect(sidebar.getByRole("link", { name: "Loan calculator" })).toHaveCount(0);
-  await sidebar.getByRole("combobox", { name: "Navigation category" }).click();
-  await page.getByRole("option", { name: "All sections", exact: true }).click();
-  await expect(sidebar.getByRole("searchbox", { name: "Search navigation" })).toHaveCount(0);
+  await expect(sidebar.getByRole("combobox")).toHaveCount(0);
+  await expect(sidebar.getByRole("searchbox")).toHaveCount(0);
   await expect(sidebar.getByRole("link", { name: "Loan calculator" })).toBeVisible();
-  await expect(sidebar.getByRole("link", { name: "Results" })).toBeVisible();
+  await expect(sidebar.getByRole("link", { name: "Settings" })).toBeVisible();
 });
 
 test("profile menu closes with Escape and can switch navigation mode", async ({ page }) => {
@@ -50,5 +45,5 @@ test("workspace header and sidebar are a seamless borderless surface", async ({ 
     await sidebar.evaluate((element) => getComputedStyle(element).backgroundColor),
   );
   await expect(sidebar.getByRole("searchbox")).toHaveCount(0);
-  await expect(sidebar.getByRole("combobox", { name: "Navigation category" })).toBeVisible();
+  await expect(sidebar.getByRole("combobox")).toHaveCount(0);
 });
