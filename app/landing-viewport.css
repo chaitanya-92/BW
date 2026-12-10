@@ -1,0 +1,69 @@
+/* Every major chapter fills a viewport without clipping long content.
+   The journey and marquee are compact bands inside the opening chapter. */
+.bc-landing {
+  --bc-chapter-height: 100vh;
+  --bc-chapter-top: clamp(96px, 13vh, 132px);
+  --bc-chapter-bottom: clamp(28px, 5vh, 60px);
+}
+@supports (height: 100svh) {
+  .bc-landing { --bc-chapter-height: 100svh; }
+}
+.bc-landing main > .bc-hero-chapter,
+.bc-landing main > .bc-section,
+.bc-landing main > .ml-pipeline-section {
+  box-sizing: border-box;
+  min-height: var(--bc-chapter-height);
+  height: auto;
+  scroll-margin-top: 0;
+}
+.bc-landing main > .bc-hero-chapter {
+  display: flex;
+  flex-direction: column;
+}
+.bc-landing .bc-hero-chapter > .bc-hero {
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 0;
+  padding-top: var(--bc-chapter-top);
+  padding-bottom: var(--bc-chapter-bottom);
+  align-content: center;
+}
+.bc-landing .bc-hero-chapter > .ml-journey,
+.bc-landing .bc-hero-chapter > .ml-skill-marquee {
+  flex: 0 0 auto;
+  width: 100%;
+}
+.bc-landing main > .bc-section:not(.bc-showcase),
+.bc-landing main > .ml-pipeline-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: var(--bc-chapter-top);
+  padding-bottom: var(--bc-chapter-bottom);
+}
+.bc-landing main > .ml-pipeline-section > .ml-pipeline-inner { width: 100%; }
+.bc-landing main > .bc-showcase {
+  align-content: center;
+  padding-top: var(--bc-chapter-top);
+  padding-bottom: var(--bc-chapter-bottom);
+}
+.bc-landing main > .bc-final-call {
+  align-items: center;
+  margin-bottom: 0;
+  border-radius: 0;
+  max-width: none;
+  width: 100%;
+}
+.bc-landing .bc-intro h2 { font-size: clamp(30px, 3.7vw, 48px); }
+.bc-landing .bc-intro { margin-bottom: clamp(20px, 3.5vh, 36px); }
+.bc-landing .bc-showcase-copy h2 { font-size: clamp(30px, 3.7vw, 48px); }
+@media (min-width: 981px) and (min-height: 750px) {
+  .bc-landing .bc-strands-hero { height: clamp(150px, 23vh, 240px); }
+  .bc-landing .bc-feature-preview { height: clamp(145px, 21vh, 205px); }
+  .bc-landing .bc-parallax-stage { min-height: clamp(210px, 34vh, 340px); }
+}
+@media (max-width: 980px) {
+  .bc-landing { --bc-chapter-top: 98px; --bc-chapter-bottom: 36px; }
+  .bc-landing main > .bc-showcase { gap: 28px; }
+  .bc-landing main > .bc-section { padding-inline: 16px; }
+}

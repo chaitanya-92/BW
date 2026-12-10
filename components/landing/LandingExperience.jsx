@@ -30,6 +30,7 @@ import BorrowingFlow from "./BorrowingFlow";
 import BorrowingLogoLoop from "./BorrowingLogoLoop";
 import BorrowingPipeline from "./BorrowingPipeline";
 import { features, glossary } from "./landing-data";
+import SelectControl from "../ui/SelectControl";
 
 const faqs = [
   [
@@ -38,7 +39,7 @@ const faqs = [
   ],
   [
     "Do I need my credit score?",
-    "No. The questionnaire offers an unknown option. The planned decision engine will treat uncertainty separately from a low score.",
+    "No. The questionnaire offers an unknown option. The decision engine treats uncertainty separately from a low score.",
   ],
   [
     "What is the difference between eligibility and affordability?",
@@ -50,19 +51,19 @@ const faqs = [
   ],
   [
     "Can I compare offers?",
-    "The local offer calculator estimates repayment and cost. Full rule-based benchmark comparison is pending.",
+    "Compare lender terms against your assessment's indicative benchmark and save comparisons when signed in.",
   ],
   [
     "Can I save my results?",
-    "The history and account screens are present as previews; persistent storage and authentication require Django integration.",
+    "Yes. Sign in to save and revisit assessment results. Guest results are temporary in your browser tab.",
   ],
   [
     "Are live bank rates included?",
-    "No. The planned rule bands are configurable project heuristics, not live lender quotations.",
+    "No. The rule bands are configurable project heuristics, not live lender quotations.",
   ],
   [
     "Is my information stored?",
-    "This frontend preview does not collect credentials or persist completed assessment records on a server.",
+    "Signed-in assessments are stored on the server. Guest results are temporary in your browser tab.",
   ],
 ];
 function Intro({ kicker, title, description }) {
@@ -202,14 +203,10 @@ function AffordabilityPreview() {
           id="loan-rate"
         />
       </div>
-      <label className="bc-field mt-4">
-        Tenure (months)
-        <select className="select" value={term} onChange={(e) => setTerm(Number(e.target.value))}>
-          {[12, 24, 36, 48, 60].map((n) => (
-            <option key={n}>{n}</option>
-          ))}
-        </select>
-      </label>
+      <div className="bc-field mt-4">
+        <span>Tenure (months)</span>
+        <SelectControl label="Tenure (months)" value={String(term)} options={[12,24,36,48,60].map(n=>({value:String(n),label:String(n)}))} onChange={value=>setTerm(Number(value))}/>
+      </div>
       <div className="flex justify-between border-t border-base-300 pt-3 mt-4">
         <span>Total interest</span>
         <strong>{money(emi * term - p)}</strong>
@@ -250,9 +247,11 @@ export default function LandingExperience() {
       <div className="ml-page bc-landing">
         <LandingHeader scrollTo={scrollTo} />
         <main>
-          <Hero onTour={() => setTourOpen(true)} />
-          <BorrowingFlow />
-          <BorrowingLogoLoop />
+          <div className="bc-hero-chapter" data-testid="landing-chapter">
+            <Hero onTour={() => setTourOpen(true)} />
+            <BorrowingFlow />
+            <BorrowingLogoLoop />
+          </div>
           <section id="features" className="bc-section">
             <Intro
               kicker="THE PLATFORM"
@@ -275,7 +274,7 @@ export default function LandingExperience() {
             reverse
             kicker="02 / FINANCIAL CLARITY"
             title="Six concepts that make borrowing clearer."
-            description="Explore important financial terms and their role in the planned assessment. Each interactive pill reveals a plain-language explanation."
+            description="Explore important financial terms and their role in the assessment. Each interactive pill reveals a plain-language explanation."
           >
             <BorrowingParallaxPills />
           </Showcase>
@@ -329,7 +328,7 @@ export default function LandingExperience() {
             <Intro
               kicker="THE NEXT DECISION IS YOURS"
               title="Know before you borrow."
-              description="Start with your borrower profile and explore the workspace. This is an educational UI preview, not a loan approval."
+              description="Start with your borrower profile and explore the workspace. This is an educational decision-support tool, not a loan approval."
             />
             <Link className="btn btn-primary" href="/assessment">
               Start your assessment <ArrowRight size={16} />

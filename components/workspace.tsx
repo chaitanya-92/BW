@@ -1,4 +1,5 @@
 "use client";
+import { notify } from "./ui/toast";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -347,11 +348,14 @@ function Assessment() {
         Object.entries(values).filter(([k, v]) => allowed.has(k) && v !== ""),
       );
       const record = await api("assessments", { method: "POST", data: payload });
+      notify(record.id ? "Assessment calculated and saved." : "Assessment calculated.");
       if (!record.id) storeGuestResult(record);
       else clearGuestResult();
       router.push(record.id ? "/results?id=" + record.id : "/results");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Assessment failed.");
+      const message = e instanceof Error ? e.message : "Assessment failed.";
+      notify(message, "error");
+      setError(message);
     } finally {
       setBusy(false);
     }

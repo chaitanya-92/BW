@@ -1,0 +1,29 @@
+.bc-toast-container {
+  position: fixed;
+  top: 84px;
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 1000;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.bc-toast {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--muni-control-border);
+  border-radius: 12px;
+  background: var(--muni-surface);
+  color: var(--muni-text);
+  box-shadow: 0 8px 24px rgb(27 47 40 / 12%);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.bc-toast-icon { color: var(--muni-accent); }
+.bc-toast-error { border-color: color-mix(in srgb, var(--color-error) 45%, var(--muni-border)); }
+.bc-toast-error .bc-toast-icon { color: var(--color-error); }
+.bc-toast .btn { width: 30px; height: 30px; min-height: 30px; }
+@media print { .bc-toast-container { display: none; } }

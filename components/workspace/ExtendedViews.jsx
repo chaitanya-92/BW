@@ -1,4 +1,6 @@
 "use client";
+import { notify } from "../ui/toast";
+
 
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
@@ -43,7 +45,9 @@ export function SavedOffers() {
     try {
       await api("offers/" + id, { method: "DELETE" });
       setRows((old) => old.filter((x) => x.id !== id));
+      notify("Saved offer deleted.");
     } catch (e) {
+      notify(e.message, "error");
       setError(e.message);
     } finally {
       setBusy(null);
@@ -128,7 +132,9 @@ function QuestionEditor({ question, onSaved }) {
       const rows = await api("admin/questions", { method: "POST", data: draft });
       onSaved(rows);
       setSaved(true);
+      notify("Question updated.");
     } catch (e) {
+      notify(e.message, "error");
       setError(e.message);
     } finally {
       setBusy(false);
@@ -267,6 +273,7 @@ export function AdvancedCalculator() {
     a.href = url;
     a.download = "repayment-schedule.csv";
     a.click();
+    notify("Repayment schedule ready.");
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
@@ -413,8 +420,9 @@ export function SettingsPanel() {
     try {
       localStorage.setItem("bc-workspace-appearance", JSON.stringify(prefs));
       setSaved(true);
-      window.location.reload();
-    } catch {}
+      window.dispatchEvent(new CustomEvent("bc:appearance", { detail: prefs }));
+      notify("Workspace preferences saved.");
+    } catch { notify("Could not save workspace preferences.", "error"); }
   }
   return (
     <div className="grid gap-3">

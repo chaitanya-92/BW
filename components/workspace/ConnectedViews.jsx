@@ -1,4 +1,6 @@
 "use client";
+import { notify } from "../ui/toast";
+
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -58,10 +60,12 @@ export function AccountForm({ register }) {
         method: "POST",
         data: { name, email, password },
       });
+      notify(register ? "Account created successfully." : "Signed in successfully.");
       clearGuestResult();
       router.push("/dashboard");
       router.refresh();
     } catch (e) {
+      notify(e.message, "error");
       setError(e.message);
     } finally {
       setBusy(false);
@@ -189,8 +193,10 @@ export function ResultView() {
       a.href = url;
       a.download = "borrower-assessment.pdf";
       a.click();
+      notify("PDF report ready.");
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
+      notify(e.message, "error");
       setError(e.message);
     }
   }
@@ -371,7 +377,9 @@ export function HistoryView() {
     try {
       await api("assessments/" + id, { method: "DELETE" });
       setData((rows) => rows.filter((row) => row.id !== id));
+      notify("Assessment deleted.");
     } catch (e) {
+      notify(e.message, "error");
       setError(e.message);
     } finally {
       setBusy(null);
@@ -442,6 +450,7 @@ export function PersonasView() {
     try {
       sessionStorage.setItem("bc-persona-input", JSON.stringify(persona.answers));
     } catch {}
+    notify("Demo profile loaded.", "info");
     router.push("/assessment");
   }
   return (
@@ -479,7 +488,9 @@ export function AdminView({ route }) {
     try {
       setData(await api("admin/rules", { method: "POST", data: { caps: data.caps } }));
       setSaved("New rule version published.");
+      notify("New rule version published.");
     } catch (e) {
+      notify(e.message, "error");
       setError(e.message);
     } finally {
       setBusy(false);

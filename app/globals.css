@@ -8,6 +8,8 @@
 @import "./dashboard.css";
 @import "./workspace-chrome.css";
 @import "./workspace-layout.css";
+@import "./landing-viewport.css";
+@import "./toasts.css";
 @plugin "daisyui" {
   themes: false;
 }

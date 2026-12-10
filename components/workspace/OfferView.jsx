@@ -1,4 +1,6 @@
 "use client";
+import { notify } from "../ui/toast";
+
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -44,8 +46,11 @@ export default function OfferView() {
         ...terms,
         ...(selected === "guest" ? { answers: guest.answers } : { assessmentId: Number(selected) }),
       };
-      setOutput(await api("offers/compare", { method: "POST", data }));
+      const result = await api("offers/compare", { method: "POST", data });
+      setOutput(result);
+      notify(result.id ? "Offer compared and saved." : "Offer comparison ready.");
     } catch (e) {
+      notify(e.message, "error");
       setError(e.message);
     } finally {
       setBusy(false);

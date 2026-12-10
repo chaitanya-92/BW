@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import AppToast from "../components/ui/AppToast";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 const geist = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="borrower-light" className={manrope.variable + " " + geist.variable}>
-      <body>{children}</body>
+      <body>{children}<AppToast /></body>
     </html>
   );
 }

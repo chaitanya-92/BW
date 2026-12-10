@@ -153,8 +153,7 @@ export default function BorrowingPipeline({ onOpenTour }) {
             </PanelRow>
             <PanelRow part="footer" className="ml-pipeline-footer">
               <span>
-                <AudioLines size={15} aria-hidden="true" /> Illustrative process · server-side
-                engine pending
+                <AudioLines size={15} aria-hidden="true" /> Illustrative process · rule-based decision engine
               </span>
               <span>
                 <RotateCcw size={15} aria-hidden="true" /> Review and revise your inputs

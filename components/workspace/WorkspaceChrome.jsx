@@ -1,4 +1,6 @@
 "use client";
+import { notify } from "../ui/toast";
+
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -129,12 +131,13 @@ function Chrome({
   async function signOut() {
     try {
       await api("logout", { method: "POST" });
+      notify("Signed out successfully.");
       clearGuestResult();
       setUser(null);
       router.push("/login");
       router.refresh();
     } catch (e) {
-      window.alert(e.message);
+      notify(e.message, "error");
     }
   }
   useEffect(() => {
@@ -306,6 +309,16 @@ export default function WorkspaceChrome({ children, Brand, Footer }) {
   const [intensity, setIntensity] = useState(70);
   const [labels, setLabels] = useState(true);
   const [ready, setReady] = useState(false);
+  useEffect(() => {
+    function apply(event) {
+      const prefs=event.detail;
+      setMode(prefs.mode === "dock" ? "dock" : "sidebar");
+      setIntensity(prefs.intensity);
+      setLabels(prefs.labels);
+    }
+    window.addEventListener("bc:appearance", apply);
+    return () => window.removeEventListener("bc:appearance", apply);
+  }, []);
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem("bc-workspace-appearance") || "{}");
