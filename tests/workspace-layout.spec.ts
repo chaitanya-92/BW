@@ -1,49 +1,40 @@
 import { expect, test } from "@playwright/test";
 
-test("desktop sidebar spans the full height and shares the header baseline", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 800 });
+test("workspace shell matches the Munnicato split-grid layout", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard");
-  const shell = page.locator(".bc-workspace-chrome");
-  await expect(shell).toBeVisible();
-  const geometry = await shell.evaluate((element) => {
-    const rect = (selector: string) => {
-      const r = element.querySelector(selector)!.getBoundingClientRect();
-      return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width };
-    };
-    return {
-      sidebar: rect(".bc-sidebar"),
-      brand: rect(".bc-sidebar-brand"),
-      header: rect(".bc-topbar"),
-      content: rect(".bc-workspace"),
-      height: window.innerHeight,
-    };
-  });
-  expect(geometry.sidebar.y).toBeCloseTo(0, 0);
-  expect(geometry.sidebar.bottom).toBeCloseTo(geometry.height, 0);
-  expect(geometry.sidebar.right).toBeCloseTo(geometry.header.x, 0);
-  expect(geometry.brand.bottom).toBeCloseTo(geometry.header.bottom, 0);
-  expect(geometry.header.x).toBeCloseTo(geometry.content.x, 0);
-  expect(geometry.header.bottom).toBeCloseTo(geometry.content.y, 0);
+  const header = page.getByRole("banner", { name: "Workspace header" });
+  const sidebar = page.getByRole("complementary", { name: "Workspace navigation" });
+  const main = page.locator("#borrower-workspace");
+  await expect(main).toBeVisible();
+  await expect(header).toHaveCSS("height", "64px");
+  await expect(main).toHaveCSS("border-top-left-radius", "24px");
+  await expect(sidebar.getByRole("searchbox")).toHaveCount(0);
+  const [h, s, m] = await Promise.all([header.boundingBox(), sidebar.boundingBox(), main.boundingBox()]);
+  if (!h || !s || !m) throw new Error("Workspace geometry unavailable");
+  expect(s.y).toBe(h.y);
+  expect(s.x + s.width).toBeCloseTo(h.x, 0);
+  expect(m.x).toBeCloseTo(h.x, 0);
+  expect(m.y).toBeCloseTo(h.y + h.height, 0);
+  expect(m.x + m.width).toBeLessThan(1440);
+  expect(await sidebar.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(
+    await header.evaluate(el => getComputedStyle(el).backgroundColor),
+  );
+  expect(await main.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(
+    await sidebar.evaluate(el => getComputedStyle(el).backgroundColor),
+  );
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
-  await expect
-    .poll(async () => {
-      const sidebar = await page.locator(".bc-sidebar").boundingBox();
-      return Math.round(sidebar?.width ?? 0);
-    })
-    .toBe(64);
+  await expect.poll(async () => Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(64);
+  await expect.poll(async () => Math.round((await main.boundingBox())?.x ?? 0)).toBe(64);
 });
 
-test("mobile header and dashboard stay aligned without a desktop sidebar", async ({ page }) => {
+test("mobile retains the rounded workspace without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
-  await expect(page.locator(".bc-sidebar")).not.toBeVisible();
-  await expect(page.getByTestId("borrower-dashboard")).toBeVisible();
-  const geometry = await page.evaluate(() => {
-    const header = document.querySelector(".bc-topbar")!.getBoundingClientRect();
-    const main = document.querySelector(".bc-workspace")!.getBoundingClientRect();
-    return { headerX: header.x, mainX: main.x, mainRight: main.right, viewport: innerWidth };
-  });
-  expect(geometry.headerX).toBeCloseTo(0, 0);
-  expect(geometry.mainX).toBeCloseTo(0, 0);
-  expect(geometry.mainRight).toBeLessThanOrEqual(geometry.viewport + 1);
+  const main = page.locator("#borrower-workspace");
+  await expect(main).toBeVisible();
+  await expect(main).toHaveCSS("border-top-left-radius", "18px");
+  const bounds = await main.boundingBox();
+  expect(bounds?.x).toBe(8);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

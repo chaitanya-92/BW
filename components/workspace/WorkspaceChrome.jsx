@@ -211,7 +211,6 @@ function Chrome({
           <span className="bc-breadcrumb-page">{title}</span>
         </div>
         <div className="bc-topbar-account">
-          <span className="bc-guest-label">Guest workspace</span>
           <ActionMenu
             label="Open profile"
             menuLabel="Profile"
