@@ -1,0 +1,56 @@
+name: Backend and integration
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "app/api/**"
+      - "components/**"
+      - "tests/integration/**"
+      - ".github/workflows/backend-quality.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: borrower
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: borrower
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U borrower"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://borrower:local-ci-only@127.0.0.1:5432/borrower
+      DJANGO_CSRF_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r backend/requirements.txt
+      - run: python backend/manage.py check
+      - run: python backend/manage.py makemigrations --check --dry-run
+      - run: python backend/manage.py test borrowing
+      - run: python backend/manage.py migrate --noinput
+      - run: npm install
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run end-to-end integration tests
+        run: |
+          python backend/manage.py runserver 127.0.0.1:8000 --noreload &
+          backend_pid=$!
+          trap 'kill "$backend_pid" || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8000/api/health/ && break; sleep 1; done
+          BC_INTEGRATION=1 npx playwright test tests/integration
