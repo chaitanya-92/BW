@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: borrower
+      POSTGRES_USER: borrower
+      POSTGRES_PASSWORD: local-dev-only
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - borrower-db:/var/lib/postgresql/data
+volumes:
+  borrower-db:

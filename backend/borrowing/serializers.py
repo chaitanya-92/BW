@@ -1,0 +1,40 @@
+from rest_framework import serializers
+
+class AssessmentInput(serializers.Serializer):
+    purpose = serializers.CharField(max_length=100)
+    product = serializers.ChoiceField(choices=["Personal loan", "Loan against property", "Gold loan", "Business loan"])
+    amount = serializers.FloatField(min_value=1, max_value=1e9)
+    tenure = serializers.IntegerField(min_value=1, max_value=600)
+    age = serializers.IntegerField(min_value=18, max_value=100)
+    employment = serializers.ChoiceField(choices=["Salaried", "Self-employed", "Gig / informal"])
+    credit = serializers.ChoiceField(choices=["Unknown", "Below 650", "650–749", "750+", "Above 750"])
+    income = serializers.FloatField(min_value=1, max_value=1e9)
+    emi = serializers.FloatField(min_value=0, max_value=1e9)
+    expenses = serializers.FloatField(min_value=0, max_value=1e9)
+    itr = serializers.FloatField(required=False, min_value=0, max_value=1e9)
+    incomeMin = serializers.FloatField(required=False, min_value=0, max_value=1e9)
+    incomeMax = serializers.FloatField(required=False, min_value=0, max_value=1e9)
+    employmentYears = serializers.FloatField(required=False, min_value=0, max_value=80)
+    businessYears = serializers.FloatField(required=False, min_value=0, max_value=80)
+    sources = serializers.IntegerField(required=False, min_value=1, max_value=100)
+    savings = serializers.FloatField(required=False, min_value=0, max_value=120)
+    upcoming = serializers.FloatField(required=False, min_value=0, max_value=1e9)
+    productivity = serializers.FloatField(required=False, min_value=0, max_value=1e9)
+    coBorrower = serializers.BooleanField(required=False, default=False)
+    coIncome = serializers.FloatField(required=False, min_value=0, max_value=1e9)
+    collateral = serializers.FloatField(required=False, min_value=0, max_value=1e9)
+    bounced = serializers.BooleanField(required=False)
+    highCost = serializers.BooleanField(required=False)
+    shock = serializers.BooleanField(required=False)
+
+    def validate(self, data):
+        if data["employment"] == "Self-employed" and "itr" not in data:
+            raise serializers.ValidationError({"itr": "Enter documented monthly income (zero if unavailable)."})
+        if data["employment"] == "Gig / informal":
+            if "incomeMin" not in data or "incomeMax" not in data:
+                raise serializers.ValidationError("Enter minimum and maximum monthly gig income.")
+            if data["incomeMax"] < data["incomeMin"] or data["incomeMax"] <= 0:
+                raise serializers.ValidationError("Enter a valid income range.")
+        if data["coBorrower"] and not data.get("coIncome"):
+            raise serializers.ValidationError("Enter committed co-borrower income.")
+        return data
