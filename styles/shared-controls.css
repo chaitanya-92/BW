@@ -1,0 +1,42 @@
+.muni-select{min-width:0;width:100%;display:block}.muni-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%;height:40px;padding:0 12px;border: 1px solid var(--color-base-300);border-radius: 9px;background: var(--color-base-200);color: var(--color-base-content);font:inherit;font-size:13px;text-align:left;cursor:pointer}.muni-select[data-size=small] .muni-select-trigger{height:34px;font-size:12px}.muni-select-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.muni-select-trigger svg{flex:none;opacity:.7;transition:transform .16s}.muni-select-trigger svg.is-open{transform:rotate(180deg)}.muni-select-trigger:disabled{opacity:.5;cursor:not-allowed}.muni-select-trigger:not(:disabled):hover,.muni-select-trigger[aria-expanded=true]{border-color: color-mix(in srgb,var(--color-primary) 55%,var(--color-base-300))}.muni-select-trigger:focus-visible,.muni-popover-option:focus-visible{outline: 2px solid var(--color-primary);outline-offset: 2px}.muni-popover{position:fixed;z-index:10000;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muni-accent,var(--color-primary)) 25%,transparent) transparent;display:flex;flex-direction:column;gap:3px;padding:5px;border: 1px solid var(--color-base-300);border-radius: 11px;background: var(--color-base-100);color: var(--color-base-content);box-shadow: 0 12px 32px rgb(0 0 0 / 0.20);font-size:12px;animation:muni-popover-in .14s ease-out}.muni-popover::-webkit-scrollbar{width:2px;height:2px}
+.muni-popover::-webkit-scrollbar-track{background:transparent}
+.muni-popover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muni-accent,var(--color-primary)) 25%,transparent);border-radius:99px;border:0}
+.muni-popover::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--muni-accent,var(--color-primary)) 45%,transparent)}
+.muni-popover::-webkit-scrollbar-corner{background:transparent}
+@supports selector(::-webkit-scrollbar){.muni-popover{scrollbar-width:auto;scrollbar-color:auto}}
+@media(forced-colors:active){.muni-popover{scrollbar-color:auto}.muni-popover::-webkit-scrollbar-thumb{background:ButtonText}}.muni-popover-option{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:34px;width:100%;border: 0;border-radius: 7px;padding:8px 10px;background: transparent;color: inherit;text-align:left;cursor:pointer;font:inherit;line-height:1.35}.muni-popover-option>span{min-width:0;overflow-wrap:anywhere}.muni-popover-option svg{flex:none}.muni-popover-option[data-active=true],.muni-popover-option:hover,.muni-popover-option:focus-visible{background: var(--color-base-200)}.muni-popover-option[aria-selected=true]{color: var(--color-primary);background: color-mix(in srgb,var(--color-primary) 10%,var(--color-base-100))}.muni-popover-option[aria-disabled=true],.muni-popover-option:disabled{opacity:.45;cursor:not-allowed}.muni-action-list .muni-popover-option{justify-content:flex-start}.muni-action-list .is-danger{color: var(--color-error)}.muni-action-menu{flex:none}.muni-field{display:grid;gap:5px;min-width:0}.muni-field-label{font-size:12px;font-weight:500;white-space:nowrap;color: var(--color-base-content)}@keyframes muni-popover-in{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.muni-popover{animation:none}.muni-select-trigger svg{transition:none}}
+
+.muni-popover{touch-action:pan-y}.muni-modal-layer>.muni-popover{grid-area:auto}.muni-popover-option{touch-action:pan-y}.muni-popover .profile-identity{margin:0}.muni-popover .profile-account-status{margin:0 0 3px}
+
+/* The same shared-layout surface as the sidebar; no second painted hover box. */
+.muni-popover .muni-popover-option{isolation:isolate}
+.muni-popover .muni-popover-option:is(:hover,:focus-visible,[data-active=true],[aria-selected=true]){background: transparent}
+.muni-popover-option>.motion-pill-indicator{inset:0;min-width:0}
+.muni-option-content{position:relative;z-index:1;display:flex;align-items:center;gap:8px;width:100%;min-width:0;pointer-events:none}
+.muni-select-list .muni-option-content{justify-content:space-between}
+.muni-option-content>span{min-width:0;overflow-wrap:anywhere}
+.muni-action-list .is-danger>.motion-pill-hover{background: color-mix(in srgb,var(--color-error) 9%,transparent);border-color: color-mix(in srgb,var(--color-error) 18%,transparent)}
+
+.muni-search-field{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:0 10px;border: 1px solid var(--color-base-300);border-radius: 9px;background: var(--color-base-200);color: var(--color-base-content)}.muni-search-field>svg{flex:none;opacity:.65}.muni-search-field input{flex:1;min-width:0;width:100%;background: transparent;border: 0;outline: none;font-size:12px;color: inherit}.muni-search-field input::-webkit-search-cancel-button{-webkit-appearance:none}.muni-search-field:focus-within{border-color: var(--color-primary);outline: 2px solid color-mix(in srgb,var(--color-primary) 16%,transparent);outline-offset: 1px}.muni-search-field>button{flex:none}.muni-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;min-width:0;padding:14px}.muni-empty-state>svg{color: var(--color-primary)}.muni-empty-state>p{font-size:12px;line-height:1.6;opacity:.7}.muni-dialog-header{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}.muni-dialog-icon{display:grid;place-items:center;width:38px;height:38px;border-radius: 10px;color: var(--color-primary);background: color-mix(in srgb,var(--color-primary) 12%,transparent)}.muni-inline-error{display:flex;align-items:center;gap:8px;color: var(--color-error);font-size:12px}.voice-library-toolbar>.muni-search-field{flex:1}.everyday-library-tools .muni-search-field{width:230px}.everyday-library-tools .muni-search-field input{flex:1}.muni-search-field .btn{padding:0}@media(max-width:760px){.everyday-library-tools .muni-search-field{flex:1 1 160px;width:auto}}
+
+/* Profile is a portalled menu: avatar styles must work beyond the topbar. */
+.muni-popover .profile-identity-avatar { width: 38px; height: 38px; border-radius: 50%; }
+.muni-popover .profile-identity { align-items: center; }
+
+/* Shared spacing for independent actions; joined segmented controls stay joined. */
+.muni-action-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.muni-action-group>.btn{margin:0;max-width:100%;white-space:normal;gap:6px}
+.muni-action-group>.btn svg{flex:none}
+:where(.workspace-shell,.ml-page,.muni-modal-layer) :is(.journey-actions,.training-actions,.toolkit-actions,.practice-ai-footer,.grammar-card-footer,.vocab-detail-footer,.studio-session-actions,.ml-hero-actions,.ml-showcase-actions){gap:8px;row-gap:8px}
+
+/* Readable neutral actions and form controls on the light theme. */
+:where(.workspace-shell,.ml-page,.muni-modal-layer) :is(.btn.btn-outline,.btn.btn-ghost):not(:disabled){color:var(--muni-text);opacity:1}
+:where(.workspace-shell,.ml-page,.muni-modal-layer) .btn.btn-outline:not(:disabled){border-color:var(--muni-control-border);background:var(--muni-surface)}
+:where(.workspace-shell,.ml-page,.muni-modal-layer) :is(.btn.btn-outline,.btn.btn-ghost):not(:disabled):hover{color:var(--muni-accent);background:var(--muni-surface-secondary)}
+:where(.workspace-shell,.ml-page,.muni-modal-layer) :is(.input,.select,.textarea,.muni-select-trigger){color:var(--muni-text);border-color:var(--muni-control-border);color-scheme:light}
+:where(.workspace-shell,.ml-page,.muni-modal-layer) :is(input,textarea)::placeholder{color:var(--muni-muted);opacity:1}
+:where(.workspace-shell,.ml-page,.muni-modal-layer) :is(.btn,.input,.select,.textarea,.muni-select-trigger):focus-visible{outline:2px solid var(--muni-accent);outline-offset:2px}
+:where(.workspace-shell,.ml-page,.muni-modal-layer) .btn:disabled{opacity:.65}
+
+.muni-popover .muni-multi-option.is-multi-selected{background:var(--muni-interaction-surface);border-radius:7px;color:var(--muni-accent)}
+.muni-select-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
