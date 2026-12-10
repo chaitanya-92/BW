@@ -11,6 +11,9 @@ class AssessmentAdmin(admin.ModelAdmin):
 @admin.register(RuleSet)
 class RuleSetAdmin(admin.ModelAdmin):
     list_display = ("version", "created_at")
+    def has_add_permission(self, request):
+        # Publish through the validated, version-aware staff API only.
+        return False
     def has_change_permission(self, request, obj=None):
         return obj is None and super().has_change_permission(request, obj)
     def has_delete_permission(self, request, obj=None):

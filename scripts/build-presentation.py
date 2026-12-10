@@ -48,7 +48,7 @@ def slide(kicker,title,subtitle=""):
 
 def cards(kicker,title,subtitle,items):
     s=slide(kicker,title,subtitle)
-    cols=2 if len(items)>3 else 3
+    cols=3 if len(items)>=5 or len(items)==3 else 2
     rows=(len(items)+cols-1)//cols
     w=(12.2-(cols-1)*.16)/cols
     h=min(4.6,(4.96-(rows-1)*.15)/rows)
@@ -56,7 +56,7 @@ def cards(kicker,title,subtitle,items):
         x=.56+(i%cols)*(w+.16); y=1.94+(i//cols)*(h+.15)
         rect(s,x,y,w,h,border=BORDER)
         text(s,x+.19,y+.18,w-.38,.5,a,18,GREEN,True)
-        text(s,x+.19,y+.79,w-.38,h-.91,b,16,INK)
+        text(s,x+.19,y+.79,w-.38,h-.91,b,15,INK)
     return s
 
 def picture(s,path,x,y,w,h):

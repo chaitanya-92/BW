@@ -29,3 +29,5 @@ Project-specific financial heuristics and readiness index are educational and un
 ## Final presentation and evidence
 
 The PostgreSQL integration workflow captures real screens from a fictional borrower and staff session and generates an editable PowerPoint after both browser tests pass. Open the successful Backend and integration run in GitHub Actions and download `borrower-release-evidence`. The ZIP contains the final PowerPoint, screenshots and sample assessment PDF. Artifacts expire after 14 days; download before then. No examiner-specific feedback has been supplied beyond the final-presentation requirements.
+
+Rule publishing uses the validated staff API for caps, rate bands and threshold parameters, with version conflict checking. Django Admin exposes stored rule versions as read-only. Current and proposed FOIR appear in results and PDF reports.

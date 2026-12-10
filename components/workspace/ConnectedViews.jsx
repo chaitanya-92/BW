@@ -290,8 +290,9 @@ export function ResultView() {
           ))}
         </div>
         <p className="text-xs mt-1">
-          Normalized income {currency(r.normalizedIncome)} · Requested FOIR {r.foir}% · Product:{" "}
-          {r.product}
+          Normalized income {currency(r.normalizedIncome)} · Current FOIR{" "}
+          {r.currentFoir ?? (record.answers.emi / r.normalizedIncome * 100).toFixed(2)}% · Proposed FOIR{" "}
+          {r.foir}% · Product: {r.product}
         </p>
         {[
           ["Requested EMI", r.requestedEmi],

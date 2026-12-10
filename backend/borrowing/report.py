@@ -30,7 +30,7 @@ def make_report(answers, result, version):
     p(str(health["score"])+"/100 | Input coverage "+str(health["coverage"])+"% | "+health["label"])
     p(health["disclaimer"])
     p("Affordability and cost","Heading2")
-    table([["Metric","Indicative value"],["Borrower-safe amount",money(result["safeAmount"])],["Lender-side estimate",money(result["lenderAmount"])],["Requested EMI",money(result["requestedEmi"])],["Safe EMI ceiling",money(result["safeEmi"])],["Rate band","%s - %s%%"%tuple(result["rateBand"])],["APR band ("+str(result.get("processingFeePercent",1))+"% fee)","%s - %s%%"%tuple(result["aprBand"])],["FOIR",str(result["foir"])+"%"]],[230,280])
+    table([["Metric","Indicative value"],["Borrower-safe amount",money(result["safeAmount"])],["Lender-side estimate",money(result["lenderAmount"])],["Requested EMI",money(result["requestedEmi"])],["Safe EMI ceiling",money(result["safeEmi"])],["Rate band","%s - %s%%"%tuple(result["rateBand"])],["APR band ("+str(result.get("processingFeePercent",1))+"% fee)","%s - %s%%"%tuple(result["aprBand"])],["Current FOIR",str(result.get("currentFoir",round(answers["emi"]/result["normalizedIncome"]*100,2)))+"%"],["Proposed FOIR",str(result["foir"])+"%"]],[230,280])
     p("Stress test and tenure alternatives","Heading2")
     p(str(result.get("assumptions",{}).get("incomeDrop",15))+"% income reduction: "+money(result["stressIncomeSafeEmi"])+" safe EMI. "+str(result.get("assumptions",{}).get("rateRise",2))+" percentage point rate rise: "+money(result["stressRateEmi"])+" EMI.")
     table([["Months","EMI","Interest","Safe amount"]]+[[str(t["months"]),money(t["emi"]),money(t["interest"]),money(t["safeAmount"])] for t in result["tenures"]],[55,145,150,160])
