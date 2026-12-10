@@ -267,8 +267,7 @@ function Chrome({
           />
         </div>
       </header>
-      <div className="bc-shell">
-        {mode === "sidebar" && (
+      {mode === "sidebar" && (
           <aside
             id="desktop-workspace-navigation"
             aria-label="Workspace navigation"
@@ -290,7 +289,6 @@ function Chrome({
             {children}
           </WorkspaceEntrance>
         </main>
-      </div>
       {mode === "dock" && (
         <DockNavigation
           view={path}
