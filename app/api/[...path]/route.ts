@@ -6,25 +6,46 @@ export const dynamic = "force-dynamic";
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
   const base = process.env.BC_BACKEND_URL || "http://127.0.0.1:8000";
-  const url = base.replace(/\/$/, "") + "/api/" + path.map(encodeURIComponent).join("/") + "/" + request.nextUrl.search;
+  const url =
+    base.replace(/\/$/, "") +
+    "/api/" +
+    path.map(encodeURIComponent).join("/") +
+    "/" +
+    request.nextUrl.search;
   const headers = new Headers();
-  for (const name of ["content-type", "cookie", "x-csrftoken", "origin", "referer", "authorization"]) {
+  for (const name of [
+    "content-type",
+    "cookie",
+    "x-csrftoken",
+    "origin",
+    "referer",
+    "authorization",
+  ]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
   try {
     const response = await fetch(url, {
-      method: request.method, headers,
+      method: request.method,
+      headers,
       body: ["GET", "HEAD"].includes(request.method) ? undefined : await request.text(),
-      cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(15000),
+      cache: "no-store",
+      redirect: "manual",
+      signal: AbortSignal.timeout(15000),
     });
     const output = new Headers({ "Cache-Control": "no-store" });
     const type = response.headers.get("content-type");
     if (type) output.set("content-type", type);
     for (const cookie of response.headers.getSetCookie()) output.append("Set-Cookie", cookie);
-    return new Response(response.status === 204 ? null : await response.text(), { status: response.status, headers: output });
+    return new Response(response.status === 204 ? null : await response.text(), {
+      status: response.status,
+      headers: output,
+    });
   } catch {
-    return Response.json({ detail: "Cannot connect to Django. Start the backend and try again." }, { status: 503 });
+    return Response.json(
+      { detail: "Cannot connect to Django. Start the backend and try again." },
+      { status: 503 },
+    );
   }
 }
 

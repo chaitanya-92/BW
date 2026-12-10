@@ -3,7 +3,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, storeGuestResult, clearGuestResult } from "./workspace/api";
-import { AccountForm, ResultView, HistoryView, PersonasView, AdminView, AccountSettings } from "./workspace/ConnectedViews";
+import {
+  AccountForm,
+  ResultView,
+  HistoryView,
+  PersonasView,
+  AdminView,
+  AccountSettings,
+} from "./workspace/ConnectedViews";
 import type { ComponentType } from "react";
 import SharedSelect from "./ui/SelectControl";
 
@@ -126,7 +133,14 @@ function Calc({ offer = false }: { offer?: boolean }) {
     </div>
   );
 }
-type Field = { key: string; label: string; kind?: string; options?: string[]; help: string; optional?: boolean };
+type Field = {
+  key: string;
+  label: string;
+  kind?: string;
+  options?: string[];
+  help: string;
+  optional?: boolean;
+};
 const loanFields: Field[] = [
   {
     key: "purpose",
@@ -214,8 +228,18 @@ const branches: Record<string, Field[]> = {
     },
   ],
   "Gig / informal": [
-    { key: "incomeMin", label: "Minimum monthly income (₹)", kind: "number", help: "Lowest typical income." },
-    { key: "incomeMax", label: "Maximum monthly income (₹)", kind: "number", help: "Highest typical income." },
+    {
+      key: "incomeMin",
+      label: "Minimum monthly income (₹)",
+      kind: "number",
+      help: "Lowest typical income.",
+    },
+    {
+      key: "incomeMax",
+      label: "Maximum monthly income (₹)",
+      kind: "number",
+      help: "Highest typical income.",
+    },
     {
       key: "sources",
       label: "Number of income sources",
@@ -225,15 +249,69 @@ const branches: Record<string, Field[]> = {
   ],
 };
 const extraFields: Field[] = [
-  { key: "savings", label: "Emergency savings (months)", kind: "number", optional: true, help: "Adjusts the safe ceiling." },
-  { key: "upcoming", label: "Upcoming large expenses (₹)", kind: "number", optional: true, help: "Annual expense buffer." },
-  { key: "collateral", label: "Unencumbered collateral value (₹)", kind: "number", optional: true, help: "Enter zero if none; secured loans put assets at risk." },
-  { key: "coBorrower", label: "Committed co-borrower?", options: ["true", "false"], optional: true, help: "Only explicitly committed income is included." },
-  { key: "coIncome", label: "Co-borrower monthly income (₹)", kind: "number", optional: true, help: "Used only when co-borrower is committed." },
-  { key: "bounced", label: "Recent bounced payment?", options: ["true", "false"], optional: true, help: "Recent payment distress." },
-  { key: "highCost", label: "Existing debt above 24% APR?", options: ["true", "false"], optional: true, help: "High-cost debt signal." },
-  { key: "shock", label: "Recent income-negative shock?", options: ["true", "false"], optional: true, help: "Job loss or household income reduction." },
-  { key: "productivity", label: "Expected productive loan return (₹)", kind: "number", optional: true, help: "Optional productive-use signal." },
+  {
+    key: "savings",
+    label: "Emergency savings (months)",
+    kind: "number",
+    optional: true,
+    help: "Adjusts the safe ceiling.",
+  },
+  {
+    key: "upcoming",
+    label: "Upcoming large expenses (₹)",
+    kind: "number",
+    optional: true,
+    help: "Annual expense buffer.",
+  },
+  {
+    key: "collateral",
+    label: "Unencumbered collateral value (₹)",
+    kind: "number",
+    optional: true,
+    help: "Enter zero if none; secured loans put assets at risk.",
+  },
+  {
+    key: "coBorrower",
+    label: "Committed co-borrower?",
+    options: ["true", "false"],
+    optional: true,
+    help: "Only explicitly committed income is included.",
+  },
+  {
+    key: "coIncome",
+    label: "Co-borrower monthly income (₹)",
+    kind: "number",
+    optional: true,
+    help: "Used only when co-borrower is committed.",
+  },
+  {
+    key: "bounced",
+    label: "Recent bounced payment?",
+    options: ["true", "false"],
+    optional: true,
+    help: "Recent payment distress.",
+  },
+  {
+    key: "highCost",
+    label: "Existing debt above 24% APR?",
+    options: ["true", "false"],
+    optional: true,
+    help: "High-cost debt signal.",
+  },
+  {
+    key: "shock",
+    label: "Recent income-negative shock?",
+    options: ["true", "false"],
+    optional: true,
+    help: "Job loss or household income reduction.",
+  },
+  {
+    key: "productivity",
+    label: "Expected productive loan return (₹)",
+    kind: "number",
+    optional: true,
+    help: "Optional productive-use signal.",
+  },
 ];
 function Assessment() {
   const router = useRouter();
@@ -244,19 +322,31 @@ function Assessment() {
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem("bc-persona-input");
-      if (raw) { setValues(Object.fromEntries(Object.entries(JSON.parse(raw)).map(([k,v]) => [k,String(v)]))); sessionStorage.removeItem("bc-persona-input"); }
+      if (raw) {
+        setValues(
+          Object.fromEntries(Object.entries(JSON.parse(raw)).map(([k, v]) => [k, String(v)])),
+        );
+        sessionStorage.removeItem("bc-persona-input");
+      }
     } catch {}
   }, []);
   async function generate() {
-    setBusy(true); setError("");
+    setBusy(true);
+    setError("");
     try {
-      const allowed = new Set(sections.flat().map(f => f.key));
-      const payload = Object.fromEntries(Object.entries(values).filter(([k,v]) => allowed.has(k) && v !== ""));
+      const allowed = new Set(sections.flat().map((f) => f.key));
+      const payload = Object.fromEntries(
+        Object.entries(values).filter(([k, v]) => allowed.has(k) && v !== ""),
+      );
       const record = await api("assessments", { method: "POST", data: payload });
-      if (!record.id) storeGuestResult(record); else clearGuestResult();
+      if (!record.id) storeGuestResult(record);
+      else clearGuestResult();
       router.push(record.id ? "/results?id=" + record.id : "/results");
-    } catch (e) { setError(e instanceof Error ? e.message : "Assessment failed."); }
-    finally { setBusy(false); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Assessment failed.");
+    } finally {
+      setBusy(false);
+    }
   }
   const sections = [
     loanFields,
@@ -271,7 +361,11 @@ function Assessment() {
     if (!value) return Boolean(f.optional);
     if (f.kind !== "number") return true;
     const n = Number(value);
-    return Number.isFinite(n) && n >= 0 && (!["amount", "tenure", "age", "income"].includes(f.key) || n > 0);
+    return (
+      Number.isFinite(n) &&
+      n >= 0 &&
+      (!["amount", "tenure", "age", "income"].includes(f.key) || n > 0)
+    );
   });
   return (
     <div className="max-w-3xl">
@@ -290,7 +384,10 @@ function Assessment() {
                   <WorkspaceSelect
                     label={f.label}
                     value={values[f.key] || ""}
-                    options={f.options.map((option) => ({ value: option, label: option === "true" ? "Yes" : option === "false" ? "No" : option }))}
+                    options={f.options.map((option) => ({
+                      value: option,
+                      label: option === "true" ? "Yes" : option === "false" ? "No" : option,
+                    }))}
                     placeholder="Select"
                     onChange={(value) => setValues({ ...values, [f.key]: value })}
                   />
@@ -316,11 +413,16 @@ function Assessment() {
               </div>
             ))}
             <Notice>
-              Results are calculated by Django using project heuristics. Signed-in users save assessments; guest results remain in this tab.
+              Results are calculated by Django using project heuristics. Signed-in users save
+              assessments; guest results remain in this tab.
             </Notice>
           </div>
         )}
-        {error && <div role="alert" className="bc-notice mt-3">{error}</div>}
+        {error && (
+          <div role="alert" className="bc-notice mt-3">
+            {error}
+          </div>
+        )}
         <div className="flex justify-between mt-6">
           <button
             className="btn btn-outline"
@@ -346,7 +448,8 @@ function Assessment() {
 export function Workspace({ route }: { route: string }) {
   if (route === "dashboard") return <BorrowerDashboard />;
   const [title, desc] = descriptions[route] || ["Page not found", "Return to your workspace."];
-  if (route === "login" || route === "register") return <AccountForm register={route === "register"} />;
+  if (route === "login" || route === "register")
+    return <AccountForm register={route === "register"} />;
   return (
     <div>
       <div className="bc-page-head">

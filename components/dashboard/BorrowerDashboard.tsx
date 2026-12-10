@@ -183,9 +183,29 @@ function QuickRepayment() {
 }
 
 export default function BorrowerDashboard() {
-  const [records, setRecords] = useState<Array<{id:number;createdAt:string;answers:{amount:number};result:{verdict:string;safeAmount:number;lenderAmount:number}}>>([]);
+  const [records, setRecords] = useState<
+    Array<{
+      id: number;
+      createdAt: string;
+      answers: { amount: number };
+      result: { verdict: string; safeAmount: number; lenderAmount: number };
+    }>
+  >([]);
   const [connected, setConnected] = useState(false);
-  useEffect(() => { let live = true; api("assessments").then(rows => { if(live){setRecords(rows);setConnected(true);} }).catch(() => {}); return () => {live=false;}; }, []);
+  useEffect(() => {
+    let live = true;
+    api("assessments")
+      .then((rows) => {
+        if (live) {
+          setRecords(rows);
+          setConnected(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
   const latest = records[0];
   return (
     <div className="bd-dashboard" data-testid="borrower-dashboard">
@@ -229,9 +249,23 @@ export default function BorrowerDashboard() {
             <Icon size={21} className="text-primary" aria-hidden="true" />
             <div>
               <h2>{label}</h2>
-              <p>{connected ? (index === 2 ? "Saved to your account" : latest ? "Latest assessment" : "Awaiting assessment") : detail}</p>
+              <p>
+                {connected
+                  ? index === 2
+                    ? "Saved to your account"
+                    : latest
+                      ? "Latest assessment"
+                      : "Awaiting assessment"
+                  : detail}
+              </p>
             </div>
-            <strong aria-label={!connected || (index !== 2 && !latest) ? "Unavailable" : undefined}>{index === 2 && connected ? records.length : latest && index < 2 ? formatMoney(index === 0 ? latest.result.safeAmount : latest.result.lenderAmount) : "—"}</strong>
+            <strong aria-label={!connected || (index !== 2 && !latest) ? "Unavailable" : undefined}>
+              {index === 2 && connected
+                ? records.length
+                : latest && index < 2
+                  ? formatMoney(index === 0 ? latest.result.safeAmount : latest.result.lenderAmount)
+                  : "—"}
+            </strong>
           </article>
         ))}
       </section>
@@ -277,11 +311,33 @@ export default function BorrowerDashboard() {
               View history <ArrowUpRight size={14} />
             </Link>
           </div>
-          {records.length ? <div className="space-y-2">{records.slice(0,3).map(row => <Link className="flex justify-between gap-3 bc-notice" key={row.id} href={"/results?id="+row.id}><span>{new Date(row.createdAt).toLocaleDateString("en-IN")} · {formatMoney(row.answers.amount)}</span><strong>{row.result.verdict}</strong></Link>)}</div> : <div className="bd-empty">
-            <FileClock size={25} className="text-primary" aria-hidden="true" />
-            <strong>No connected assessment records</strong>
-            <p>{connected ? "Start an assessment to create your first record." : "Sign in and connect the backend to save history."}</p>
-          </div>}
+          {records.length ? (
+            <div className="space-y-2">
+              {records.slice(0, 3).map((row) => (
+                <Link
+                  className="flex justify-between gap-3 bc-notice"
+                  key={row.id}
+                  href={"/results?id=" + row.id}
+                >
+                  <span>
+                    {new Date(row.createdAt).toLocaleDateString("en-IN")} ·{" "}
+                    {formatMoney(row.answers.amount)}
+                  </span>
+                  <strong>{row.result.verdict}</strong>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="bd-empty">
+              <FileClock size={25} className="text-primary" aria-hidden="true" />
+              <strong>No connected assessment records</strong>
+              <p>
+                {connected
+                  ? "Start an assessment to create your first record."
+                  : "Sign in and connect the backend to save history."}
+              </p>
+            </div>
+          )}
         </section>
         <section className="bc-panel bd-panel" aria-labelledby="bd-quick-heading">
           <div className="bd-section-heading">
@@ -307,7 +363,9 @@ export default function BorrowerDashboard() {
         <div>
           <h2>{connected ? "Account connected" : "Guest workspace"}</h2>
           <p>
-            {connected ? "Your assessments are saved to your account." : "Sign in to save assessments, or use the assessment tool as a guest."}
+            {connected
+              ? "Your assessments are saved to your account."
+              : "Sign in to save assessments, or use the assessment tool as a guest."}
           </p>
         </div>
         <Link href="/settings" className="btn btn-outline btn-sm">

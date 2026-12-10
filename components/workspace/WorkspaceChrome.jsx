@@ -113,13 +113,39 @@ function Chrome({
   const closeDrawer = () => drawer.current?.close();
   const [mobile, setMobile] = useState(false);
   const [user, setUser] = useState(null);
-  useEffect(() => { let live = true; api("me").then(value => {if(live)setUser(value);}).catch(() => {if(live)setUser(null);}); return () => {live = false;}; }, [path]);
-  async function signOut() { try { await api("logout", {method:"POST"}); clearGuestResult(); setUser(null); router.push("/login"); router.refresh(); } catch(e) { window.alert(e.message); } }
+  useEffect(() => {
+    let live = true;
+    api("me")
+      .then((value) => {
+        if (live) setUser(value);
+      })
+      .catch(() => {
+        if (live) setUser(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [path]);
+  async function signOut() {
+    try {
+      await api("logout", { method: "POST" });
+      clearGuestResult();
+      setUser(null);
+      router.push("/login");
+      router.refresh();
+    } catch (e) {
+      window.alert(e.message);
+    }
+  }
   useEffect(() => {
     closeDrawer();
   }, [path]);
   const profileItems = [
-    { icon: LogIn, label: user ? "Sign out" : "Sign in", onClick: user ? signOut : () => router.push("/login") },
+    {
+      icon: LogIn,
+      label: user ? "Sign out" : "Sign in",
+      onClick: user ? signOut : () => router.push("/login"),
+    },
     { icon: BookOpen, label: "User guide & walkthrough", onClick: () => router.push("/#workflow") },
     { icon: Settings2, label: "Settings", onClick: () => router.push("/settings") },
     {
@@ -204,7 +230,10 @@ function Chrome({
             trigger={() => <ProfileAvatar person={{ name: user?.name || "Guest" }} />}
             header={
               <div className="bc-profile-identity">
-                <ProfileAvatar person={{ name: user?.name || "Guest" }} className="profile-identity-avatar" />
+                <ProfileAvatar
+                  person={{ name: user?.name || "Guest" }}
+                  className="profile-identity-avatar"
+                />
                 <div>
                   <strong>{user?.name || "Guest workspace"}</strong>
                   <p>{user?.email || "Not signed in"}</p>
