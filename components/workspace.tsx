@@ -377,10 +377,10 @@ function Assessment() {
         </div>
         <progress className="progress progress-primary w-full mt-3 mb-5" value={step + 1} max="4" />
         {step < 3 ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="bc-assessment-fields grid gap-4 sm:grid-cols-2">
             {fields.map((f) => (
-              <label className="bc-field" key={f.key}>
-                {f.label}
+              <div className="bc-field" key={f.key}>
+                <label htmlFor={f.options ? undefined : "assessment-" + f.key}>{f.label}</label>
                 {f.options ? (
                   <WorkspaceSelect
                     label={f.label}
@@ -395,6 +395,7 @@ function Assessment() {
                 ) : (
                   <input
                     className="input"
+                    id={"assessment-" + f.key}
                     type={f.kind || "text"}
                     min="0"
                     value={values[f.key] || ""}
@@ -402,7 +403,7 @@ function Assessment() {
                   />
                 )}
                 <span className="text-xs bc-muted font-normal">Why we ask: {f.help}</span>
-              </label>
+              </div>
             ))}
           </div>
         ) : (

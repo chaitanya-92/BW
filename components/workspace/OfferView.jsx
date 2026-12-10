@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, currency, guestResult } from "./api";
+import SelectControl from "../ui/SelectControl";
 
 export default function OfferView() {
   const [records, setRecords] = useState([]);
@@ -59,25 +60,22 @@ export default function OfferView() {
           Compare actual terms with the indicative benchmark from your assessment.
         </p>
         <form onSubmit={compare} className="grid gap-3 mt-4">
-          <label className="bc-field">
-            Assessment
-            <select
-              className="select"
+          <div className="bc-field">
+            <span>Assessment</span>
+            <SelectControl
+              label="Assessment"
               value={selected}
-              onChange={(e) => {
-                setSelected(e.target.value);
+              placeholder="Select an assessment"
+              options={[
+                ...(guest ? [{ value: "guest", label: "Current guest assessment" }] : []),
+                ...records.map(row => ({ value: String(row.id), label: "#" + row.id + " · " + currency(row.answers.amount) + " · " + row.result.verdict })),
+              ]}
+              onChange={value => {
+                setSelected(value);
                 setOutput(null);
               }}
-            >
-              <option value="">Select an assessment</option>
-              {guest && <option value="guest">Current guest assessment</option>}
-              {records.map((row) => (
-                <option key={row.id} value={row.id}>
-                  #{row.id} · {currency(row.answers.amount)} · {row.result.verdict}
-                </option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
           {!selected && (
             <div className="bc-notice">
               Complete an assessment first.{" "}

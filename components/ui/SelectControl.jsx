@@ -117,6 +117,7 @@ export default function SelectControl({
         aria-controls={open ? listId : undefined}
         aria-activedescendant={open && active >= 0 ? listId + "-" + active : undefined}
         disabled={disabled || !options.length}
+        data-placeholder={multiple ? values.length === 0 : selected < 0}
         className="muni-select-trigger"
         onClick={() => (open ? close() : start())}
         onKeyDown={keyDown}

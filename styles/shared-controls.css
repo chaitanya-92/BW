@@ -416,3 +416,83 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Port Munnicato's original shared-motion stacking order. A row is a
+   stacking context, so its content z-index alone cannot outrank a sibling. */
+.muni-popover {
+  isolation: isolate;
+  font-family: var(--muni-font-sans, inherit);
+  color: var(--muni-text, var(--color-base-content));
+  border-color: var(--muni-border, var(--color-base-300));
+  background: var(--muni-surface, var(--color-base-100));
+  box-shadow: 0 8px 24px rgb(27 47 40 / 12%), 0 2px 6px rgb(27 47 40 / 5%);
+}
+.muni-popover > .muni-dropdown-moving-hover {
+  position: absolute;
+  inset: auto;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: var(--muni-hover-surface);
+  border: 1px solid var(--muni-hover-border);
+  box-shadow: none;
+}
+.muni-popover > .muni-popover-option {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+.muni-popover > .muni-popover-option > .motion-pill-active {
+  position: absolute;
+  z-index: 0;
+  background: var(--muni-interaction-surface);
+  border: 1px solid var(--muni-interaction-border);
+  box-shadow: none;
+}
+.muni-popover > .muni-popover-option .muni-option-content {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+}
+.muni-popover > .muni-popover-option[aria-selected="true"] {
+  color: var(--muni-accent);
+  font-weight: 600;
+}
+.muni-popover:has(.is-danger[data-motion-hover="true"]) > .muni-dropdown-moving-hover {
+  background: color-mix(in srgb, var(--color-error) 9%, transparent);
+  border-color: color-mix(in srgb, var(--color-error) 18%, transparent);
+}
+.bc-workspace .muni-select-trigger {
+  height: 40px;
+  border-color: var(--muni-control-border);
+  background: var(--muni-surface-secondary);
+  color: var(--muni-text);
+  transition: background-color var(--studio-hover, 140ms), border-color var(--studio-hover, 140ms), color var(--studio-hover, 140ms);
+}
+.bc-workspace .muni-select-trigger[data-placeholder="true"] > span {
+  color: var(--muni-muted);
+}
+.bc-workspace .muni-select-trigger:not(:disabled):is(:hover, [aria-expanded="true"]) {
+  border-color: var(--muni-accent);
+}
+.bc-workspace .muni-select-trigger[aria-expanded="true"] {
+  background: var(--muni-surface);
+}
+.bc-assessment-fields {
+  align-items: start;
+}
+.bc-assessment-fields .bc-field {
+  align-content: start;
+  min-width: 0;
+}
+.bc-assessment-fields .bc-field > .input {
+  height: 40px;
+}
+@media (forced-colors: active) {
+  .muni-popover > .muni-popover-option[data-active="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
