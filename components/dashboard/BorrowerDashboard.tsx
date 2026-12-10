@@ -16,7 +16,8 @@ import {
   CircleHelp,
   Check,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useStudioMotion } from "../motion/StudioMotionPolicy";
 
 const shortcuts = [
   { href: "/assessment", label: "New assessment", icon: ClipboardList },
@@ -72,7 +73,7 @@ function QuickRepayment() {
   const interest = valid ? Math.max(0, emi * months - principal) : 0;
   const total = principal + interest;
   const principalShare = valid ? (principal / total) * 100 : 0;
-  const reduced = useReducedMotion();
+  const policy = useStudioMotion();
 
   return (
     <section className="bc-panel bd-panel" aria-labelledby="bd-repayment-heading">
@@ -159,7 +160,7 @@ function QuickRepayment() {
             <motion.span
               initial={false}
               animate={{ width: principalShare + "%" }}
-              transition={{ duration: reduced ? 0 : 0.22 }}
+              transition={{ duration: policy.duration(220), ease: [0.2, 0.75, 0.25, 1] }}
             />
           </div>
           <div className="bd-legend">

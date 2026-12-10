@@ -1,6 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import type { ComponentType } from "react";
+import SharedSelect from "./ui/SelectControl";
+
+const WorkspaceSelect = SharedSelect as unknown as ComponentType<{ label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void; placeholder?: string }>;
 import BorrowerDashboard from "./dashboard/BorrowerDashboard";
 import {
   ArrowRight,
@@ -279,16 +283,13 @@ function Assessment() {
               <label className="bc-field" key={f.key}>
                 {f.label}
                 {f.options ? (
-                  <select
-                    className="select"
+                  <WorkspaceSelect
+                    label={f.label}
                     value={values[f.key] || ""}
-                    onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
-                  >
-                    <option value="">Select</option>
-                    {f.options.map((o) => (
-                      <option key={o}>{o}</option>
-                    ))}
-                  </select>
+                    options={f.options.map((option) => ({ value: option, label: option }))}
+                    placeholder="Select"
+                    onChange={(value) => setValues({ ...values, [f.key]: value })}
+                  />
                 ) : (
                   <input
                     className="input"

@@ -53,6 +53,6 @@ export default function useAnchoredPopover({ disabled = false, preferAbove = fal
     };
   }, [open, close]);
   const theme = triggerRef.current?.closest('[data-theme]')?.getAttribute('data-theme') || (typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null) || 'munnicato';
-  const portalHost = triggerRef.current?.closest('.muni-modal-layer') || (typeof document !== 'undefined' ? document.body : null);
+  const portalHost = triggerRef.current?.closest('.muni-modal-layer, dialog[open]') || (typeof document !== 'undefined' ? document.body : null);
   return { id, open: open && !disabled, show, close, triggerRef, popupRef, placement, theme, portalHost };
 }

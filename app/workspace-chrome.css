@@ -369,3 +369,22 @@
     transform: none;
   }
 }
+
+/* The portalled menus use the same moving surfaces and timing as the sidebar. */
+.muni-popover[data-theme="borrower-light"] .motion-pill-active {
+  background: var(--muni-interaction-surface);
+  border: 1px solid var(--muni-interaction-border);
+}
+.muni-popover[data-theme="borrower-light"] .muni-dropdown-moving-hover {
+  background: var(--muni-hover-surface);
+  border: 1px solid var(--muni-hover-border);
+}
+.muni-popover[data-theme="borrower-light"] {
+  animation-duration: var(--studio-menu, 150ms);
+}
+.muni-popover[data-studio-motion="off"] {
+  animation: none;
+}
+.bc-workspace-chrome .muni-select-trigger svg {
+  transition-duration: var(--studio-hover, 140ms);
+}
