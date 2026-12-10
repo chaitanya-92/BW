@@ -25,3 +25,7 @@ Use DEPLOYMENT.md. Obtain an approved hosting account, budget and dedicated data
 ## Known limits
 
 Project-specific financial heuristics and readiness index are educational and unvalidated. Multi-offer and roadmap state are temporary, scanned PDF OCR is not supported, question schema changes are intentionally restricted, and exact original prototype parity is not certified. No lender connection or regulated advice is provided.
+
+## Final presentation and evidence
+
+The PostgreSQL integration workflow captures real screens from a fictional borrower and staff session and generates an editable PowerPoint after both browser tests pass. Open the successful Backend and integration run in GitHub Actions and download `borrower-release-evidence`. The ZIP contains the final PowerPoint, screenshots and sample assessment PDF. Artifacts expire after 14 days; download before then. No examiner-specific feedback has been supplied beyond the final-presentation requirements.
