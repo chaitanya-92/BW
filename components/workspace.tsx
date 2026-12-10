@@ -23,6 +23,7 @@ const WorkspaceSelect = SharedSelect as unknown as ComponentType<{
 }>;
 import BorrowerDashboard from "./dashboard/BorrowerDashboard";
 import OfferView from "./workspace/OfferView";
+import { SavedOffers, QuestionManager, AdvancedCalculator, SettingsPanel } from "./workspace/ExtendedViews";
 import {
   ArrowRight,
   ClipboardList,
@@ -39,6 +40,7 @@ const descriptions: Record<string, [string, string]> = {
   assessment: ["New assessment", "Answer the questions to prepare a borrower profile."],
   results: ["Assessment results", "Review the output of your assessment."],
   calculator: ["Loan calculator", "Explore monthly repayment estimates."],
+  "saved-offers": ["Saved offers", "Review and compare previous lender offers."],
   offers: ["Offer comparison", "Enter a lender's proposed terms."],
   history: ["Assessment history", "Review your saved assessments."],
   personas: ["Demo personas", "Explore repeatable borrower scenarios."],
@@ -349,7 +351,9 @@ function Assessment() {
       setBusy(false);
     }
   }
-  const sections = [
+  const [definitions, setDefinitions] = useState<(Field & {branch:string;section:number})[] | null>(null);
+  useEffect(() => { let live = true; api("questions").then(rows => { if(live && Array.isArray(rows) && rows.length) setDefinitions(rows); }).catch(() => {}); return () => { live=false; }; }, []);
+  const sections = definitions ? [0,1,2].map(section => definitions.filter(f => f.section === section && (!f.branch || f.branch === values.employment))).concat([[]]) : [
     loanFields,
     profileFields,
     [...basicIncome, ...(branches[values.employment] || []), ...extraFields],
@@ -461,9 +465,11 @@ export function Workspace({ route }: { route: string }) {
       {route === "assessment" ? (
         <Assessment />
       ) : route === "calculator" ? (
-        <Calc />
+        <AdvancedCalculator />
       ) : route === "offers" ? (
         <OfferView />
+      ) : route === "saved-offers" ? (
+        <SavedOffers />
       ) : route === "results" ? (
         <ResultView />
       ) : route === "history" ? (
@@ -471,7 +477,9 @@ export function Workspace({ route }: { route: string }) {
       ) : route === "personas" ? (
         <PersonasView />
       ) : route === "settings" ? (
-        <AccountSettings />
+        <SettingsPanel />
+      ) : route === "admin/questions" ? (
+        <QuestionManager />
       ) : route === "admin" || route.startsWith("admin/") ? (
         <AdminView route={route} />
       ) : (

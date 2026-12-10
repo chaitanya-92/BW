@@ -24,6 +24,7 @@ export const groups = [
       { href: "/calculator", label: "Loan calculator", icon: Calculator },
       { href: "/offers", label: "Offer comparison", icon: Scale },
       { href: "/history", label: "Assessment history", icon: History },
+      { href: "/saved-offers", label: "Saved offers", icon: BookOpen },
       { href: "/personas", label: "Demo personas", icon: Users },
     ],
   },
@@ -35,7 +36,7 @@ export const groups = [
     ],
   },
   {
-    label: "Administration preview",
+    label: "Administration",
     items: [
       { href: "/admin", label: "Admin overview", icon: ShieldCheck },
       { href: "/admin/questions", label: "Questions", icon: BookOpen },

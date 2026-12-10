@@ -225,3 +225,25 @@ def manage_questions(request):
         q.label,q.help_text,q.is_active=label.strip(),help_text,active
         q.save(update_fields=["label","help_text","is_active"])
     return Response([question_record(q) for q in QuestionDefinition.objects.all()])
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def report_pdf(request):
+    from django.http import HttpResponse
+    from .report import make_report
+    if request.data.get("assessmentId"):
+        if not request.user.is_authenticated:
+            return Response({"detail":"Sign in to download saved reports."},status=401)
+        a=get_object_or_404(Assessment,pk=request.data["assessmentId"],owner=request.user)
+        answers,result,version=a.answers,a.result,a.rule_version
+    else:
+        s=AssessmentInput(data=request.data.get("answers",{}))
+        s.is_valid(raise_exception=True)
+        answers=dict(s.validated_data)
+        version,caps=active_rules()
+        result=assess(answers,caps)
+    response=HttpResponse(make_report(answers,result,version),content_type="application/pdf")
+    response["Content-Disposition"]='attachment; filename="borrower-assessment.pdf"'
+    response["Cache-Control"]="no-store"
+    return response

@@ -174,6 +174,15 @@ export function ResultView() {
       </>
     );
   const r = record.result;
+  async function downloadPdf() {
+    try {
+      const csrf=await fetch("/api/csrf",{cache:"no-store"});
+      const token=(await csrf.json()).csrfToken;
+      const res=await fetch("/api/report",{method:"POST",headers:{"Content-Type":"application/json","X-CSRFToken":token},body:JSON.stringify(record.id?{assessmentId:record.id}:{answers:record.answers})});
+      if(!res.ok)throw Error("Unable to generate report.");
+      const url=URL.createObjectURL(await res.blob());const a=document.createElement("a");a.href=url;a.download="borrower-assessment.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    } catch(e){setError(e.message);}
+  }
   const metrics = [
     ["Borrower-safe amount", currency(r.safeAmount)],
     ["Lender-side estimate", currency(r.lenderAmount)],
@@ -184,6 +193,7 @@ export function ResultView() {
   ];
   return (
     <div className="grid gap-3" data-testid="assessment-result">
+      <ErrorMessage error={error}/>
       <Panel>
         <div className="flex flex-wrap justify-between gap-3 items-center">
           <div>
@@ -196,9 +206,7 @@ export function ResultView() {
               Confidence: {r.confidence} · Recommended amount: {currency(r.recommendedAmount)}
             </p>
           </div>
-          <button className="btn btn-primary btn-sm no-print" onClick={() => window.print()}>
-            <Printer size={15} /> Print / PDF
-          </button>
+          <div className="flex gap-2 no-print"><button className="btn btn-outline btn-sm" onClick={() => window.print()}><Printer size={15} /> Print</button><button className="btn btn-primary btn-sm" onClick={downloadPdf}>Download PDF</button></div>
         </div>
       </Panel>
       <div className="bc-cards">
@@ -211,6 +219,7 @@ export function ResultView() {
       </div>
       <Panel>
         <h2>Affordability comparison</h2>
+        <div className="grid gap-2 sm:grid-cols-3 mt-3">{[["Income",currency(r.normalizedIncome)],["FOIR cap",r.safeFoir+"%"],["Remaining cash after proposed EMI",currency(r.normalizedIncome-record.answers.expenses-record.answers.emi-r.requestedEmi)]].map(([label,value])=><div key={label} className="bc-notice"><p className="text-xs">{label}</p><strong>{value}</strong></div>)}</div>
         <p className="text-xs mt-1">
           Normalized income {currency(r.normalizedIncome)} · Requested FOIR {r.foir}% · Product:{" "}
           {r.product}
@@ -494,10 +503,10 @@ export function AdminView({ route }) {
       <Panel>
         <h2>Administrator tools</h2>
         <p className="mt-2">
-          Manage users and demo personas using Django Admin. Question definitions remain in the
-          application source.
+          Manage users and demo personas using Django Admin. Question wording and optional visibility can be edited in Question management.
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
+          <Link href="/admin/questions" className="btn btn-outline btn-sm">Questions</Link>
           <Link href="/admin/rules" className="btn btn-outline btn-sm">
             Rule versions
           </Link>

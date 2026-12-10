@@ -47,3 +47,24 @@ class ApiTests(TestCase):
         response = client.post("/api/offers/compare/", {"answers": SAMPLE, "amount": 100,
                               "rate": 20, "tenure": 36, "fee": 100}, format="json")
         self.assertEqual(response.status_code, 400)
+
+
+    def test_normalized_records_and_pdf(self):
+        from .models import AssessmentAnswer, AssessmentResult, BorrowerProfile
+        user=get_user_model().objects.create_user(username="normalized")
+        client=APIClient()
+        client.force_authenticate(user=user)
+        saved=client.post("/api/assessments/",SAMPLE,format="json")
+        self.assertEqual(saved.status_code,201)
+        pk=saved.json()["id"]
+        self.assertTrue(AssessmentAnswer.objects.filter(assessment_id=pk).exists())
+        self.assertEqual(AssessmentResult.objects.get(assessment_id=pk).rule_set.version,1)
+        self.assertTrue(BorrowerProfile.objects.filter(user=user).exists())
+        report=client.post("/api/report/",{"assessmentId":pk},format="json")
+        self.assertEqual(report.status_code,200)
+        self.assertTrue(report.content.startswith(b"%PDF"))
+        offer=client.post("/api/offers/compare/",{"assessmentId":pk,"amount":300000,"rate":12,"tenure":36,"fee":0},format="json")
+        self.assertEqual(offer.status_code,201)
+        self.assertEqual(len(client.get("/api/offers/").json()),1)
+        self.assertEqual(client.delete("/api/offers/%s/"%offer.json()["id"]).status_code,204)
+        self.assertEqual(client.get("/api/admin/questions/").status_code,403)

@@ -74,7 +74,10 @@ def assess(a, caps=None):
     confidence = "High" if known / len(optional) >= .8 else "Medium" if known / len(optional) >= .4 else "Low"
     if a["credit"] == "Unknown" and confidence == "High":
         confidence = "Medium"
+    foir_headroom = max(0, income * safe_cap / 100 - debt - a.get("upcoming", 0) / 12)
+    cash_headroom = max(0, income * .9 - expenses - debt)
     return {
+        "explanation": {"foirHeadroom": round(foir_headroom,2), "cashFlowHeadroom": round(cash_headroom,2), "safetyBuffer": round(income*.1,2), "residualAfterEmi": round(income-expenses-debt-payment,2), "distressOverride": distress, "limitingFactor": "FOIR" if foir_headroom < cash_headroom else "Cash flow" if cash_headroom < foir_headroom else "Both"},
         "verdict": verdict, "reason": reason, "confidence": confidence,
         "normalizedIncome": round(income, 2), "product": product,
         "requestedEmi": round(payment, 2), "safeEmi": round(safe, 2), "lenderEmi": round(lender, 2),
