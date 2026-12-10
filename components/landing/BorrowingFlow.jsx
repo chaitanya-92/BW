@@ -1,19 +1,22 @@
 "use client";
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { Check, ClipboardList, WalletCards, Calculator, Scale } from 'lucide-react';
+import React from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { Check, ClipboardList, WalletCards, Calculator, Scale } from "lucide-react";
 
 const steps = [
-  { title: 'Assess', detail: 'Enter your loan details', icon: ClipboardList },
-  { title: 'Understand', detail: 'Know your capacity', icon: WalletCards },
-  { title: 'Compare', detail: 'Review repayment terms', icon: Calculator },
-  { title: 'Negotiate', detail: 'Prepare for the lender', icon: Scale },
+  { title: "Assess", detail: "Enter your loan details", icon: ClipboardList },
+  { title: "Understand", detail: "Know your capacity", icon: WalletCards },
+  { title: "Compare", detail: "Review repayment terms", icon: Calculator },
+  { title: "Negotiate", detail: "Prepare for the lender", icon: Scale },
 ];
 
 export default function BorrowingFlow() {
   const reduced = useReducedMotion();
   return (
-    <section className="ml-journey" aria-label="Borrowing journey: Assess, Understand, Compare, Negotiate">
+    <section
+      className="ml-journey"
+      aria-label="Borrowing journey: Assess, Understand, Compare, Negotiate"
+    >
       <div className="ml-journey-inner">
         {steps.map(({ title, detail, icon: Icon }, index) => (
           <React.Fragment key={title}>

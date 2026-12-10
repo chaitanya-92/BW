@@ -1,18 +1,27 @@
 "use client";
-import React, { useState } from 'react';
-import { WalletCards, Calculator, ChartNoAxesCombined, Scale, ShieldCheck, ClipboardList, Users, BookOpen } from 'lucide-react';
+import React, { useState } from "react";
+import {
+  WalletCards,
+  Calculator,
+  ChartNoAxesCombined,
+  Scale,
+  ShieldCheck,
+  ClipboardList,
+  Users,
+  BookOpen,
+} from "lucide-react";
 
 // Product capabilities, not third-party company logos or endorsements.
 // The two identical rows make a seamless, compositor-only Logo Loop.
 const skills = [
-  { label: 'Safe borrowing capacity', icon: WalletCards },
-  { label: 'EMI & tenure', icon: Calculator },
-  { label: 'Income stress scenarios', icon: ChartNoAxesCombined },
-  { label: 'Lender offer review', icon: Scale },
-  { label: 'Transparent rules', icon: ShieldCheck },
-  { label: 'Adaptive assessment', icon: ClipboardList },
-  { label: 'Borrower profiles', icon: Users },
-  { label: 'Financial glossary', icon: BookOpen },
+  { label: "Safe borrowing capacity", icon: WalletCards },
+  { label: "EMI & tenure", icon: Calculator },
+  { label: "Income stress scenarios", icon: ChartNoAxesCombined },
+  { label: "Lender offer review", icon: Scale },
+  { label: "Transparent rules", icon: ShieldCheck },
+  { label: "Adaptive assessment", icon: ClipboardList },
+  { label: "Borrower profiles", icon: Users },
+  { label: "Financial glossary", icon: BookOpen },
 ];
 
 export default function BorrowingLogoLoop() {
@@ -34,7 +43,15 @@ export default function BorrowingLogoLoop() {
           </div>
         ))}
       </div>
-    <button type="button" className="bc-marquee-control" aria-label={paused ? "Resume capability marquee" : "Pause capability marquee"} aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? "Resume" : "Pause"}</button>
+      <button
+        type="button"
+        className="bc-marquee-control"
+        aria-label={paused ? "Resume capability marquee" : "Pause capability marquee"}
+        aria-pressed={paused}
+        onClick={() => setPaused(!paused)}
+      >
+        {paused ? "Resume" : "Pause"}
+      </button>
     </section>
   );
 }
