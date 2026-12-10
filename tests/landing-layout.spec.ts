@@ -16,8 +16,8 @@ for (const width of [1440, 1024, 768, 390, 320]) {
     } else {
       expect(a.y + a.height).toBeLessThanOrEqual(b.y + 1);
     }
-    const overflow = await page.evaluate(() =>
-      document.documentElement.scrollWidth > window.innerWidth + 1,
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
     );
     expect(overflow).toBe(false);
   });

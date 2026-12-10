@@ -3,13 +3,16 @@
 Next.js, TypeScript, Tailwind CSS 4 and DaisyUI 5. Exact semantic tokens from Munnicato Botanical Light; Manrope and Geist Mono typography. Adapted landing, workspace navigation, assessment input and review, results layout, account and admin previews. Local EMI calculator is interactive.
 
 ## Run
+
 ```sh
 npm install
 npm run dev
 ```
+
 Open http://localhost:3000. Run `npm run typecheck` and `npm run build` to verify.
 
 ## Scope and limitations
+
 Frontend design milestone only. Django REST API, PostgreSQL, authentication, assessment storage, demo persona loading, full original rule engine and admin operations are not connected. No fake approvals or historical records. Authentication and admin write controls are disabled. This is not the final SRS-compliant release. Build and visual regression testing have not yet been executed.
 
 Design reference: https://github.com/chaitanya-92/Munnicato

@@ -1,11 +1,11 @@
 // Vendored React Bits, https://github.com/DavidHDev/react-bits/blob/main/src/content/TextAnimations/GradientText/GradientText.jsx
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 
-import './GradientText.css';
+import "./GradientText.css";
 
-const VARIANTS = ['linear', 'flow', 'conic'];
+const VARIANTS = ["linear", "flow", "conic"];
 const ANGLES = { horizontal: 90, vertical: 180, diagonal: 135 };
 const TAU = Math.PI * 2;
 
@@ -13,9 +13,9 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export default function GradientText({
   children,
-  colors = ['var(--muni-accent)', 'var(--muni-accent-muted)', 'var(--muni-accent)'],
+  colors = ["var(--muni-accent)", "var(--muni-accent-muted)", "var(--muni-accent)"],
   animationSpeed = 8,
-  variant = 'linear',
+  variant = "linear",
   angle = 90,
   direction,
   scale = 3,
@@ -25,18 +25,18 @@ export default function GradientText({
   borderWidth = 1.5,
   pauseOnHover = false,
   followPointer = false,
-  className = '',
+  className = "",
   style,
 }) {
   const rootRef = useRef(null);
   const settingsRef = useRef(null);
   const wakeRef = useRef(null);
-  const palette = colors.length > 1 ? colors : [colors[0] ?? '#ffffff', colors[0] ?? '#ffffff'];
+  const palette = colors.length > 1 ? colors : [colors[0] ?? "#ffffff", colors[0] ?? "#ffffff"];
 
   settingsRef.current = {
     colors: palette,
     speed: Math.max(0.2, animationSpeed),
-    variant: VARIANTS.includes(variant) ? variant : 'linear',
+    variant: VARIANTS.includes(variant) ? variant : "linear",
     angle: direction ? (ANGLES[direction] ?? angle) : angle,
     scale: clamp(scale, 1, 6),
     yoyo,
@@ -52,7 +52,7 @@ export default function GradientText({
     const root = rootRef.current;
     if (!root) return undefined;
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const state = {
       time: 0,
       inside: false,
@@ -74,7 +74,7 @@ export default function GradientText({
       const list = s.colors;
       const cycle = state.time / s.speed;
       let image;
-      if (s.variant === 'flow') {
+      if (s.variant === "flow") {
         const blobs = list.map((color, i) => {
           const spin = cycle * TAU;
           const rate = 0.55 + ((i * 0.618) % 1) * 0.5;
@@ -86,12 +86,12 @@ export default function GradientText({
           }
           return `radial-gradient(ellipse ${(22 + 12 * s.scale).toFixed(1)}% ${(60 + 30 * s.scale).toFixed(1)}% at ${x.toFixed(2)}% ${y.toFixed(2)}%, ${color} 0%, transparent 100%)`;
         });
-        image = `${blobs.join(', ')}, linear-gradient(${s.angle}deg, ${list.join(', ')})`;
-      } else if (s.variant === 'conic') {
+        image = `${blobs.join(", ")}, linear-gradient(${s.angle}deg, ${list.join(", ")})`;
+      } else if (s.variant === "conic") {
         const sway = s.yoyo ? Math.sin(cycle * Math.PI) * 50 : cycle * 360;
         const cx = 50 + (state.px * 100 - 50) * state.pull;
         const cy = 260 + (state.py * 100 - 260) * state.pull;
-        image = `repeating-conic-gradient(from ${(sway - 30).toFixed(2)}deg at ${cx.toFixed(2)}% ${cy.toFixed(2)}%, ${[...list, list[0]].map((color, i) => `${color} ${((i / list.length) * 60 * (3 / s.scale)).toFixed(2)}deg`).join(', ')})`;
+        image = `repeating-conic-gradient(from ${(sway - 30).toFixed(2)}deg at ${cx.toFixed(2)}% ${cy.toFixed(2)}%, ${[...list, list[0]].map((color, i) => `${color} ${((i / list.length) * 60 * (3 / s.scale)).toFixed(2)}deg`).join(", ")})`;
       } else {
         const loop = [...list, list[0]];
         const period = 100 * s.scale;
@@ -107,9 +107,9 @@ export default function GradientText({
         const stops = loop.map(
           (color, i) => `${color} ${((i / (loop.length - 1)) * period - offset).toFixed(2)}%`,
         );
-        image = `repeating-linear-gradient(${s.angle}deg, ${stops.join(', ')})`;
+        image = `repeating-linear-gradient(${s.angle}deg, ${stops.join(", ")})`;
       }
-      root.style.setProperty('--gt-gradient', image);
+      root.style.setProperty("--gt-gradient", image);
     };
 
     const tick = (now) => {
@@ -172,9 +172,9 @@ export default function GradientText({
       if (state.visible) wake();
     });
     observer.observe(root);
-    root.addEventListener('pointerenter', onEnter);
-    root.addEventListener('pointermove', onMove);
-    root.addEventListener('pointerleave', onLeave);
+    root.addEventListener("pointerenter", onEnter);
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("pointerleave", onLeave);
     paint();
     wake();
 
@@ -182,9 +182,9 @@ export default function GradientText({
       alive = false;
       cancelAnimationFrame(raf);
       observer.disconnect();
-      root.removeEventListener('pointerenter', onEnter);
-      root.removeEventListener('pointermove', onMove);
-      root.removeEventListener('pointerleave', onLeave);
+      root.removeEventListener("pointerenter", onEnter);
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onLeave);
       wakeRef.current = null;
     };
   }, []);
@@ -194,11 +194,11 @@ export default function GradientText({
   return (
     <span
       ref={rootRef}
-      className={`gradient-text${showBorder ? ' gradient-text--border' : ''}${className ? ` ${className}` : ''}`}
+      className={`gradient-text${showBorder ? " gradient-text--border" : ""}${className ? ` ${className}` : ""}`}
       style={{
-        '--gt-gradient': `linear-gradient(${direction ? (ANGLES[direction] ?? angle) : angle}deg, ${loop.join(', ')})`,
-        '--gt-border': `${borderWidth}px`,
-        '--gt-glow': clamp(glow, 0, 1),
+        "--gt-gradient": `linear-gradient(${direction ? (ANGLES[direction] ?? angle) : angle}deg, ${loop.join(", ")})`,
+        "--gt-border": `${borderWidth}px`,
+        "--gt-glow": clamp(glow, 0, 1),
         ...style,
       }}
     >

@@ -14,7 +14,11 @@ const items = [
   { href: "/history", label: "History", icon: History },
 ];
 
-function DockItem({ item, pointer, current }: {
+function DockItem({
+  item,
+  pointer,
+  current,
+}: {
   item: (typeof items)[number];
   pointer: ReturnType<typeof useMotionValue<number>>;
   current: boolean;
@@ -49,14 +53,16 @@ export function WorkspaceDock() {
   const path = usePathname();
   const pointer = useMotionValue(Number.POSITIVE_INFINITY);
   return (
-    <nav className="bc-dock" aria-label="Quick workspace navigation"
+    <nav
+      className="bc-dock"
+      aria-label="Quick workspace navigation"
       onPointerMove={(event) => {
         if (event.pointerType !== "touch") pointer.set(event.clientX);
       }}
-      onPointerLeave={() => pointer.set(Number.POSITIVE_INFINITY)}>
+      onPointerLeave={() => pointer.set(Number.POSITIVE_INFINITY)}
+    >
       {items.map((item) => (
-        <DockItem key={item.href} item={item} pointer={pointer}
-          current={path === item.href} />
+        <DockItem key={item.href} item={item} pointer={pointer} current={path === item.href} />
       ))}
     </nav>
   );

@@ -1,17 +1,21 @@
-/* Semantic design system. DaisyUI owns core colors and existing theme IDs. */ :root, [data-theme="munnicato-light"] {
-  --muni-page: #F0F4EF;
-  --muni-elevated: #FFFFFF;
-  --muni-muted: #61736B;
-  --muni-muted-on-tint: #52665C;
-  --muni-hover: #245A49;
-  --muni-input: #FFFFFF;
-  --muni-chart-secondary: #697D4C;
+/* Semantic design system. DaisyUI owns core colors and existing theme IDs. */
+:root,
+[data-theme="munnicato-light"] {
+  --muni-page: #f0f4ef;
+  --muni-elevated: #ffffff;
+  --muni-muted: #61736b;
+  --muni-muted-on-tint: #52665c;
+  --muni-hover: #245a49;
+  --muni-input: #ffffff;
+  --muni-chart-secondary: #697d4c;
   --muni-shadow: 0 4px 16px rgb(27 47 40 / 5%);
 }
 
-:root, [data-theme] {
-  --muni-font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --muni-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+:root,
+[data-theme] {
+  --muni-font-sans:
+    "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --muni-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
   --muni-text: var(--color-base-content);
   --muni-surface: var(--color-base-100);
   --muni-navigation-surface: var(--muni-surface);
@@ -22,19 +26,19 @@
   --muni-on-accent: var(--color-primary-content);
   --muni-selected: var(--color-secondary);
   --muni-focus: var(--color-primary);
-  --muni-hover-surface: #E0EAE2;
-  --muni-hover-border: #C8D9CE;
-  --muni-interaction-surface: #CCDCD1;
+  --muni-hover-surface: #e0eae2;
+  --muni-hover-border: #c8d9ce;
+  --muni-interaction-surface: #ccdcd1;
   --muni-interaction-border: color-mix(in srgb, var(--muni-accent) 25%, var(--muni-border));
   --muni-control-border: color-mix(in srgb, var(--muni-muted) 45%, var(--muni-border));
-  --muni-media-surface: #111D19;
-  --muni-media-raised: #26382F;
-  --muni-media-ink: #F0F5EF;
-  --muni-media-muted: #A0B6AA;
-  --muni-media-accent: #91C6A9;
-  --muni-recording: #E65E73;
-  --muni-danger-fill: #B93657;
-  --muni-on-danger: #FFFFFF;
+  --muni-media-surface: #111d19;
+  --muni-media-raised: #26382f;
+  --muni-media-ink: #f0f5ef;
+  --muni-media-muted: #a0b6aa;
+  --muni-media-accent: #91c6a9;
+  --muni-recording: #e65e73;
+  --muni-danger-fill: #b93657;
+  --muni-on-danger: #ffffff;
   --muni-font-body-size: 14px;
   --muni-font-label-size: 13px;
   --muni-font-meta-size: 12px;
@@ -54,112 +58,133 @@
   --muni-motion-duration: 180ms;
 }
 
-html, body {
+html,
+body {
   font-family: var(--muni-font-sans);
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
   font-family: inherit;
 }
 
-:where(code,kbd,pre,samp,.font-mono,.muni-timecode) {
+:where(code, kbd, pre, samp, .font-mono, .muni-timecode) {
   font-family: var(--muni-font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .theme-palette-previews {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .theme-palette-preview {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:9px 12px;
-  border:1px solid var(--muni-border);
-  border-radius:var(--muni-radius-control);
-  background:var(--muni-page);
-  color:var(--muni-text);
-  font-size:12px;
-  font-weight:500
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--muni-border);
+  border-radius: var(--muni-radius-control);
+  background: var(--muni-page);
+  color: var(--muni-text);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .theme-palette-swatches {
-  display:flex;
-  gap:3px
+  display: flex;
+  gap: 3px;
 }
 
 .theme-palette-swatches i {
-  width:14px;
-  height:14px;
-  border-radius:50%;
-  border:1px solid var(--muni-border);
-  background:var(--muni-surface)
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--muni-border);
+  background: var(--muni-surface);
 }
 
 .theme-palette-swatches i:nth-child(2) {
-  background:var(--muni-accent)
+  background: var(--muni-accent);
 }
 
 .theme-palette-swatches i:nth-child(3) {
-  background:var(--muni-selected)
+  background: var(--muni-selected);
 }
 
-/* Common typography roles; no route-specific font loading or media remount. */ .muni-page-heading {
-  font-size:var(--muni-font-page-size);
-  font-weight:600;
-  line-height:1.25;
-  letter-spacing:-.025em
+/* Common typography roles; no route-specific font loading or media remount. */
+.muni-page-heading {
+  font-size: var(--muni-font-page-size);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
 }
 
 .muni-page-kicker {
-  font-size:var(--muni-font-meta-size);
-  font-weight:500;
-  color:var(--muni-accent);
-  letter-spacing:.015em
+  font-size: var(--muni-font-meta-size);
+  font-weight: 500;
+  color: var(--muni-accent);
+  letter-spacing: 0.015em;
 }
 
 .muni-page-description {
-  font-size:var(--muni-font-label-size);
-  line-height:var(--muni-line-body);
-  color:var(--muni-muted)
+  font-size: var(--muni-font-label-size);
+  line-height: var(--muni-line-body);
+  color: var(--muni-muted);
 }
 
-:where(.workspace-shell,.muni-modal-layer) :where(.text-base-content\/55,.text-base-content\/60,.text-base-content\/65,.text-base-content\/70) {
-  color:var(--muni-muted-on-tint)
+:where(.workspace-shell, .muni-modal-layer)
+  :where(
+    .text-base-content\/55,
+    .text-base-content\/60,
+    .text-base-content\/65,
+    .text-base-content\/70
+  ) {
+  color: var(--muni-muted-on-tint);
 }
 
-:where(.workspace-shell,.muni-modal-layer) :where(input,textarea)::placeholder {
-  color:var(--muni-muted-on-tint);
-  opacity:1
+:where(.workspace-shell, .muni-modal-layer) :where(input, textarea)::placeholder {
+  color: var(--muni-muted-on-tint);
+  opacity: 1;
 }
 
-:where(.muni-modal-layer,.workspace-shell,.landing-shell) :where(.btn) {
-  font-family:var(--muni-font-sans);
-  font-weight:500
+:where(.muni-modal-layer, .workspace-shell, .landing-shell) :where(.btn) {
+  font-family: var(--muni-font-sans);
+  font-weight: 500;
 }
 
-:where(.studio-live-time,.studio-timer,.voice-capsule-timer,.voice-capsule-timeline-times,.recording-audio-time,.video-editor-timecode,.video-editor-time,.editor-timeline-time,.insight-chart-context>strong,.muni-timecode) {
-  font-family:var(--muni-font-mono);
-  font-variant-numeric:tabular-nums
+:where(
+  .studio-live-time,
+  .studio-timer,
+  .voice-capsule-timer,
+  .voice-capsule-timeline-times,
+  .recording-audio-time,
+  .video-editor-timecode,
+  .video-editor-time,
+  .editor-timeline-time,
+  .insight-chart-context > strong,
+  .muni-timecode
+) {
+  font-family: var(--muni-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .muni-palette-description {
-  font-size:12px;
-  color:var(--muni-muted);
-  margin-top:2px
+  font-size: 12px;
+  color: var(--muni-muted);
+  margin-top: 2px;
 }
 
 .theme-palette-preview {
-  width:fit-content;
-  max-width:100%;
-  padding:12px 16px;
-  gap:12px
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px 16px;
+  gap: 12px;
 }
 
 .theme-palette-preview strong {
-  font-weight:600
+  font-weight: 600;
 }
-

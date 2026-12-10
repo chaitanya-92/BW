@@ -56,5 +56,7 @@ export function HeroAction() {
 }
 
 export function AnimatedMetric({ value }: { value: number }) {
-  return <CountUp to={value} from={0} decimals={1} prefix="₹" suffix="L" duration={0.8} mode="count" />;
+  return (
+    <CountUp to={value} from={0} decimals={1} prefix="₹" suffix="L" duration={0.8} mode="count" />
+  );
 }

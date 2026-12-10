@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
 /**
  * Accessible adaptation of React Bits Elastic Slider:
  * https://reactbits.dev/components/elastic-slider
  * Reuses Motion, with a real native input range for keyboard and screen reader access.
  */
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { SlidersHorizontal, Sparkles } from 'lucide-react';
+import React from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { SlidersHorizontal, Sparkles } from "lucide-react";
 
 export default function ElasticSlider({
   value,
@@ -15,7 +15,7 @@ export default function ElasticSlider({
   min = 0,
   max = 100,
   step = 5,
-  label = 'Motion intensity',
+  label = "Motion intensity",
   disabled = false,
 }) {
   const reduced = useReducedMotion();
@@ -41,8 +41,8 @@ export default function ElasticSlider({
         <motion.div
           className="reactbits-elastic-groove"
           whileHover={!reduced && !disabled ? { scaleY: 1.16 } : undefined}
-          transition={{ type: 'spring', stiffness: 380, damping: 24 }}
-          style={{ '--progress': progress + '%' }}
+          transition={{ type: "spring", stiffness: 380, damping: 24 }}
+          style={{ "--progress": progress + "%" }}
         >
           <input
             id="munnicato-motion-intensity"
@@ -53,7 +53,7 @@ export default function ElasticSlider({
             value={value}
             disabled={disabled}
             onChange={(event) => onChange(Number(event.target.value))}
-            aria-valuetext={value === 0 ? 'Animations off' : value + ' percent'}
+            aria-valuetext={value === 0 ? "Animations off" : value + " percent"}
             className="range range-primary range-xs"
           />
         </motion.div>

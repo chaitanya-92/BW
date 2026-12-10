@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 
 const DEFAULT_SPRING = { stiffness: 170, damping: 16, mass: 1 };
 
@@ -54,7 +54,7 @@ const arbitrate = () => {
 
 const attach = () => {
   const onPointerMove = (event) => {
-    if (event.pointerType === 'touch') return;
+    if (event.pointerType === "touch") return;
     field.pointer = { x: event.clientX, y: event.clientY };
     arbitrate();
   };
@@ -62,15 +62,15 @@ const attach = () => {
     field.pointer = null;
     arbitrate();
   };
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
-  window.addEventListener('scroll', arbitrate, { passive: true, capture: true });
-  document.documentElement.addEventListener('pointerleave', onLeave);
-  window.addEventListener('blur', onLeave);
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("scroll", arbitrate, { passive: true, capture: true });
+  document.documentElement.addEventListener("pointerleave", onLeave);
+  window.addEventListener("blur", onLeave);
   return () => {
-    window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('scroll', arbitrate, { capture: true });
-    document.documentElement.removeEventListener('pointerleave', onLeave);
-    window.removeEventListener('blur', onLeave);
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("scroll", arbitrate, { capture: true });
+    document.documentElement.removeEventListener("pointerleave", onLeave);
+    window.removeEventListener("blur", onLeave);
   };
 };
 
@@ -81,13 +81,13 @@ const Magnet = ({
   magnetStrength = 2,
   maxOffset,
   exclusive = true,
-  axis = 'both',
+  axis = "both",
   tilt = 0,
   scale = 1,
   spring,
   onActiveChange,
-  wrapperClassName = '',
-  innerClassName = '',
+  wrapperClassName = "",
+  innerClassName = "",
   style,
   ...props
 }) => {
@@ -114,9 +114,9 @@ const Magnet = ({
   useEffect(() => {
     const wrapper = wrapperRef.current;
     const inner = innerRef.current;
-    if (!wrapper || !inner || window.matchMedia?.('(pointer: coarse)').matches) return undefined;
+    if (!wrapper || !inner || window.matchMedia?.("(pointer: coarse)").matches) return undefined;
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     if (reduce) return undefined;
     const current = { x: 0, y: 0, tiltX: 0, tiltY: 0, scale: 1 };
     const velocity = { x: 0, y: 0, tiltX: 0, tiltY: 0, scale: 0 };
@@ -131,7 +131,7 @@ const Magnet = ({
         const force = s.stiffness * (target[key] - current[key]) - s.damping * velocity[key];
         velocity[key] += (force / s.mass) * dt;
         current[key] += velocity[key] * dt;
-        const epsilon = key === 'scale' ? 0.001 : 0.05;
+        const epsilon = key === "scale" ? 0.001 : 0.05;
         if (Math.abs(target[key] - current[key]) > epsilon || Math.abs(velocity[key]) > epsilon)
           resting = false;
       });
@@ -147,8 +147,8 @@ const Magnet = ({
       const { dx, dy, outside } = reach(rect, field.pointer);
       if (outside > s.padding) return { target, engaged: false };
       const pull = s.padding > 0 ? 1 - smoothstep(s.padding * 0.5, s.padding, outside) : 1;
-      let x = s.axis === 'y' ? 0 : (dx / s.strength) * pull;
-      let y = s.axis === 'x' ? 0 : (dy / s.strength) * pull;
+      let x = s.axis === "y" ? 0 : (dx / s.strength) * pull;
+      let y = s.axis === "x" ? 0 : (dy / s.strength) * pull;
       if (s.maxOffset !== undefined && s.maxOffset !== null) {
         const length = Math.hypot(x, y);
         if (length > s.maxOffset) {
@@ -172,8 +172,8 @@ const Magnet = ({
       inner.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)${
         turned
           ? ` perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`
-          : ''
-      }${Math.abs(scale - 1) > 0.0005 ? ` scale(${scale.toFixed(4)})` : ''}`;
+          : ""
+      }${Math.abs(scale - 1) > 0.0005 ? ` scale(${scale.toFixed(4)})` : ""}`;
     };
 
     const frame = (now) => {
@@ -184,8 +184,8 @@ const Magnet = ({
       if (engaged !== active) {
         active = engaged;
         entry.active = engaged;
-        if (engaged) wrapper.setAttribute('data-magnet-active', '');
-        else wrapper.removeAttribute('data-magnet-active');
+        if (engaged) wrapper.setAttribute("data-magnet-active", "");
+        else wrapper.removeAttribute("data-magnet-active");
         settingsRef.current.onActiveChange?.(engaged);
       }
       const steps = Math.ceil(dt / (1 / 120));
@@ -234,10 +234,10 @@ const Magnet = ({
     <div
       ref={wrapperRef}
       className={wrapperClassName}
-      style={{ position: 'relative', display: 'inline-block', ...style }}
+      style={{ position: "relative", display: "inline-block", ...style }}
       {...props}
     >
-      <div ref={innerRef} className={innerClassName} style={{ willChange: 'transform' }}>
+      <div ref={innerRef} className={innerClassName} style={{ willChange: "transform" }}>
         {children}
       </div>
     </div>

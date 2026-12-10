@@ -45,7 +45,8 @@ const steps = [
 const faqs = [
   {
     question: "Does this approve my loan?",
-    answer: "No. Borrower's Copilot is an educational decision-support tool, not a lender decision.",
+    answer:
+      "No. Borrower's Copilot is an educational decision-support tool, not a lender decision.",
   },
   {
     question: "Do I need my credit score?",
@@ -105,14 +106,24 @@ function HeroPreview() {
             <span>Borrower-safe capacity</span>
             <span>₹3.2L</span>
           </div>
-          <progress className="progress progress-primary w-full" value={67} max={100} aria-label="Safe capacity" />
+          <progress
+            className="progress progress-primary w-full"
+            value={67}
+            max={100}
+            aria-label="Safe capacity"
+          />
         </div>
         <div>
           <div className="flex justify-between text-xs mb-1">
             <span>Indicative lender capacity</span>
             <span>₹4.8L</span>
           </div>
-          <progress className="progress progress-accent w-full" value={100} max={100} aria-label="Lender capacity" />
+          <progress
+            className="progress progress-accent w-full"
+            value={100}
+            max={100}
+            aria-label="Lender capacity"
+          />
         </div>
       </div>
       <div className="bc-notice mt-5">Approved does not mean affordable.</div>
@@ -137,11 +148,17 @@ function LandingHero() {
         </p>
         <div className="bc-hero-actions">
           <HeroAction />
-          <a className="btn btn-outline" href="#workflow">See how it works</a>
+          <a className="btn btn-outline" href="#workflow">
+            See how it works
+          </a>
         </div>
         <div className="bc-trust">
-          <span><ShieldCheck size={15} /> No credit bureau pull</span>
-          <span><CheckCircle2 size={15} /> Transparent rules</span>
+          <span>
+            <ShieldCheck size={15} /> No credit bureau pull
+          </span>
+          <span>
+            <CheckCircle2 size={15} /> Transparent rules
+          </span>
         </div>
       </div>
       <HeroPreview />
@@ -157,7 +174,9 @@ function FeaturesSection() {
       <div className="bc-cards">
         {features.map((feature) => (
           <article className="bc-panel" key={feature.title}>
-            <div className="bc-icon-tile"><feature.icon size={19} /></div>
+            <div className="bc-icon-tile">
+              <feature.icon size={19} />
+            </div>
             <h3>{feature.title}</h3>
             <p className="mt-2 text-sm">{feature.text}</p>
           </article>
@@ -190,7 +209,9 @@ function DemoSection() {
       <div className="bc-eyebrow">Explore the product</div>
       <h2>See the borrower workspace.</h2>
       <div className="bc-panel flex flex-wrap items-center justify-between gap-4">
-        <p>Explore the assessment screens with sample information. Backend assessment is pending.</p>
+        <p>
+          Explore the assessment screens with sample information. Backend assessment is pending.
+        </p>
         <Link href="/personas" className="btn btn-primary">
           Explore demo personas <ArrowRight size={16} />
         </Link>

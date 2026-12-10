@@ -59,7 +59,9 @@ const groups = [
 export function Brand() {
   return (
     <Link href="/" className="bc-brand">
-      <span className="bc-mark"><WalletCards size={19} /></span>
+      <span className="bc-mark">
+        <WalletCards size={19} />
+      </span>
       Borrower's Copilot
     </Link>
   );
@@ -146,7 +148,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {!auth && <WorkspaceDock />}
           <div className="flex items-center gap-2">
             <span className="hidden sm:inline text-xs bc-muted">UI preview · guest</span>
-            <Link href="/login" className="btn btn-outline btn-sm">Sign in</Link>
+            <Link href="/login" className="btn btn-outline btn-sm">
+              Sign in
+            </Link>
           </div>
         </div>
       </header>
