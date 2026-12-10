@@ -448,13 +448,28 @@
 }
 
 /* Match the reference's uninterrupted outer canvas and inset content surface. */
-.bc-workspace-chrome .bc-sidebar .bc-brand { font-size: 18px; }
+.bc-workspace-chrome .bc-sidebar .bc-brand {
+  font-size: 18px;
+}
 .bc-workspace-chrome .bc-sidebar .bc-side-link > .motion-pill-active {
   background: color-mix(in srgb, var(--muni-accent) 16%, var(--muni-surface-secondary));
 }
-.bc-workspace-chrome .bc-topbar-toggle { color: var(--muni-muted); }
-.bc-workspace-chrome .bc-topbar-account { padding-right: 0; }
+.bc-workspace-chrome .bc-topbar-toggle {
+  color: var(--muni-muted);
+}
+.bc-workspace-chrome .bc-topbar-account {
+  padding-right: 0;
+}
 @media print {
-  .bc-workspace-chrome { display: block; height: auto; overflow: visible; }
-  .bc-workspace-chrome .bc-workspace { margin: 0; padding: 0; overflow: visible; border-radius: 0; }
+  .bc-workspace-chrome {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .bc-workspace-chrome .bc-workspace {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0;
+  }
 }

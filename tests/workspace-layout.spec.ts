@@ -10,18 +10,22 @@ test("workspace shell matches the Munnicato split-grid layout", async ({ page })
   await expect(header).toHaveCSS("height", "64px");
   await expect(main).toHaveCSS("border-top-left-radius", "24px");
   await expect(sidebar.getByRole("searchbox")).toHaveCount(0);
-  const [h, s, m] = await Promise.all([header.boundingBox(), sidebar.boundingBox(), main.boundingBox()]);
+  const [h, s, m] = await Promise.all([
+    header.boundingBox(),
+    sidebar.boundingBox(),
+    main.boundingBox(),
+  ]);
   if (!h || !s || !m) throw new Error("Workspace geometry unavailable");
   expect(s.y).toBe(h.y);
   expect(s.x + s.width).toBeCloseTo(h.x, 0);
   expect(m.x).toBeCloseTo(h.x, 0);
   expect(m.y).toBeCloseTo(h.y + h.height, 0);
   expect(m.x + m.width).toBeLessThan(1440);
-  expect(await sidebar.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(
-    await header.evaluate(el => getComputedStyle(el).backgroundColor),
+  expect(await sidebar.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    await header.evaluate((el) => getComputedStyle(el).backgroundColor),
   );
-  expect(await main.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(
-    await sidebar.evaluate(el => getComputedStyle(el).backgroundColor),
+  expect(await main.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(
+    await sidebar.evaluate((el) => getComputedStyle(el).backgroundColor),
   );
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect.poll(async () => Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(64);
@@ -36,5 +40,7 @@ test("mobile retains the rounded workspace without horizontal overflow", async (
   await expect(main).toHaveCSS("border-top-left-radius", "18px");
   const bounds = await main.boundingBox();
   expect(bounds?.x).toBe(8);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
 });
