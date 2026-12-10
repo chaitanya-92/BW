@@ -88,42 +88,94 @@ function QuickRepayment() {
       <div className="bd-calculator-fields">
         <label className="bc-field">
           Loan amount (₹)
-          <input className="input" type="number" min="1" max="1000000000"
-            value={amount} onChange={(event) => setAmount(event.target.value)} />
+          <input
+            className="input"
+            type="number"
+            min="1"
+            max="1000000000"
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+          />
         </label>
         <label className="bc-field">
           Annual interest (%)
-          <input className="input" type="number" min="0" max="100" step="any"
-            value={rate} onChange={(event) => setRate(event.target.value)} />
+          <input
+            className="input"
+            type="number"
+            min="0"
+            max="100"
+            step="any"
+            value={rate}
+            onChange={(event) => setRate(event.target.value)}
+          />
         </label>
         <label className="bc-field">
           Tenure (months)
-          <input className="input" type="number" min="1" max="600" step="1"
-            value={tenure} onChange={(event) => setTenure(event.target.value)} />
+          <input
+            className="input"
+            type="number"
+            min="1"
+            max="600"
+            step="1"
+            value={tenure}
+            onChange={(event) => setTenure(event.target.value)}
+          />
         </label>
       </div>
       {!valid ? (
         <p className="bc-notice mt-3" role="alert">
-          Enter a positive amount up to ₹100 crore, an annual rate from 0 to 100%, and a whole-month tenure from 1 to 600.
+          Enter a positive amount up to ₹100 crore, an annual rate from 0 to 100%, and a whole-month
+          tenure from 1 to 600.
         </p>
       ) : (
         <div className="bd-repayment-output" aria-live="polite">
           <div className="bd-output-grid">
-            <div><span>Monthly EMI</span><strong className="text-primary" data-testid="dashboard-emi">{formatMoney(emi)}</strong></div>
-            <div><span>Total interest</span><strong>{formatMoney(interest)}</strong></div>
-            <div><span>Total repayment</span><strong>{formatMoney(total)}</strong></div>
+            <div>
+              <span>Monthly EMI</span>
+              <strong className="text-primary" data-testid="dashboard-emi">
+                {formatMoney(emi)}
+              </strong>
+            </div>
+            <div>
+              <span>Total interest</span>
+              <strong>{formatMoney(interest)}</strong>
+            </div>
+            <div>
+              <span>Total repayment</span>
+              <strong>{formatMoney(total)}</strong>
+            </div>
           </div>
-          <div className="bd-repayment-bar" role="img" aria-label={"Principal " + Math.round(principalShare) + " percent; interest " + Math.round(100 - principalShare) + " percent"}>
-            <motion.span initial={false} animate={{ width: principalShare + "%" }}
-              transition={{ duration: reduced ? 0 : 0.22 }} />
+          <div
+            className="bd-repayment-bar"
+            role="img"
+            aria-label={
+              "Principal " +
+              Math.round(principalShare) +
+              " percent; interest " +
+              Math.round(100 - principalShare) +
+              " percent"
+            }
+          >
+            <motion.span
+              initial={false}
+              animate={{ width: principalShare + "%" }}
+              transition={{ duration: reduced ? 0 : 0.22 }}
+            />
           </div>
           <div className="bd-legend">
-            <span><i className="bd-principal-key" /> Principal</span>
-            <span><i className="bd-interest-key" /> Interest</span>
+            <span>
+              <i className="bd-principal-key" /> Principal
+            </span>
+            <span>
+              <i className="bd-interest-key" /> Interest
+            </span>
           </div>
         </div>
       )}
-      <p className="bd-footnote">Local fixed-rate amortization example. Excludes fees; not an affordability verdict or lender quote.</p>
+      <p className="bd-footnote">
+        Local fixed-rate amortization example. Excludes fees; not an affordability verdict or lender
+        quote.
+      </p>
     </section>
   );
 }
@@ -137,28 +189,42 @@ export default function BorrowerDashboard() {
           <p>Understand your borrowing position and take your next step.</p>
         </div>
         <div className="bd-actions">
-          <Link href="/history" className="btn btn-outline btn-sm"><FileClock size={15} /> History</Link>
-          <Link href="/assessment" className="btn btn-primary btn-sm">New assessment <ArrowRight size={15} /></Link>
+          <Link href="/history" className="btn btn-outline btn-sm">
+            <FileClock size={15} /> History
+          </Link>
+          <Link href="/assessment" className="btn btn-primary btn-sm">
+            New assessment <ArrowRight size={15} />
+          </Link>
         </div>
       </header>
 
       <section className="bc-panel bd-next" aria-labelledby="bd-next-heading">
         <div className="bd-next-content">
-          <span className="bd-icon"><ClipboardList size={23} /></span>
+          <span className="bd-icon">
+            <ClipboardList size={23} />
+          </span>
           <div>
             <span className="bd-kicker">YOUR NEXT STEP</span>
             <h2 id="bd-next-heading">Start your borrowing assessment</h2>
-            <p>Build your financial profile to understand affordability, borrowing capacity and repayment options.</p>
+            <p>
+              Build your financial profile to understand affordability, borrowing capacity and
+              repayment options.
+            </p>
           </div>
         </div>
-        <Link href="/assessment" className="btn btn-primary">Start assessment <ArrowRight size={16} /></Link>
+        <Link href="/assessment" className="btn btn-primary">
+          Start assessment <ArrowRight size={16} />
+        </Link>
       </section>
 
       <section className="bd-stats" aria-label="Borrowing summary">
         {metrics.map(({ label, detail, icon: Icon }) => (
           <article className="bc-panel bd-stat" key={label}>
             <Icon size={21} className="text-primary" aria-hidden="true" />
-            <div><h2>{label}</h2><p>{detail}</p></div>
+            <div>
+              <h2>{label}</h2>
+              <p>{detail}</p>
+            </div>
             <strong aria-label="Unavailable">—</strong>
           </article>
         ))}
@@ -168,27 +234,42 @@ export default function BorrowerDashboard() {
         <QuickRepayment />
         <section className="bc-panel bd-panel" aria-labelledby="bd-progress-heading">
           <div className="bd-section-heading">
-            <div><h2 id="bd-progress-heading">Assessment journey</h2><p>Four steps to prepare your borrower profile.</p></div>
+            <div>
+              <h2 id="bd-progress-heading">Assessment journey</h2>
+              <p>Four steps to prepare your borrower profile.</p>
+            </div>
             <ClipboardList size={19} className="text-primary shrink-0" aria-hidden="true" />
           </div>
           <ol className="bd-stages">
             {stages.map((stage, index) => (
               <li key={stage.title}>
                 <span className="bd-stage-number">{String(index + 1).padStart(2, "0")}</span>
-                <div><strong>{stage.title}</strong><p>{stage.subtitle}</p></div>
-                {index === 0 && <ArrowRight size={15} className="text-primary" aria-hidden="true" />}
+                <div>
+                  <strong>{stage.title}</strong>
+                  <p>{stage.subtitle}</p>
+                </div>
+                {index === 0 && (
+                  <ArrowRight size={15} className="text-primary" aria-hidden="true" />
+                )}
               </li>
             ))}
           </ol>
-          <Link href="/assessment" className="btn btn-outline btn-sm w-full">Open questionnaire <ArrowRight size={14} /></Link>
+          <Link href="/assessment" className="btn btn-outline btn-sm w-full">
+            Open questionnaire <ArrowRight size={14} />
+          </Link>
         </section>
       </div>
 
       <div className="bd-main-grid">
         <section className="bc-panel bd-panel" aria-labelledby="bd-recent-heading">
           <div className="bd-section-heading">
-            <div><h2 id="bd-recent-heading">Recent assessments</h2><p>Your completed assessments will appear here.</p></div>
-            <Link href="/history" className="btn btn-outline btn-sm">View history <ArrowUpRight size={14} /></Link>
+            <div>
+              <h2 id="bd-recent-heading">Recent assessments</h2>
+              <p>Your completed assessments will appear here.</p>
+            </div>
+            <Link href="/history" className="btn btn-outline btn-sm">
+              View history <ArrowUpRight size={14} />
+            </Link>
           </div>
           <div className="bd-empty">
             <FileClock size={25} className="text-primary" aria-hidden="true" />
@@ -198,13 +279,17 @@ export default function BorrowerDashboard() {
         </section>
         <section className="bc-panel bd-panel" aria-labelledby="bd-quick-heading">
           <div className="bd-section-heading">
-            <div><h2 id="bd-quick-heading">Quick access</h2><p>Open a tool directly.</p></div>
+            <div>
+              <h2 id="bd-quick-heading">Quick access</h2>
+              <p>Open a tool directly.</p>
+            </div>
           </div>
           <div className="bd-shortcuts">
             {shortcuts.map(({ href, label, icon: Icon }) => (
               <Link href={href} key={href} className="btn btn-outline">
                 <Icon size={16} className="text-primary shrink-0" />
-                <span>{label}</span><ArrowRight size={14} className="shrink-0" />
+                <span>{label}</span>
+                <ArrowRight size={14} className="shrink-0" />
               </Link>
             ))}
           </div>
@@ -215,11 +300,19 @@ export default function BorrowerDashboard() {
         <ShieldCheck size={20} className="text-primary shrink-0" />
         <div>
           <h2>Guest workspace</h2>
-          <p>Local repayment tools are available. Authentication, assessment results and database-backed history are not connected.</p>
+          <p>
+            Local repayment tools are available. Authentication, assessment results and
+            database-backed history are not connected.
+          </p>
         </div>
-        <Link href="/settings" className="btn btn-outline btn-sm"><CircleHelp size={14} /> Workspace settings</Link>
+        <Link href="/settings" className="btn btn-outline btn-sm">
+          <CircleHelp size={14} /> Workspace settings
+        </Link>
       </section>
-      <div className="bd-footnote flex gap-2 items-center"><Check size={14} className="text-primary" /> No live bank integrations or credit bureau requests.</div>
+      <div className="bd-footnote flex gap-2 items-center">
+        <Check size={14} className="text-primary" /> No live bank integrations or credit bureau
+        requests.
+      </div>
     </div>
   );
 }
