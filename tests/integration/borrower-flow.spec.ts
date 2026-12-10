@@ -10,7 +10,10 @@ test("register, load demo, generate result, save and reopen history", async ({ p
   await page.getByRole("button", { name: "Register", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
   await page.goto("/personas");
-  await page.getByRole("button", { name: /Load persona/ }).first().click();
+  await page
+    .getByRole("button", { name: /Load persona/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/assessment/);
   for (let i = 0; i < 3; i++) {
     await page.getByRole("button", { name: /Continue/ }).click();
