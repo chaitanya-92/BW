@@ -12,7 +12,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import AccessToken
-from .engine import assess, emi, CAPS
+from .engine import assess, emi, CAPS, RATE_BANDS, THRESHOLDS
 from .models import Assessment, DemoPersona, RuleSet, LenderOffer
 from .serializers import AssessmentInput, OfferInput
 from .persistence import save_assessment
@@ -97,6 +97,10 @@ def active_rules():
     latest = RuleSet.objects.filter(is_active=True).order_by("-version").first()
     return (latest.version, latest.caps) if latest else (1, CAPS)
 
+def calculate(answers,version,caps):
+    rule=RuleSet.objects.filter(version=version).first()
+    return assess(answers,caps,rule.rate_bands if rule else None,rule.thresholds if rule else None)
+
 @api_view(["GET", "POST"])
 @permission_classes([AllowAny])
 def assessments(request):
@@ -108,7 +112,7 @@ def assessments(request):
     serializer.is_valid(raise_exception=True)
     answers = dict(serializer.validated_data)
     version, caps = active_rules()
-    result = assess(answers, caps)
+    result = calculate(answers,version,caps)
     if request.user.is_authenticated:
         with transaction.atomic():
             a = save_assessment(request.user, answers, result, version)
@@ -142,7 +146,8 @@ def rules(request):
             return Response({"detail": "Invalid FOIR thresholds."}, status=400)
     try:
         with transaction.atomic():
-            rule = RuleSet.objects.create(version=version + 1, caps=proposed)
+            previous=RuleSet.objects.filter(version=version).first()
+            rule = RuleSet.objects.create(version=version + 1, caps=proposed,rate_bands=previous.rate_bands if previous else RATE_BANDS,thresholds=previous.thresholds if previous else THRESHOLDS)
     except IntegrityError:
         return Response({"detail": "Rules changed; refresh and try again."}, status=409)
     return Response({"version": rule.version, "caps": rule.caps}, status=201)
@@ -168,8 +173,8 @@ def compare_offer(request):
         assessment = get_object_or_404(Assessment, pk=data["assessmentId"], owner=request.user)
         result = assessment.result
     else:
-        _, caps = active_rules()
-        result = assess(data["answers"], caps)
+        version, caps = active_rules()
+        result = calculate(data["answers"],version,caps)
     p, rate, n, fee = (data[k] for k in ("amount", "rate", "tenure", "fee"))
     actual = emi(p, rate, n)
     benchmark_rate = result["assumedRate"]
@@ -242,7 +247,7 @@ def report_pdf(request):
         s.is_valid(raise_exception=True)
         answers=dict(s.validated_data)
         version,caps=active_rules()
-        result=assess(answers,caps)
+        result=calculate(answers,version,caps)
     response=HttpResponse(make_report(answers,result,version),content_type="application/pdf")
     response["Content-Disposition"]='attachment; filename="borrower-assessment.pdf"'
     response["Cache-Control"]="no-store"

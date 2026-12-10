@@ -58,7 +58,7 @@ class ApiTests(TestCase):
         self.assertEqual(saved.status_code,201)
         pk=saved.json()["id"]
         self.assertTrue(AssessmentAnswer.objects.filter(assessment_id=pk).exists())
-        self.assertEqual(AssessmentResult.objects.get(assessment_id=pk).rule_set.version,1)
+        self.assertEqual(AssessmentResult.objects.get(assessment_id=pk).rule_set.version,saved.json()["ruleVersion"])
         self.assertTrue(BorrowerProfile.objects.filter(user=user).exists())
         report=client.post("/api/report/",{"assessmentId":pk},format="json")
         self.assertEqual(report.status_code,200)
@@ -68,3 +68,18 @@ class ApiTests(TestCase):
         self.assertEqual(len(client.get("/api/offers/").json()),1)
         self.assertEqual(client.delete("/api/offers/%s/"%offer.json()["id"]).status_code,204)
         self.assertEqual(client.get("/api/admin/questions/").status_code,403)
+
+
+    def test_engine_reference_profiles(self):
+        priya={**SAMPLE,"income":85000,"emi":12000,"expenses":35000,"credit":"Above 750","amount":400000,"employmentYears":3,"incomeStability":"Fixed","savings":4,"bounced":False,"cardUtilization":25,"offerRate":13.5,"offerAmount":400000,"offerTenure":36,"shock":False,"dependents":1}
+        p=assess(priya)
+        self.assertEqual(p["verdict"],"Borrow")
+        self.assertGreater(p["safeAmount"],500000)
+        self.assertEqual(p["rateBand"],[10.5,12.5])
+        self.assertIn(p["confidence"],["High","Medium"])
+        ravi={**SAMPLE,"employment":"Self-employed","income":130000,"itr":95000,"amount":800000,"collateral":2500000,"ownsCollateral":True,"emi":18000,"expenses":40000,"credit":"650–749"}
+        self.assertEqual(assess(ravi)["normalizedIncome"],95000)
+        self.assertEqual(assess(ravi)["rateBand"],[9,11])
+        anita={**SAMPLE,"employment":"Gig / informal","incomeMin":22000,"incomeMax":35000,"emi":8000,"expenses":18000,"amount":150000,"highCost":True,"recentGigBounce":True,"shock":True}
+        self.assertEqual(assess(anita)["verdict"],"Don't borrow")
+        self.assertEqual(assess(anita)["rateBand"],[14,20])
