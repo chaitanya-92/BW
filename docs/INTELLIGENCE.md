@@ -12,3 +12,5 @@
 Run npm install, then npm run dev:full. The frontend predev/prebuild scripts copy a matching PDF.js worker from the installed package.
 
 Report library regenerates PDFs from saved assessment snapshots. Staff can create, edit and deactivate fictional demo personas, validated by the assessment serializer. Multi-offer modeled APR uses net proceeds after entered upfront fees. The dependency audit workflow reports vulnerabilities without automatically applying breaking updates.
+
+Security remediation: targeted patched DRF version and Next.js PostCSS override in response to the audit. Confirm updated dependency audit and regression tests before public deployment.
