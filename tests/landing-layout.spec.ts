@@ -8,9 +8,18 @@ for (const width of [1440, 1024, 768, 390, 320]) {
     const preview = page.locator(".bc-hero-panel");
     await expect(copy).toBeVisible();
     await expect(preview).toBeVisible();
-    const a = await copy.boundingBox();
-    const b = await preview.boundingBox();
-    if (!a || !b) throw new Error("Missing hero bounds");
+    const { a, b } = await page.evaluate(() => {
+      const copy = document.querySelector(".bc-hero-copy");
+      const preview = document.querySelector(".bc-hero-panel");
+      if (!copy || !preview) throw new Error("Missing hero elements");
+      const rect = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      };
+      return { a: rect(copy), b: rect(preview) };
+    });
+    expect(a.width).toBeGreaterThan(0);
+    expect(b.width).toBeGreaterThan(0);
     if (width > 980) {
       expect(a.x + a.width).toBeLessThanOrEqual(b.x + 1);
     } else {

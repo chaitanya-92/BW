@@ -25,7 +25,10 @@ import MagicBentoGrid from "./MagicBentoGrid";
 import BorrowingParallaxPills from "./BorrowingParallaxPills";
 import ProductWalkthrough from "./ProductWalkthrough";
 import { LandingMotion, Reveal, MaskedText, ScaleReveal, ReversibleReveal } from "./LandingMotion";
-import { SplitText, AnimatedContent } from "./LandingMotionBits";
+import { SplitText } from "./LandingMotionBits";
+import BorrowingFlow from "./BorrowingFlow";
+import BorrowingLogoLoop from "./BorrowingLogoLoop";
+import BorrowingPipeline from "./BorrowingPipeline";
 import { features, glossary } from "./landing-data";
 
 const personas = [
@@ -290,20 +293,8 @@ export default function LandingExperience() {
         <LandingHeader scrollTo={scrollTo} />
         <main>
           <Hero onTour={() => setTourOpen(true)} />
-          <div className="bc-journey-strip">
-            <span>THE BORROWER JOURNEY</span>
-            {[
-              { icon: ClipboardList, t: "Assess" },
-              { icon: WalletCards, t: "Understand" },
-              { icon: Calculator, t: "Compare" },
-              { icon: Scale, t: "Negotiate" },
-            ].map((x) => (
-              <span key={x.t}>
-                <x.icon size={17} />
-                {x.t}
-              </span>
-            ))}
-          </div>
+          <BorrowingFlow />
+          <BorrowingLogoLoop />
           <section id="features" className="bc-section">
             <Intro
               kicker="THE PLATFORM"
@@ -314,31 +305,7 @@ export default function LandingExperience() {
               <MagicBentoGrid items={features} onOpenDestination={(path) => router.push(path)} />
             </ScaleReveal>
           </section>
-          <section id="workflow" className="bc-section">
-            <Intro
-              kicker="YOUR BORROWING JOURNEY"
-              title="From questions to clarity."
-              description="Understand the complete system flow, one step at a time."
-            />
-            <div className="bc-cards">
-              {[
-                "Loan details",
-                "Borrower profile",
-                "Income and obligations",
-                "Review and results",
-              ].map((s, i) => (
-                <AnimatedContent key={s} delay={i * 0.05}>
-                  <article className="bc-panel h-full">
-                    <span className="font-mono text-primary">0{i + 1}</span>
-                    <h3 className="mt-3">{s}</h3>
-                  </article>
-                </AnimatedContent>
-              ))}
-            </div>
-            <button className="btn btn-primary mt-5" onClick={() => setTourOpen(true)}>
-              Take the full product tour <ArrowRight size={16} />
-            </button>
-          </section>
+          <BorrowingPipeline onOpenTour={() => setTourOpen(true)} />
           <Showcase
             kicker="01 / AFFORDABILITY"
             title="Understand the payment, not just the loan."
