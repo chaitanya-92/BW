@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"app/**/*.{ts,tsx,css}\" \"components/**/*.{ts,tsx,jsx,css}\" \"*.json\" \"*.mjs\" README.md \"tests/**/*.ts\"",
-    "format:check": "prettier --check \"app/**/*.{ts,tsx,css}\" \"components/**/*.{ts,tsx,jsx,css}\" \"*.json\" \"*.mjs\" README.md \"tests/**/*.ts\"",
+    "format": "prettier --write \"app/**/*.{ts,tsx,css}\" \"components/**/*.{ts,tsx,jsx,css}\" \"*.json\" \"*.mjs\" \"*.ts\" README.md \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"app/**/*.{ts,tsx,css}\" \"components/**/*.{ts,tsx,jsx,css}\" \"*.json\" \"*.mjs\" \"*.ts\" README.md \"tests/**/*.ts\"",
     "test:e2e": "playwright test"
   },
   "dependencies": {

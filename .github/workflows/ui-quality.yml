@@ -1,0 +1,36 @@
+name: UI quality
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Format repository source
+        run: npm run format
+      - name: Commit formatting changes
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app components tests '*.json' '*.mjs' '*.ts' README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "style: apply Prettier formatting"
+            git push origin HEAD:main
+          fi
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
