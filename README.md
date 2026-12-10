@@ -21,3 +21,7 @@ Original business engine reference: https://github.com/chaitanya-92/Borrower-Cop
 ## Code quality and UI regression
 
 Run `npm run format` to format all application sources consistently, `npm run format:check`, `npm run typecheck`, and `npm run build`. Install Chromium using `npx playwright install chromium`, then run `npm run test:e2e`. The layout tests check non-overlapping hero panels and horizontal overflow at five viewport sizes. Munnicato Magnet, GradientText and CountUp are vendored in `components/reactbits`; Dock is adapted to Next.js routing. Backend-dependent pages remain previews.
+
+## Landing motion migration
+
+Munnicato source components: GradientText, Magnet, CountUp, Strands, CircularCarousel, LandingMotion, LandingMotionBits, PremiumMotion and StudioMotionPolicy. Borrowing-specific adaptations: floating LandingHeader, MagicBentoGrid, parallax concepts, glossary wheel, ElasticSlider and seven-step walkthrough. Carousel images are local generated SVG illustrations; no external stock images. All financial preview values are illustrative. Backend scope remains pending.

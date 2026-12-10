@@ -17,6 +17,8 @@ export default function ElasticSlider({
   step = 5,
   label = "Motion intensity",
   disabled = false,
+  unit = "%",
+  id = "munnicato-motion-intensity",
 }) {
   const reduced = useReducedMotion();
   const progress = max === min ? 0 : ((value - min) / (max - min)) * 100;
@@ -24,16 +26,16 @@ export default function ElasticSlider({
     <div className="reactbits-elastic-slider">
       <div className="reactbits-elastic-heading">
         <label
-          htmlFor="munnicato-motion-intensity"
+          htmlFor={id}
           className="flex items-center gap-2 font-semibold text-xs"
         >
           <SlidersHorizontal size={15} aria-hidden="true" /> {label}
         </label>
         <output
-          htmlFor="munnicato-motion-intensity"
+          htmlFor={id}
           className="badge badge-outline badge-sm tabular-nums"
         >
-          {value}%
+          {value}{unit}
         </output>
       </div>
       <div className="reactbits-elastic-track">
@@ -45,7 +47,7 @@ export default function ElasticSlider({
           style={{ "--progress": progress + "%" }}
         >
           <input
-            id="munnicato-motion-intensity"
+            id={id}
             type="range"
             min={min}
             max={max}
@@ -53,16 +55,13 @@ export default function ElasticSlider({
             value={value}
             disabled={disabled}
             onChange={(event) => onChange(Number(event.target.value))}
-            aria-valuetext={value === 0 ? "Animations off" : value + " percent"}
+            aria-valuetext={value + unit}
             className="range range-primary range-xs"
           />
         </motion.div>
-        <span className="text-[11px] font-medium tabular-nums">{max}%</span>
+        <span className="text-[11px] font-medium tabular-nums">{max}{unit}</span>
       </div>
-      <p className="text-xs text-base-content/60 mt-2">
-        Adjust the dock magnification and decorative motion. Zero disables hover enlargement.
-        Reduced-motion device settings always take priority.
-      </p>
+      
     </div>
   );
 }

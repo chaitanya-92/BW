@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "./munnicato-tokens.css";
+@import "./landing-navigation.css";
+@import "./landing-experience.css";
 @plugin "daisyui" {
   themes: false;
 }
