@@ -22,8 +22,22 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.bc-toast-icon { color: var(--muni-accent); }
-.bc-toast-error { border-color: color-mix(in srgb, var(--color-error) 45%, var(--muni-border)); }
-.bc-toast-error .bc-toast-icon { color: var(--color-error); }
-.bc-toast .btn { width: 30px; height: 30px; min-height: 30px; }
-@media print { .bc-toast-container { display: none; } }
+.bc-toast-icon {
+  color: var(--muni-accent);
+}
+.bc-toast-error {
+  border-color: color-mix(in srgb, var(--color-error) 45%, var(--muni-border));
+}
+.bc-toast-error .bc-toast-icon {
+  color: var(--color-error);
+}
+.bc-toast .btn {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+}
+@media print {
+  .bc-toast-container {
+    display: none;
+  }
+}

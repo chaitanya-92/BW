@@ -1,7 +1,6 @@
 "use client";
 import { notify } from "../ui/toast";
 
-
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -311,7 +310,7 @@ export default function WorkspaceChrome({ children, Brand, Footer }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     function apply(event) {
-      const prefs=event.detail;
+      const prefs = event.detail;
       setMode(prefs.mode === "dock" ? "dock" : "sidebar");
       setIntensity(prefs.intensity);
       setLabels(prefs.labels);

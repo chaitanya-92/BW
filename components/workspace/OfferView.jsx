@@ -1,7 +1,6 @@
 "use client";
 import { notify } from "../ui/toast";
 
-
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, currency, guestResult } from "./api";

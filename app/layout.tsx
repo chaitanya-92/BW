@@ -14,7 +14,10 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="borrower-light" className={manrope.variable + " " + geist.variable}>
-      <body>{children}<AppToast /></body>
+      <body>
+        {children}
+        <AppToast />
+      </body>
     </html>
   );
 }

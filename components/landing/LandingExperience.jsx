@@ -205,7 +205,12 @@ function AffordabilityPreview() {
       </div>
       <div className="bc-field mt-4">
         <span>Tenure (months)</span>
-        <SelectControl label="Tenure (months)" value={String(term)} options={[12,24,36,48,60].map(n=>({value:String(n),label:String(n)}))} onChange={value=>setTerm(Number(value))}/>
+        <SelectControl
+          label="Tenure (months)"
+          value={String(term)}
+          options={[12, 24, 36, 48, 60].map((n) => ({ value: String(n), label: String(n) }))}
+          onChange={(value) => setTerm(Number(value))}
+        />
       </div>
       <div className="flex justify-between border-t border-base-300 pt-3 mt-4">
         <span>Total interest</span>

@@ -24,16 +24,24 @@ export default function AppToast() {
     return () => window.removeEventListener("bc:toast", receive);
   }, []);
   useLayoutEffect(() => {
-    const bar = document.querySelector(".bc-topbar, .ml-floating-header .ml-header-inner, .bc-workspace-header");
+    const bar = document.querySelector(
+      ".bc-topbar, .ml-floating-header .ml-header-inner, .bc-workspace-header",
+    );
     const align = () => {
-      if (ref.current) ref.current.style.top = Math.max(8, Math.ceil(bar?.getBoundingClientRect().bottom || 0) + 8) + "px";
+      if (ref.current)
+        ref.current.style.top =
+          Math.max(8, Math.ceil(bar?.getBoundingClientRect().bottom || 0) + 8) + "px";
     };
     align();
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(align) : null;
     if (bar) observer?.observe(bar);
     window.addEventListener("resize", align);
     window.addEventListener("scroll", align, { passive: true });
-    return () => { observer?.disconnect(); window.removeEventListener("resize", align); window.removeEventListener("scroll", align); };
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", align);
+      window.removeEventListener("scroll", align);
+    };
   }, [path, toast?.id]);
   useEffect(() => {
     if (!toast || paused) return;
@@ -44,18 +52,34 @@ export default function AppToast() {
   return (
     <div ref={ref} className="bc-toast-container" data-testid="app-toast-container">
       <AnimatePresence initial={false}>
-        {toast && <motion.div key={toast.id} className={"bc-toast bc-toast-" + toast.kind}
-          role={toast.kind === "error" ? "alert" : "status"}
-          initial={reduced ? false : { opacity: 0, y: -8, scale: .98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -5, scale: .98 }}
-          transition={{ duration: reduced ? 0 : .18, ease: [.2,.75,.25,1] }}
-          onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
-          <Icon size={18} aria-hidden="true" className="bc-toast-icon"/>
-          <span>{toast.message}</span>
-          <button className="btn btn-ghost btn-square btn-sm" type="button" aria-label="Dismiss notification" onClick={() => setToast(null)}><X size={15}/></button>
-        </motion.div>}
+        {toast && (
+          <motion.div
+            key={toast.id}
+            className={"bc-toast bc-toast-" + toast.kind}
+            role={toast.kind === "error" ? "alert" : "status"}
+            initial={reduced ? false : { opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -5, scale: 0.98 }}
+            transition={{ duration: reduced ? 0 : 0.18, ease: [0.2, 0.75, 0.25, 1] }}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
+            }}
+          >
+            <Icon size={18} aria-hidden="true" className="bc-toast-icon" />
+            <span>{toast.message}</span>
+            <button
+              className="btn btn-ghost btn-square btn-sm"
+              type="button"
+              aria-label="Dismiss notification"
+              onClick={() => setToast(null)}
+            >
+              <X size={15} />
+            </button>
+          </motion.div>
+        )}
       </AnimatePresence>
     </div>
   );

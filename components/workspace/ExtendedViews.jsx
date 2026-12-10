@@ -1,7 +1,6 @@
 "use client";
 import { notify } from "../ui/toast";
 
-
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
 import { api, currency } from "./api";
@@ -422,7 +421,9 @@ export function SettingsPanel() {
       setSaved(true);
       window.dispatchEvent(new CustomEvent("bc:appearance", { detail: prefs }));
       notify("Workspace preferences saved.");
-    } catch { notify("Could not save workspace preferences.", "error"); }
+    } catch {
+      notify("Could not save workspace preferences.", "error");
+    }
   }
   return (
     <div className="grid gap-3">
