@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api, storeGuestResult, clearGuestResult } from "./workspace/api";
+import { AccountForm, ResultView, HistoryView, PersonasView, AdminView, AccountSettings } from "./workspace/ConnectedViews";
 import type { ComponentType } from "react";
 import SharedSelect from "./ui/SelectControl";
 
@@ -116,50 +119,14 @@ function Calc({ offer = false }: { offer?: boolean }) {
         )}
         <div className="mt-4">
           <Notice>
-            Local calculator preview. Server-side engine and fair-rate comparison pending.
+            Local repayment estimate; compare actual lender terms with your assessment rate band.
           </Notice>
         </div>
       </Panel>
     </div>
   );
 }
-function Auth({ register }: { register: boolean }) {
-  return (
-    <div className="bc-auth">
-      <Panel>
-        <h2>{register ? "Create an account" : "Welcome back"}</h2>
-        <p className="text-sm mt-2">Account interface preview.</p>
-        <div className="space-y-4 mt-5">
-          {register && (
-            <label className="bc-field">
-              Full name
-              <input className="input" disabled />
-            </label>
-          )}
-          <label className="bc-field">
-            Email
-            <input className="input" type="email" disabled />
-          </label>
-          <label className="bc-field">
-            Password
-            <input className="input" type="password" disabled />
-          </label>
-          <button className="btn btn-primary w-full" disabled>
-            {register ? "Register" : "Sign in"}
-          </button>
-          <Notice>Authentication is not connected. No credentials are collected.</Notice>
-        </div>
-        <Link
-          className="link link-primary text-xs mt-4 inline-block"
-          href={register ? "/login" : "/register"}
-        >
-          {register ? "Already registered? Sign in" : "New here? Create an account"}
-        </Link>
-      </Panel>
-    </div>
-  );
-}
-type Field = { key: string; label: string; kind?: string; options?: string[]; help: string };
+type Field = { key: string; label: string; kind?: string; options?: string[]; help: string; optional?: boolean };
 const loanFields: Field[] = [
   {
     key: "purpose",
@@ -247,6 +214,8 @@ const branches: Record<string, Field[]> = {
     },
   ],
   "Gig / informal": [
+    { key: "incomeMin", label: "Minimum monthly income (₹)", kind: "number", help: "Lowest typical income." },
+    { key: "incomeMax", label: "Maximum monthly income (₹)", kind: "number", help: "Highest typical income." },
     {
       key: "sources",
       label: "Number of income sources",
@@ -255,26 +224,55 @@ const branches: Record<string, Field[]> = {
     },
   ],
 };
+const extraFields: Field[] = [
+  { key: "savings", label: "Emergency savings (months)", kind: "number", optional: true, help: "Adjusts the safe ceiling." },
+  { key: "upcoming", label: "Upcoming large expenses (₹)", kind: "number", optional: true, help: "Annual expense buffer." },
+  { key: "collateral", label: "Unencumbered collateral value (₹)", kind: "number", optional: true, help: "Enter zero if none; secured loans put assets at risk." },
+  { key: "coBorrower", label: "Committed co-borrower?", options: ["true", "false"], optional: true, help: "Only explicitly committed income is included." },
+  { key: "coIncome", label: "Co-borrower monthly income (₹)", kind: "number", optional: true, help: "Used only when co-borrower is committed." },
+  { key: "bounced", label: "Recent bounced payment?", options: ["true", "false"], optional: true, help: "Recent payment distress." },
+  { key: "highCost", label: "Existing debt above 24% APR?", options: ["true", "false"], optional: true, help: "High-cost debt signal." },
+  { key: "shock", label: "Recent income-negative shock?", options: ["true", "false"], optional: true, help: "Job loss or household income reduction." },
+  { key: "productivity", label: "Expected productive loan return (₹)", kind: "number", optional: true, help: "Optional productive-use signal." },
+];
 function Assessment() {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [step, setStep] = useState(0),
     [values, setValues] = useState<Record<string, string>>({});
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("bc-persona-input");
+      if (raw) { setValues(Object.fromEntries(Object.entries(JSON.parse(raw)).map(([k,v]) => [k,String(v)]))); sessionStorage.removeItem("bc-persona-input"); }
+    } catch {}
+  }, []);
+  async function generate() {
+    setBusy(true); setError("");
+    try {
+      const allowed = new Set(sections.flat().map(f => f.key));
+      const payload = Object.fromEntries(Object.entries(values).filter(([k,v]) => allowed.has(k) && v !== ""));
+      const record = await api("assessments", { method: "POST", data: payload });
+      if (!record.id) storeGuestResult(record); else clearGuestResult();
+      router.push(record.id ? "/results?id=" + record.id : "/results");
+    } catch (e) { setError(e instanceof Error ? e.message : "Assessment failed."); }
+    finally { setBusy(false); }
+  }
   const sections = [
     loanFields,
     profileFields,
-    [...basicIncome, ...(branches[values.employment] || [])],
+    [...basicIncome, ...(branches[values.employment] || []), ...extraFields],
     [],
   ];
   const titles = ["Loan details", "About you", "Income and obligations", "Review answers"];
   const fields = sections[step];
-  const valid = fields.every(
-    (f) =>
-      values[f.key] !== undefined &&
-      values[f.key] !== "" &&
-      (f.kind !== "number" ||
-        (Number.isFinite(Number(values[f.key])) &&
-          Number(values[f.key]) >= 0 &&
-          (!["amount", "tenure", "age", "income"].includes(f.key) || Number(values[f.key]) > 0))),
-  );
+  const valid = fields.every((f) => {
+    const value = values[f.key];
+    if (!value) return Boolean(f.optional);
+    if (f.kind !== "number") return true;
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 && (!["amount", "tenure", "age", "income"].includes(f.key) || n > 0);
+  });
   return (
     <div className="max-w-3xl">
       <Panel>
@@ -292,7 +290,7 @@ function Assessment() {
                   <WorkspaceSelect
                     label={f.label}
                     value={values[f.key] || ""}
-                    options={f.options.map((option) => ({ value: option, label: option }))}
+                    options={f.options.map((option) => ({ value: option, label: option === "true" ? "Yes" : option === "false" ? "No" : option }))}
                     placeholder="Select"
                     onChange={(value) => setValues({ ...values, [f.key]: value })}
                   />
@@ -318,11 +316,11 @@ function Assessment() {
               </div>
             ))}
             <Notice>
-              Review UI only. Result generation requires the Django decision engine and validation
-              API. Answers remain in this page's memory.
+              Results are calculated by Django using project heuristics. Signed-in users save assessments; guest results remain in this tab.
             </Notice>
           </div>
         )}
+        {error && <div role="alert" className="bc-notice mt-3">{error}</div>}
         <div className="flex justify-between mt-6">
           <button
             className="btn btn-outline"
@@ -336,8 +334,8 @@ function Assessment() {
               Continue <ArrowRight size={16} />
             </button>
           ) : (
-            <button className="btn btn-primary" disabled>
-              Generate results (API pending)
+            <button className="btn btn-primary" disabled={busy} onClick={generate}>
+              {busy ? "Calculating…" : "Generate results"}
             </button>
           )}
         </div>
@@ -345,32 +343,10 @@ function Assessment() {
     </div>
   );
 }
-function Links({
-  items,
-}: {
-  items: { title: string; href: string; icon: typeof ClipboardList; text?: string }[];
-}) {
-  return (
-    <div className="bc-cards">
-      {items.map((i) => (
-        <Panel key={i.href}>
-          <div className="bc-icon-tile">
-            <i.icon size={19} />
-          </div>
-          <h3>{i.title}</h3>
-          {i.text && <p className="text-xs mt-2">{i.text}</p>}
-          <Link className="btn btn-outline btn-sm mt-4" href={i.href}>
-            Open <ArrowRight size={14} />
-          </Link>
-        </Panel>
-      ))}
-    </div>
-  );
-}
 export function Workspace({ route }: { route: string }) {
   if (route === "dashboard") return <BorrowerDashboard />;
   const [title, desc] = descriptions[route] || ["Page not found", "Return to your workspace."];
-  if (route === "login" || route === "register") return <Auth register={route === "register"} />;
+  if (route === "login" || route === "register") return <AccountForm register={route === "register"} />;
   return (
     <div>
       <div className="bc-page-head">
@@ -382,129 +358,15 @@ export function Workspace({ route }: { route: string }) {
       ) : route === "calculator" || route === "offers" ? (
         <Calc offer={route === "offers"} />
       ) : route === "results" ? (
-        <>
-          <div className="bc-cards mb-4">
-            {[
-              "Borrowing verdict",
-              "Borrower-safe amount",
-              "Lender-side estimate",
-              "Fair-rate band",
-              "Stress test",
-              "Negotiation card",
-            ].map((s) => (
-              <Panel key={s}>
-                <h3>{s}</h3>
-                <p className="mt-3">No calculated result</p>
-              </Panel>
-            ))}
-          </div>
-          <Notice>
-            Results are unavailable until the server-side engine is connected. No fake
-            recommendations are shown.
-          </Notice>
-          <Link className="btn btn-primary mt-4" href="/assessment">
-            New assessment
-          </Link>
-        </>
+        <ResultView />
       ) : route === "history" ? (
-        <Panel>
-          <h2>Saved assessments</h2>
-          <p className="mt-2">No connected account or assessment records.</p>
-          <Link className="btn btn-primary btn-sm mt-4" href="/assessment">
-            New assessment
-          </Link>
-        </Panel>
+        <HistoryView />
       ) : route === "personas" ? (
-        <>
-          <div className="bc-cards">
-            {[
-              ["Salaried engineer", "Stable salary and existing EMI"],
-              ["Self-employed trader", "Business income and documented earnings"],
-              ["Gig worker", "Variable income and multiple sources"],
-            ].map(([n, d]) => (
-              <Panel key={n}>
-                <div className="bc-icon-tile">
-                  <Users size={19} />
-                </div>
-                <h3>{n}</h3>
-                <p className="mt-2 text-xs">{d}</p>
-                <button className="btn btn-outline btn-sm mt-4" disabled>
-                  Load persona (pending)
-                </button>
-              </Panel>
-            ))}
-          </div>
-        </>
+        <PersonasView />
       ) : route === "settings" ? (
-        <Panel>
-          <h2>Appearance</h2>
-          <div className="flex items-center gap-3 mt-4">
-            <span className="rounded-full bg-primary h-8 w-8" />
-            <div>
-              <strong>Botanical Light</strong>
-              <p className="text-xs">Manrope · Geist Mono</p>
-            </div>
-          </div>
-          <div className="mt-5">
-            <Notice>Account and data settings require authentication.</Notice>
-          </div>
-        </Panel>
-      ) : route === "admin" ? (
-        <>
-          <Notice>
-            Administrator layout preview only. No administrative privileges or actual data exposed.
-          </Notice>
-          <div className="mt-4">
-            <Links
-              items={[
-                { title: "Questions", href: "/admin/questions", icon: BookOpen },
-                { title: "Rule sets", href: "/admin/rules", icon: Settings },
-                { title: "Demo personas", href: "/admin/personas", icon: Users },
-                { title: "Usage reports", href: "/admin/reports", icon: FileBarChart },
-              ]}
-            />
-          </div>
-        </>
-      ) : route.startsWith("admin/") ? (
-        <Panel>
-          <div className="flex items-center justify-between gap-3">
-            <h2>{title}</h2>
-            <button className="btn btn-primary btn-sm" disabled>
-              {route === "admin/reports" ? "Export" : "Add new"}
-            </button>
-          </div>
-          {route === "admin/rules" ? (
-            <div className="overflow-x-auto mt-4">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Income segment</th>
-                    <th>Safe FOIR</th>
-                    <th>Lender FOIR</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ["Salaried", "40%", "55%"],
-                    ["Self-employed", "35%", "50%"],
-                    ["Informal / gig", "30%", "40%"],
-                  ].map((x) => (
-                    <tr key={x[0]}>
-                      {x.map((v, i) => (
-                        <td key={i}>{v}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="py-12 text-center bc-muted">No connected records.</div>
-          )}
-          <Notice>
-            Read-only preview. Administrator authentication, CRUD and rule versioning are pending.
-          </Notice>
-        </Panel>
+        <AccountSettings />
+      ) : route === "admin" || route.startsWith("admin/") ? (
+        <AdminView route={route} />
       ) : (
         <Link href="/dashboard" className="btn btn-primary">
           Return to workspace

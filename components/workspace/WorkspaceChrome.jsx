@@ -20,6 +20,7 @@ import {
 import { groups, items } from "./navigation";
 import ActionMenu from "../ui/ActionMenu";
 import ProfileAvatar from "../ui/ProfileAvatar";
+import { api, clearGuestResult } from "./api";
 import DockNavigation from "../reactbits/DockNavigation";
 import {
   SlidingIndicator,
@@ -111,11 +112,14 @@ function Chrome({
   const openDrawer = () => drawer.current?.showModal();
   const closeDrawer = () => drawer.current?.close();
   const [mobile, setMobile] = useState(false);
+  const [user, setUser] = useState(null);
+  useEffect(() => { let live = true; api("me").then(value => {if(live)setUser(value);}).catch(() => {if(live)setUser(null);}); return () => {live = false;}; }, [path]);
+  async function signOut() { try { await api("logout", {method:"POST"}); clearGuestResult(); setUser(null); router.push("/login"); router.refresh(); } catch(e) { window.alert(e.message); } }
   useEffect(() => {
     closeDrawer();
   }, [path]);
   const profileItems = [
-    { icon: LogIn, label: "Sign in", onClick: () => router.push("/login") },
+    { icon: LogIn, label: user ? "Sign out" : "Sign in", onClick: user ? signOut : () => router.push("/login") },
     { icon: BookOpen, label: "User guide & walkthrough", onClick: () => router.push("/#workflow") },
     { icon: Settings2, label: "Settings", onClick: () => router.push("/settings") },
     {
@@ -197,13 +201,13 @@ function Chrome({
             resetKey={path}
             minWidth={248}
             triggerClassName="bc-profile-trigger"
-            trigger={() => <ProfileAvatar person={{ name: "Guest" }} />}
+            trigger={() => <ProfileAvatar person={{ name: user?.name || "Guest" }} />}
             header={
               <div className="bc-profile-identity">
-                <ProfileAvatar person={{ name: "Guest" }} className="profile-identity-avatar" />
+                <ProfileAvatar person={{ name: user?.name || "Guest" }} className="profile-identity-avatar" />
                 <div>
-                  <strong>Guest workspace</strong>
-                  <p>Account not connected</p>
+                  <strong>{user?.name || "Guest workspace"}</strong>
+                  <p>{user?.email || "Not signed in"}</p>
                 </div>
               </div>
             }
