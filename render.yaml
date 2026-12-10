@@ -8,6 +8,8 @@ services:
     startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application
     healthCheckPath: /api/health/
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
       - key: DJANGO_DEBUG
         value: "0"
       - key: DJANGO_SECRET_KEY

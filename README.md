@@ -69,3 +69,7 @@ For production configure DJANGO_DEBUG=0, a strong DJANGO_SECRET_KEY, DJANGO_ALLO
 
 Design reference: https://github.com/chaitanya-92/Munnicato
 Original business rules: https://github.com/chaitanya-92/Borrower-Copilot
+
+## Final demonstration
+
+With Docker Desktop running, use `npm ci` followed by `npm run dev:postgres` to run the SRS PostgreSQL configuration. See [release checklist](docs/RELEASE_CHECKLIST.md) for acceptance and [intelligence modules](docs/INTELLIGENCE.md) for feature limitations. The health endpoint checks database connectivity.

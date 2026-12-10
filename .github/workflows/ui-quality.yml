@@ -16,10 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
+      - run: npm run check:dependencies
       - name: Format repository source
         run: |
-          npm run format
           npm run format
       - name: Commit formatting changes
         if: github.ref == 'refs/heads/main'

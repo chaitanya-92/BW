@@ -37,6 +37,13 @@ def signed_in(user):
 @authentication_classes([])
 @permission_classes([AllowAny])
 def health(request):
+    from django.db import connection, DatabaseError
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except DatabaseError:
+        return Response({"status": "unavailable"}, status=503)
     return Response({"status": "ok"})
 
 @api_view(["GET"])

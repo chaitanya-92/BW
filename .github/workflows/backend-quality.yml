@@ -44,7 +44,8 @@ jobs:
       - run: python backend/manage.py makemigrations --check --dry-run
       - run: python backend/manage.py test borrowing
       - run: python backend/manage.py migrate --noinput
-      - run: npm install
+      - run: npm ci
+      - run: npm run check:dependencies
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Run end-to-end integration tests
