@@ -26,7 +26,9 @@ test("landing and horizontal feature track share botanical scrollbar tokens", as
   await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
 });
 
-test("workspace sidebar has no visible scrollbar and keeps navigation accessible", async ({ page }) => {
+test("workspace sidebar has no visible scrollbar and keeps navigation accessible", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/dashboard");
   const sidebar = page.locator(".bc-sidebar");
@@ -36,7 +38,7 @@ test("workspace sidebar has no visible scrollbar and keeps navigation accessible
   expect(
     await nav.evaluate((element) => getComputedStyle(element, "::-webkit-scrollbar").display),
   ).toBe("none");
-  await nav.getByRole("link", {name:"Settings",exact:true}).scrollIntoViewIfNeeded();
+  await nav.getByRole("link", { name: "Settings", exact: true }).scrollIntoViewIfNeeded();
 });
 
 test("short desktop and mobile navigation remain reachable without a visible scrollbar", async ({

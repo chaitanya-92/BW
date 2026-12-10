@@ -1,19 +1,140 @@
-.bi-stack,.bi-panel{display:grid;gap:14px;min-width:0}
-.bi-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-.bi-health{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2fr);gap:20px;align-items:center}
-.bi-ring{display:grid;justify-items:center;text-align:center;gap:4px}
-.bi-ring svg{width:130px;height:130px}.bi-ring small{color:var(--muni-muted);font-size:11px}
-.bi-factors,.bi-comparison{display:grid;gap:12px}.bi-factors progress{height:7px}
-.bi-slider{display:grid;gap:8px;font-size:13px}.bi-slider .range{height:20px}
-.bi-bar-row{display:grid;grid-template-columns:55px minmax(0,1fr) minmax(70px,auto);gap:8px;align-items:center;font-size:12px;margin-top:6px}
-.bi-bar-row strong{text-align:right;font-variant-numeric:tabular-nums}
-.bi-bar{height:8px;background:var(--muni-surface-secondary);border-radius:99px;overflow:hidden}
-.bi-bar span{display:block;height:100%;background:var(--muni-accent);border-radius:99px}
-.bi-trace{display:grid;gap:3px}.bi-trace details{border:1px solid var(--muni-border);border-radius:10px;padding:10px 12px;background:var(--muni-surface-secondary)}
-.bi-trace summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;flex-wrap:wrap}.bi-trace summary strong{margin-left:auto}
-.bi-node-index{font-size:11px;color:var(--muni-accent)}.bi-trace-arrow{margin:4px auto;color:var(--muni-accent)}
-.bi-metric-grid,.bi-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.bi-milestone{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--muni-border);border-radius:10px}
-.bi-offer-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;padding:10px;background:var(--muni-surface-secondary);border-radius:10px}
-@media(max-width:900px){.bi-grid{grid-template-columns:1fr}}
-@media(max-width:550px){.bi-health,.bi-offer-row,.bi-metric-grid,.bi-tool-grid{grid-template-columns:1fr}.bi-bar-row{font-size:11px}}
+.bi-stack,
+.bi-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.bi-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.bi-health {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: center;
+}
+.bi-ring {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 4px;
+}
+.bi-ring svg {
+  width: 130px;
+  height: 130px;
+}
+.bi-ring small {
+  color: var(--muni-muted);
+  font-size: 11px;
+}
+.bi-factors,
+.bi-comparison {
+  display: grid;
+  gap: 12px;
+}
+.bi-factors progress {
+  height: 7px;
+}
+.bi-slider {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.bi-slider .range {
+  height: 20px;
+}
+.bi-bar-row {
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr) minmax(70px, auto);
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.bi-bar-row strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bi-bar {
+  height: 8px;
+  background: var(--muni-surface-secondary);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.bi-bar span {
+  display: block;
+  height: 100%;
+  background: var(--muni-accent);
+  border-radius: 99px;
+}
+.bi-trace {
+  display: grid;
+  gap: 3px;
+}
+.bi-trace details {
+  border: 1px solid var(--muni-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--muni-surface-secondary);
+}
+.bi-trace summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.bi-trace summary strong {
+  margin-left: auto;
+}
+.bi-node-index {
+  font-size: 11px;
+  color: var(--muni-accent);
+}
+.bi-trace-arrow {
+  margin: 4px auto;
+  color: var(--muni-accent);
+}
+.bi-metric-grid,
+.bi-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.bi-milestone {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--muni-border);
+  border-radius: 10px;
+}
+.bi-offer-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: end;
+  padding: 10px;
+  background: var(--muni-surface-secondary);
+  border-radius: 10px;
+}
+@media (max-width: 900px) {
+  .bi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 550px) {
+  .bi-health,
+  .bi-offer-row,
+  .bi-metric-grid,
+  .bi-tool-grid {
+    grid-template-columns: 1fr;
+  }
+  .bi-bar-row {
+    font-size: 11px;
+  }
+}

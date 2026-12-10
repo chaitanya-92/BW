@@ -36,8 +36,18 @@ function NavigationLinks({ path, collapsed, close, admin = false, signedIn = fal
   const router = useRouter();
   const [hovered, setHovered] = useState(null);
   const nav = useRef(null);
-  const visible = groups.filter(group=>admin?group.label==='Administration':group.label!=='Administration').map(group=>({...group,items:group.items.filter(item=>!signedIn||item.href!=='/login')}));
-  const target = useMovingHoverTarget(nav, JSON.stringify([hovered, path, collapsed, admin, signedIn]));
+  const visible = groups
+    .filter((group) =>
+      admin ? group.label === "Administration" : group.label !== "Administration",
+    )
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !signedIn || item.href !== "/login"),
+    }));
+  const target = useMovingHoverTarget(
+    nav,
+    JSON.stringify([hovered, path, collapsed, admin, signedIn]),
+  );
   useEffect(() => {
     setHovered(null);
   }, [path, collapsed]);
@@ -145,7 +155,15 @@ function Chrome({
   const admin = Boolean(user?.isStaff && path.startsWith("/admin"));
   if (admin) mode = "sidebar";
   const profileItems = [
-    ...(user?.isStaff ? [{icon:Settings2,label:admin?"Borrower workspace":"Administration workspace",onClick:()=>router.push(admin?"/dashboard":"/admin")}] : []),
+    ...(user?.isStaff
+      ? [
+          {
+            icon: Settings2,
+            label: admin ? "Borrower workspace" : "Administration workspace",
+            onClick: () => router.push(admin ? "/dashboard" : "/admin"),
+          },
+        ]
+      : []),
     {
       icon: LogIn,
       label: user ? "Sign out" : "Sign in",
@@ -258,7 +276,13 @@ function Chrome({
           <div className="bc-sidebar-brand">
             <Brand />
           </div>
-          <NavigationLinks path={path} collapsed={collapsed} close={() => {}} admin={admin} signedIn={Boolean(user)} />
+          <NavigationLinks
+            path={path}
+            collapsed={collapsed}
+            close={() => {}}
+            admin={admin}
+            signedIn={Boolean(user)}
+          />
         </aside>
       )}
       <main className="bc-workspace" id="borrower-workspace">
@@ -299,7 +323,13 @@ function Chrome({
               <X size={18} />
             </button>
           </div>
-          <NavigationLinks path={path} collapsed={false} close={closeDrawer} admin={admin} signedIn={Boolean(user)} />
+          <NavigationLinks
+            path={path}
+            collapsed={false}
+            close={closeDrawer}
+            admin={admin}
+            signedIn={Boolean(user)}
+          />
         </div>
       </dialog>
     </div>

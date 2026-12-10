@@ -194,7 +194,9 @@ export default function BorrowerDashboard() {
   >([]);
   const [connected, setConnected] = useState(false);
   const [guest, setGuest] = useState(null);
-  useEffect(()=>{setGuest(guestResult())},[]);
+  useEffect(() => {
+    setGuest(guestResult());
+  }, []);
   useEffect(() => {
     let live = true;
     api("assessments")

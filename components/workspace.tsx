@@ -43,13 +43,13 @@ import {
   FileBarChart,
 } from "lucide-react";
 const descriptions: Record<string, [string, string]> = {
-  health: ["Financial health","Explore the explainable readiness index."],
-  simulator: ["What-if simulator","Explore changes to your modeled borrowing capacity."],
-  stress: ["Stress simulator","Explore income, expense and interest rate shocks."],
-  "multi-offers": ["Compare lenders","Compare equivalent loan offers."],
-  negotiation: ["Negotiation assistant","Prepare questions for your lender."],
-  roadmap: ["Readiness roadmap","Plan and review your borrowing readiness."],
-  glossary: ["Financial glossary","Understand borrowing terminology."],
+  health: ["Financial health", "Explore the explainable readiness index."],
+  simulator: ["What-if simulator", "Explore changes to your modeled borrowing capacity."],
+  stress: ["Stress simulator", "Explore income, expense and interest rate shocks."],
+  "multi-offers": ["Compare lenders", "Compare equivalent loan offers."],
+  negotiation: ["Negotiation assistant", "Prepare questions for your lender."],
+  roadmap: ["Readiness roadmap", "Plan and review your borrowing readiness."],
+  glossary: ["Financial glossary", "Understand borrowing terminology."],
   dashboard: ["Overview", "Explore your borrower workspace."],
   assessment: ["New assessment", "Answer the questions to prepare a borrower profile."],
   results: ["Assessment results", "Review the output of your assessment."],
@@ -505,7 +505,15 @@ export function Workspace({ route }: { route: string }) {
         <AdvancedCalculator />
       ) : route === "offers" ? (
         <OfferView />
-      ) : ["health","simulator","stress","multi-offers","negotiation","roadmap","glossary"].includes(route) ? (
+      ) : [
+          "health",
+          "simulator",
+          "stress",
+          "multi-offers",
+          "negotiation",
+          "roadmap",
+          "glossary",
+        ].includes(route) ? (
         <IntelligenceView route={route} />
       ) : route === "saved-offers" ? (
         <SavedOffers />

@@ -12,7 +12,10 @@ import {
   BookOpen,
   SlidersHorizontal,
   FileBarChart,
-  HeartPulse, ShieldAlert, MessagesSquare, Route,
+  HeartPulse,
+  ShieldAlert,
+  MessagesSquare,
+  Route,
 } from "lucide-react";
 
 export const groups = [
@@ -25,7 +28,9 @@ export const groups = [
       { href: "/health", label: "Financial health", icon: HeartPulse },
     ],
   },
-  { label: "Financial tools", items: [
+  {
+    label: "Financial tools",
+    items: [
       { href: "/calculator", label: "Loan calculator", icon: Calculator },
       { href: "/simulator", label: "What-if simulator", icon: SlidersHorizontal },
       { href: "/stress", label: "Stress simulator", icon: ShieldAlert },
@@ -35,12 +40,16 @@ export const groups = [
       { href: "/roadmap", label: "Readiness roadmap", icon: Route },
     ],
   },
-  { label: "My records", items: [
+  {
+    label: "My records",
+    items: [
       { href: "/history", label: "Assessment history", icon: History },
       { href: "/saved-offers", label: "Saved offers", icon: BookOpen },
     ],
   },
-  { label: "Resources", items: [
+  {
+    label: "Resources",
+    items: [
       { href: "/glossary", label: "Financial glossary", icon: BookOpen },
       { href: "/personas", label: "Demo personas", icon: Users },
     ],
