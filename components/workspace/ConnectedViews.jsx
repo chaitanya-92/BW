@@ -315,8 +315,14 @@ export function ResultView() {
       <div className="grid gap-3 md:grid-cols-2">
         <Panel>
           <h2>Stress test</h2>
-          <p className="mt-3">{r.assumptions?.incomeDrop ?? 15}% income reduction: safe EMI {currency(r.stressIncomeSafeEmi)}</p>
-          <p className="mt-2">{r.assumptions?.rateRise ?? 2} percentage point rate increase: EMI {currency(r.stressRateEmi)}</p>
+          <p className="mt-3">
+            {r.assumptions?.incomeDrop ?? 15}% income reduction: safe EMI{" "}
+            {currency(r.stressIncomeSafeEmi)}
+          </p>
+          <p className="mt-2">
+            {r.assumptions?.rateRise ?? 2} percentage point rate increase: EMI{" "}
+            {currency(r.stressRateEmi)}
+          </p>
         </Panel>
         <Panel>
           <h2>Negotiation card</h2>
@@ -488,7 +494,17 @@ export function AdminView({ route }) {
     setSaved("");
     setError("");
     try {
-      setData(await api("admin/rules", { method: "POST", data: { version: data.version, caps: data.caps, rateBands: data.rateBands, thresholds: data.thresholds } }));
+      setData(
+        await api("admin/rules", {
+          method: "POST",
+          data: {
+            version: data.version,
+            caps: data.caps,
+            rateBands: data.rateBands,
+            thresholds: data.thresholds,
+          },
+        }),
+      );
       setSaved("New rule version published.");
       notify("New rule version published.");
     } catch (e) {
@@ -559,18 +575,106 @@ export function AdminView({ route }) {
             </table>
           </div>
           <h3 className="mt-5 font-semibold">Indicative annual rate bands</h3>
-          <div className="overflow-x-auto"><table className="table"><thead><tr><th>Profile</th><th>Minimum %</th><th>Maximum %</th></tr></thead><tbody>
-          {Object.entries(data.rateBands || {}).map(([name,pair])=><tr key={name}><td>{name}</td>{pair.map((value,index)=><td key={index}><input className="input" type="number" min="0" max="80" step=".1" aria-label={name+(index?" maximum rate":" minimum rate")} value={value} onChange={e=>setData(old=>({...old,rateBands:{...old.rateBands,[name]:old.rateBands[name].map((v,i)=>i===index?Number(e.target.value):v)}}))}/></td>)}</tr>)}
-          </tbody></table></div>
+          <div className="overflow-x-auto">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Profile</th>
+                  <th>Minimum %</th>
+                  <th>Maximum %</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(data.rateBands || {}).map(([name, pair]) => (
+                  <tr key={name}>
+                    <td>{name}</td>
+                    {pair.map((value, index) => (
+                      <td key={index}>
+                        <input
+                          className="input"
+                          type="number"
+                          min="0"
+                          max="80"
+                          step=".1"
+                          aria-label={name + (index ? " maximum rate" : " minimum rate")}
+                          value={value}
+                          onChange={(e) =>
+                            setData((old) => ({
+                              ...old,
+                              rateBands: {
+                                ...old.rateBands,
+                                [name]: old.rateBands[name].map((v, i) =>
+                                  i === index ? Number(e.target.value) : v,
+                                ),
+                              },
+                            }))
+                          }
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <h3 className="mt-5 font-semibold">Decision thresholds and stress assumptions</h3>
-          <div className="grid gap-3 sm:grid-cols-2 mt-3">{[["safetyBuffer","Income safety reserve (%)"],["largeLoan","Large loan threshold (INR)"],["collateralMultiple","Collateral multiple"],["securedLtv","Maximum secured LTV (%)"],["incomeDrop","Stress income reduction (%)"],["rateRise","Stress rate rise (percentage points)"],["processingFee","Modeled processing fee (%)"]].map(([key,label])=><label key={key} className="bc-field">{label}<input type="number" min="0" step="any" className="input w-full" value={data.thresholds?.[key]??""} onChange={e=>setData(old=>({...old,thresholds:{...old.thresholds,[key]:Number(e.target.value)}}))}/></label>)}</div>
-          <p className="text-xs bc-muted mt-3">All values are educational assumptions. Changes affect new assessments only.</p>
+          <div className="grid gap-3 sm:grid-cols-2 mt-3">
+            {[
+              ["safetyBuffer", "Income safety reserve (%)"],
+              ["largeLoan", "Large loan threshold (INR)"],
+              ["collateralMultiple", "Collateral multiple"],
+              ["securedLtv", "Maximum secured LTV (%)"],
+              ["incomeDrop", "Stress income reduction (%)"],
+              ["rateRise", "Stress rate rise (percentage points)"],
+              ["processingFee", "Modeled processing fee (%)"],
+            ].map(([key, label]) => (
+              <label key={key} className="bc-field">
+                {label}
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  className="input w-full"
+                  value={data.thresholds?.[key] ?? ""}
+                  onChange={(e) =>
+                    setData((old) => ({
+                      ...old,
+                      thresholds: { ...old.thresholds, [key]: Number(e.target.value) },
+                    }))
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          <p className="text-xs bc-muted mt-3">
+            All values are educational assumptions. Changes affect new assessments only.
+          </p>
           <button className="btn btn-primary mt-3" disabled={busy} onClick={publish}>
             Publish new version
           </button>
           <ErrorMessage error={error} />
           {saved && <Notice>{saved}</Notice>}
-          <details className="mt-4"><summary>Rule version history</summary><div className="overflow-x-auto"><table className="table"><thead><tr><th>Version</th><th>Created</th></tr></thead><tbody>{data.history?.map(row=><tr key={row.version}><td>{row.version}</td><td>{new Date(row.created_at).toLocaleString("en-IN")}</td></tr>)}</tbody></table></div></details>
+          <details className="mt-4">
+            <summary>Rule version history</summary>
+            <div className="overflow-x-auto">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Version</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.history?.map((row) => (
+                    <tr key={row.version}>
+                      <td>{row.version}</td>
+                      <td>{new Date(row.created_at).toLocaleString("en-IN")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </Panel>
       ) : (
         <div className="bc-cards">
