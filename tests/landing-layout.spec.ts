@@ -36,6 +36,6 @@ test("workspace navigation and calculator are reachable", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Open workspace" }).click();
   await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Loan calculator", exact: true }).click();
+  await page.getByRole("complementary", { name: "Workspace navigation" }).getByRole("link", { name: "Loan calculator", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Repayment estimate" })).toBeVisible();
 });
