@@ -14,3 +14,7 @@ Frontend design milestone only. Django REST API, PostgreSQL, authentication, ass
 
 Design reference: https://github.com/chaitanya-92/Munnicato
 Original business engine reference: https://github.com/chaitanya-92/Borrower-Copilot
+
+## Code quality and UI regression
+
+Run `npm run format` to format all application sources consistently, `npm run format:check`, `npm run typecheck`, and `npm run build`. Install Chromium using `npx playwright install chromium`, then run `npm run test:e2e`. The layout tests check non-overlapping hero panels and horizontal overflow at five viewport sizes. Munnicato Magnet, GradientText and CountUp are vendored in `components/reactbits`; Dock is adapted to Next.js routing. Backend-dependent pages remain previews.
