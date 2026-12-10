@@ -4,7 +4,13 @@ import { useState } from "react";
 import type { ComponentType } from "react";
 import SharedSelect from "./ui/SelectControl";
 
-const WorkspaceSelect = SharedSelect as unknown as ComponentType<{ label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void; placeholder?: string }>;
+const WorkspaceSelect = SharedSelect as unknown as ComponentType<{
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+  placeholder?: string;
+}>;
 import BorrowerDashboard from "./dashboard/BorrowerDashboard";
 import {
   ArrowRight,
