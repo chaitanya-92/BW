@@ -10,7 +10,10 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.throttling import AnonRateThrottle
+
+class LoginThrottle(AnonRateThrottle):
+    scope = 'login'
 from rest_framework_simplejwt.tokens import AccessToken
 from .engine import assess, emi, CAPS, RATE_BANDS, THRESHOLDS
 from .models import Assessment, DemoPersona, RuleSet, LenderOffer
@@ -45,6 +48,7 @@ def csrf(request):
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
+@throttle_classes([LoginThrottle])
 def register(request):
     SessionAuthentication().enforce_csrf(request)
     email = str(request.data.get("email", "")).strip().lower()
@@ -70,6 +74,7 @@ def register(request):
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
+@throttle_classes([LoginThrottle])
 def login(request):
     SessionAuthentication().enforce_csrf(request)
     user = authenticate(username=str(request.data.get("email", "")).strip().lower(), password=request.data.get("password"))

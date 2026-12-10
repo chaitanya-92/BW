@@ -25,6 +25,7 @@ const WorkspaceSelect = SharedSelect as unknown as ComponentType<{
 import BorrowerDashboard from "./dashboard/BorrowerDashboard";
 import OfferView from "./workspace/OfferView";
 import { IntelligenceView } from "./workspace/IntelligenceViews";
+import DocumentAnalyzer from "./workspace/DocumentAnalyzer";
 import {
   SavedOffers,
   QuestionManager,
@@ -43,6 +44,7 @@ import {
   FileBarChart,
 } from "lucide-react";
 const descriptions: Record<string, [string, string]> = {
+  documents: ["Loan document analyzer","Review extracted loan terms privately in your browser."],
   health: ["Financial health", "Explore the explainable readiness index."],
   simulator: ["What-if simulator", "Explore changes to your modeled borrowing capacity."],
   stress: ["Stress simulator", "Explore income, expense and interest rate shocks."],
@@ -515,6 +517,8 @@ export function Workspace({ route }: { route: string }) {
           "glossary",
         ].includes(route) ? (
         <IntelligenceView route={route} />
+      ) : route === "documents" ? (
+        <DocumentAnalyzer />
       ) : route === "saved-offers" ? (
         <SavedOffers />
       ) : route === "results" ? (

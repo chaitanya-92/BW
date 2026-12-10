@@ -10,14 +10,17 @@
     "format": "prettier --write \"app/**/*.{ts,tsx,css}\" \"components/**/*.{ts,tsx,js,jsx,css}\" \"*.json\" \"*.mjs\" \"*.ts\" README.md \"tests/**/*.ts\" \"hooks/**/*.js\" \"lib/**/*.js\" \"styles/**/*.css\"",
     "format:check": "prettier --check \"app/**/*.{ts,tsx,css}\" \"components/**/*.{ts,tsx,js,jsx,css}\" \"*.json\" \"*.mjs\" \"*.ts\" README.md \"tests/**/*.ts\" \"hooks/**/*.js\" \"lib/**/*.js\" \"styles/**/*.css\"",
     "test:e2e": "playwright test",
-    "dev:full": "bash scripts/dev-full.sh"
+    "dev:full": "bash scripts/dev-full.sh",
+    "predev": "node scripts/prepare-pdf-worker.mjs",
+    "prebuild": "node scripts/prepare-pdf-worker.mjs"
   },
   "dependencies": {
     "next": "^15.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "lucide-react": "^0.468.0",
-    "motion": "^12.23.24"
+    "motion": "^12.23.24",
+    "pdfjs-dist": "~5.4.624"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
