@@ -9,7 +9,9 @@ test("landing and horizontal feature track share botanical scrollbar tokens", as
     return {
       size: style.getPropertyValue("--bc-scroll-size").trim(),
       thumb: style.getPropertyValue("--bc-scroll-thumb").trim(),
-      pageThumb: getComputedStyle(document.documentElement).getPropertyValue("--bc-scroll-thumb").trim(),
+      pageThumb: getComputedStyle(document.documentElement)
+        .getPropertyValue("--bc-scroll-thumb")
+        .trim(),
       overflowX: style.overflowX,
       scrollable: element.scrollWidth > element.clientWidth,
     };
@@ -19,7 +21,9 @@ test("landing and horizontal feature track share botanical scrollbar tokens", as
   expect(values.thumb).toBe(values.pageThumb);
   expect(values.overflowX).toMatch(/auto|scroll/);
   expect(values.scrollable).toBe(true);
-  await track.evaluate((element) => { element.scrollLeft = 100; });
+  await track.evaluate((element) => {
+    element.scrollLeft = 100;
+  });
   await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
 });
 
@@ -27,5 +31,9 @@ test("workspace sidebar uses the slim theme scrollbar", async ({ page }) => {
   await page.goto("/dashboard");
   const sidebar = page.locator(".bc-sidebar");
   await expect(sidebar).toBeVisible();
-  expect(await sidebar.evaluate((element) => getComputedStyle(element).getPropertyValue("--bc-scroll-size").trim())).toBe("2px");
+  expect(
+    await sidebar.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue("--bc-scroll-size").trim(),
+    ),
+  ).toBe("2px");
 });
