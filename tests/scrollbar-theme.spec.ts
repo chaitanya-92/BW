@@ -9,7 +9,8 @@ test("landing and horizontal feature track share botanical scrollbar tokens", as
     return {
       size: getComputedStyle(element, "::-webkit-scrollbar").height,
       thumb: getComputedStyle(element, "::-webkit-scrollbar-thumb").backgroundColor,
-      pageThumb: getComputedStyle(document.documentElement, "::-webkit-scrollbar-thumb").backgroundColor,
+      pageThumb: getComputedStyle(document.documentElement, "::-webkit-scrollbar-thumb")
+        .backgroundColor,
       overflowX: style.overflowX,
       scrollable: element.scrollWidth > element.clientWidth,
     };

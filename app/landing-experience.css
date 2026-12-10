@@ -507,8 +507,18 @@
   scrollbar-width: thin;
 }
 @supports selector(::-webkit-scrollbar) {
-  .bc-landing .ml-native-track { scrollbar-width: auto; scrollbar-color: auto; }
-  .bc-landing .ml-native-track::-webkit-scrollbar { height: 4px; }
-  .bc-landing .ml-native-track::-webkit-scrollbar-thumb { background: color-mix(in srgb, #2d705a 30%, transparent); border-radius: 99px; }
-  .bc-landing .ml-native-track::-webkit-scrollbar-track { background: transparent; }
+  .bc-landing .ml-native-track {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .bc-landing .ml-native-track::-webkit-scrollbar {
+    height: 4px;
+  }
+  .bc-landing .ml-native-track::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, #2d705a 30%, transparent);
+    border-radius: 99px;
+  }
+  .bc-landing .ml-native-track::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
