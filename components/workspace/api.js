@@ -1,0 +1,32 @@
+export async function api(path, { method = "GET", data } = {}) {
+  const headers = { Accept: "application/json" };
+  if (method !== "GET") {
+    const csrf = await fetch("/api/csrf", { credentials: "same-origin", cache: "no-store" });
+    if (!csrf.ok) throw new Error("Django backend is unavailable.");
+    headers["X-CSRFToken"] = (await csrf.json()).csrfToken;
+    headers["Content-Type"] = "application/json";
+  }
+  const response = await fetch("/api/" + path, {
+    method, headers, credentials: "same-origin", cache: "no-store",
+    body: data === undefined ? undefined : JSON.stringify(data),
+  });
+  if (response.status === 204) return null;
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = payload.detail || Object.entries(payload).map(([k,v]) => k + ": " + v).join("; ");
+    const error = new Error(typeof detail === "string" && detail ? detail : "Request failed.");
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
+}
+export const currency = amount => new Intl.NumberFormat("en-IN", {style:"currency",currency:"INR",maximumFractionDigits:0}).format(amount);
+export function storeGuestResult(record) {
+  try { sessionStorage.setItem("bc-current-result", JSON.stringify(record)); } catch {}
+}
+export function guestResult() {
+  try { return JSON.parse(sessionStorage.getItem("bc-current-result") || "null"); } catch { return null; }
+}
+export function clearGuestResult() {
+  try { sessionStorage.removeItem("bc-current-result"); } catch {}
+}
