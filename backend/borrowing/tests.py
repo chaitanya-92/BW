@@ -83,3 +83,29 @@ class ApiTests(TestCase):
         anita={**SAMPLE,"employment":"Gig / informal","incomeMin":22000,"incomeMax":35000,"emi":8000,"expenses":18000,"amount":150000,"highCost":True,"recentGigBounce":True,"shock":True}
         self.assertEqual(assess(anita)["verdict"],"Don't borrow")
         self.assertEqual(assess(anita)["rateBand"],[14,20])
+
+
+    def test_simulation_read_only_and_stress(self):
+        from .models import Assessment
+        client=APIClient()
+        result=client.post("/api/simulate/",{"answers":SAMPLE,"scenario":{"incomeDrop":30,"expenseRise":20,"rateRise":2}},format="json")
+        self.assertEqual(result.status_code,200)
+        body=result.json()
+        self.assertLess(body["scenario"]["safeEmi"],body["baseline"]["safeEmi"])
+        self.assertGreater(body["scenario"]["requestedEmi"],body["baseline"]["requestedEmi"])
+        self.assertEqual(body["baseline"]["readiness"]["coverage"],80)
+        self.assertEqual(Assessment.objects.count(),0)
+        self.assertEqual(client.post("/api/simulate/",{"answers":SAMPLE,"scenario":{"incomeDrop":100}},format="json").status_code,400)
+
+    def test_multi_offer_and_ownership(self):
+        client=APIClient()
+        body={"answers":SAMPLE,"amount":300000,"tenure":36,"offers":[{"name":"A","rate":10,"fee":0},{"name":"B","rate":15,"fee":5000}]}
+        response=client.post("/api/offers/multi/",body,format="json")
+        self.assertEqual(response.status_code,200)
+        self.assertLess(response.json()["offers"][0]["total"],response.json()["offers"][1]["total"])
+        user=get_user_model().objects.create_user(username="sim-owner")
+        client.force_authenticate(user=user)
+        pk=client.post("/api/assessments/",SAMPLE,format="json").json()["id"]
+        other=get_user_model().objects.create_user(username="sim-other")
+        client.force_authenticate(user=other)
+        self.assertEqual(client.post("/api/simulate/",{"assessmentId":pk,"scenario":{}},format="json").status_code,404)

@@ -16,6 +16,7 @@ from .engine import assess, emi, CAPS, RATE_BANDS, THRESHOLDS
 from .models import Assessment, DemoPersona, RuleSet, LenderOffer
 from .serializers import AssessmentInput, OfferInput
 from .persistence import save_assessment
+from .intelligence import enrich
 from .models import BorrowerProfile, QuestionDefinition
 
 User = get_user_model()
@@ -90,7 +91,7 @@ def me(request):
     return Response(profile(request.user))
 
 def record(a):
-    return {"id": a.pk, "answers": a.answers, "result": a.result,
+    return {"id": a.pk, "answers": a.answers, "result": enrich(a.answers,a.result),
             "createdAt": a.created_at.isoformat(), "ruleVersion": a.rule_version}
 
 def active_rules():
@@ -99,7 +100,7 @@ def active_rules():
 
 def calculate(answers,version,caps):
     rule=RuleSet.objects.filter(version=version).first()
-    return assess(answers,caps,rule.rate_bands if rule else None,rule.thresholds if rule else None)
+    return enrich(answers,assess(answers,caps,rule.rate_bands if rule else None,rule.thresholds if rule else None))
 
 @api_view(["GET", "POST"])
 @permission_classes([AllowAny])
