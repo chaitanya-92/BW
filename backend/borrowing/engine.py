@@ -100,6 +100,7 @@ def assess(a, caps=None, rate_bands=None, thresholds=None, scenario=None):
         "recommendedAmount": 0 if distress else min(int(amount), int(safe / factor)),
         "rateBand": band, "aprBand": [apr(amount, x, months, thresholds["processingFee"]) for x in band],
         "assumedRate": rate, "processingFeePercent": thresholds["processingFee"],
+        "currentFoir": round(debt / income * 100, 2),
         "foir": round((debt + payment) / income * 100, 2),
         "safeFoir": safe_cap, "lenderFoir": lender_cap,
         "stressIncomeSafeEmi": round(capacity(income * (1-thresholds["incomeDrop"]/100), False), 2),

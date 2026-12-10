@@ -148,22 +148,39 @@ def personas(request):
 @api_view(["GET", "POST"])
 @permission_classes([IsAdminUser])
 def rules(request):
+    from math import isfinite
     version, caps = active_rules()
+    previous = RuleSet.objects.filter(version=version).first()
+    rate_bands = {**RATE_BANDS, **(previous.rate_bands if previous else {})}
+    thresholds = {**THRESHOLDS, **(previous.thresholds if previous else {})}
+    def payload():
+        return {"version":version, "caps":caps, "rateBands":rate_bands, "thresholds":thresholds,
+                "history":list(RuleSet.objects.order_by("-version").values("version","created_at")[:30])}
     if request.method == "GET":
-        return Response({"version": version, "caps": caps})
+        return Response(payload())
+    if request.data.get("version") != version:
+        return Response({"detail":"Rule version changed. Reload before publishing."},status=409)
     proposed = request.data.get("caps")
-    if not isinstance(proposed, dict) or set(proposed) != set(CAPS):
-        return Response({"detail": "Supply all three FOIR cap pairs."}, status=400)
-    for pair in proposed.values():
-        if not isinstance(pair, list) or len(pair) != 2 or any(type(n) not in (int, float) for n in pair) or not 20 <= pair[0] <= pair[1] - 5 <= 75:
-            return Response({"detail": "Invalid FOIR thresholds."}, status=400)
+    bands = request.data.get("rateBands",rate_bands)
+    limits = request.data.get("thresholds",thresholds)
+    def number(n):
+        return type(n) in (int,float) and isfinite(n)
+    def pair_valid(pair):
+        return isinstance(pair,list) and len(pair)==2 and all(number(n) for n in pair)
+    if not isinstance(proposed,dict) or set(proposed)!=set(CAPS) or any(not pair_valid(p) or not 20<=p[0]<=p[1]-5<=75 for p in proposed.values()):
+        return Response({"detail":"Invalid FOIR caps."},status=400)
+    if not isinstance(bands,dict) or set(bands)!=set(RATE_BANDS) or any(not pair_valid(p) or not 0<=p[0]<=p[1]<=80 for p in bands.values()):
+        return Response({"detail":"Invalid rate bands (0–80%)."},status=400)
+    bounds={"safetyBuffer":(0,50),"largeLoan":(1,1e9),"collateralMultiple":(1,10),"securedLtv":(1,100),"incomeDrop":(0,90),"rateRise":(0,20),"processingFee":(0,10)}
+    if not isinstance(limits,dict) or set(limits)!=set(bounds) or any(not number(limits[k]) or not lo<=limits[k]<=hi for k,(lo,hi) in bounds.items()):
+        return Response({"detail":"Invalid decision thresholds."},status=400)
     try:
         with transaction.atomic():
-            previous=RuleSet.objects.filter(version=version).first()
-            rule = RuleSet.objects.create(version=version + 1, caps=proposed,rate_bands=previous.rate_bands if previous else RATE_BANDS,thresholds=previous.thresholds if previous else THRESHOLDS)
+            rule=RuleSet.objects.create(version=version+1,caps=proposed,rate_bands=bands,thresholds=limits)
     except IntegrityError:
-        return Response({"detail": "Rules changed; refresh and try again."}, status=409)
-    return Response({"version": rule.version, "caps": rule.caps}, status=201)
+        return Response({"detail":"Rules changed; refresh and try again."},status=409)
+    version,caps,rate_bands,thresholds=rule.version,rule.caps,rule.rate_bands,rule.thresholds
+    return Response(payload(),status=201)
 
 @api_view(["GET"])
 @permission_classes([IsAdminUser])

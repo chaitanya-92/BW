@@ -125,3 +125,37 @@ class ApiTests(TestCase):
         persona=next(p for p in created.json() if p["name"]=="Fictional test")
         self.assertEqual(client.post("/api/admin/personas/",{**persona,"active":False},format="json").status_code,200)
         self.assertFalse(any(p["name"]=="Fictional test" for p in client.get("/api/personas/").json()))
+
+
+    def test_publish_rule_versions_preserves_history(self):
+        client=APIClient()
+        user=get_user_model().objects.create_user(username="rules-staff",is_staff=True)
+        client.force_authenticate(user=user)
+        old=client.post("/api/assessments/",SAMPLE,format="json").json()
+        config=client.get("/api/admin/rules/").json()
+        config["thresholds"]["safetyBuffer"]=25
+        config["rateBands"]["unknown"]=[11,15]
+        published=client.post("/api/admin/rules/",config,format="json")
+        self.assertEqual(published.status_code,201)
+        self.assertEqual(client.post("/api/admin/rules/",config,format="json").status_code,409)
+        new=client.post("/api/assessments/",SAMPLE,format="json").json()
+        self.assertEqual(new["result"]["rateBand"],[11,15])
+        self.assertEqual(new["ruleVersion"],old["ruleVersion"]+1)
+        self.assertEqual(client.get("/api/assessments/%s/"%old["id"]).json()["result"]["rateBand"],old["result"]["rateBand"])
+
+    def test_cookie_csrf_and_sign_in(self):
+        from django.core.cache import cache
+        cache.clear()
+        client=APIClient(enforce_csrf_checks=True)
+        body={"email":"fictional@example.com","name":"Fictional borrower","password":"A-strong-demo-pass-92!"}
+        self.assertEqual(client.post("/api/register/",body,format="json").status_code,403)
+        token=client.get("/api/csrf/").json()["csrfToken"]
+        self.assertEqual(client.post("/api/register/",body,format="json",HTTP_X_CSRFTOKEN=token).status_code,200)
+        self.assertTrue(client.cookies["bc_access"]["httponly"])
+        self.assertEqual(client.get("/api/me/").status_code,200)
+        self.assertEqual(client.post("/api/assessments/",SAMPLE,format="json").status_code,403)
+        self.assertEqual(client.post("/api/logout/",{},format="json",HTTP_X_CSRFTOKEN=token).status_code,200)
+        self.assertEqual(client.get("/api/me/").status_code,401)
+        self.assertEqual(client.post("/api/login/",{"email":body["email"],"password":"incorrect"},format="json",HTTP_X_CSRFTOKEN=token).status_code,401)
+        self.assertEqual(client.post("/api/login/",body,format="json",HTTP_X_CSRFTOKEN=token).status_code,200)
+        cache.clear()
