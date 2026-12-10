@@ -137,6 +137,13 @@ function Chrome({
       live = false;
     };
   }, [path]);
+  useEffect(() => {
+    if (path === "/dashboard" && new URLSearchParams(window.location.search).get("google") === "success") {
+      clearGuestResult();
+      notify("Signed in with Google.");
+      window.history.replaceState(null,"","/dashboard");
+    }
+  }, [path]);
   async function signOut() {
     try {
       await api("logout", { method: "POST" });

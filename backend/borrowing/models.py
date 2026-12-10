@@ -93,3 +93,9 @@ class AssessmentResult(models.Model):
     rate_min = models.DecimalField(max_digits=7, decimal_places=3)
     rate_max = models.DecimalField(max_digits=7, decimal_places=3)
     stress_summary = models.JSONField(default=dict)
+
+
+class GoogleIdentity(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="google_identity")
+    subject = models.CharField(max_length=255, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
