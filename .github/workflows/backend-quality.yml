@@ -49,9 +49,22 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Run end-to-end integration tests
+        env:
+          BC_DEMO_STAFF_PASSWORD: Fictional-CI-only-2026!
+          BC_CAPTURE: "1"
         run: |
+          mkdir -p release-evidence
+          python backend/manage.py shell -c 'import os; from django.contrib.auth import get_user_model; get_user_model().objects.create_superuser("staff-demo@example.com","staff-demo@example.com",os.environ["BC_DEMO_STAFF_PASSWORD"])'
           python backend/manage.py runserver 127.0.0.1:8000 --noreload &
           backend_pid=$!
           trap 'kill "$backend_pid" || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:8000/api/health/ && break; sleep 1; done
           BC_INTEGRATION=1 npx playwright test tests/integration
+      - name: Upload current build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: borrower-release-evidence
+          path: release-evidence/
+          if-no-files-found: ignore
+          retention-days: 14

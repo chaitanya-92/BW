@@ -2,8 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test("landing and horizontal feature track share botanical scrollbar tokens", async ({ page }) => {
   await page.goto("/");
+  await page.locator("#features").scrollIntoViewIfNeeded();
   const track = page.locator(".ml-native-track");
-  await track.scrollIntoViewIfNeeded();
+  await expect(track).toBeVisible();
+  await expect(async () => { await track.scrollIntoViewIfNeeded({timeout:1500}); }).toPass({timeout:10000});
   await expect(track).toBeVisible();
   await expect
     .poll(() => track.evaluate((el) => getComputedStyle(el, "::-webkit-scrollbar").height))
