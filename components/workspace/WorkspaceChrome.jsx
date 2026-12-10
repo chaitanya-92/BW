@@ -15,13 +15,11 @@ import {
   LogIn,
   UserRound,
   X,
-  Search,
   PanelBottom,
 } from "lucide-react";
 import { groups, items } from "./navigation";
 import ActionMenu from "../ui/ActionMenu";
 import SelectControl from "../ui/SelectControl";
-import SearchField from "../ui/SearchField";
 import ProfileAvatar from "../ui/ProfileAvatar";
 import DockNavigation from "../reactbits/DockNavigation";
 import {
@@ -35,35 +33,27 @@ import { StudioMotionProvider, useStudioMotion } from "../motion/StudioMotionPol
 function NavigationLinks({ path, collapsed, close }) {
   const id = useId();
   const router = useRouter();
-  const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [hovered, setHovered] = useState(null);
   const nav = useRef(null);
-  const visible = groups
-    .filter((group) => collapsed || category === "all" || category === group.label)
-    .map((group) => ({
-      ...group,
-      items: group.items.filter(
-        (item) => collapsed || item.label.toLowerCase().includes(query.trim().toLowerCase()),
-      ),
-    }))
-    .filter((group) => group.items.length);
+  const visible = groups.filter(
+    (group) => collapsed || category === "all" || category === group.label,
+  );
   const target = useMovingHoverTarget(
     nav,
-    JSON.stringify([hovered, path, collapsed, category, query]),
+    JSON.stringify([hovered, path, collapsed, category]),
   );
   useEffect(() => {
     setHovered(null);
     if (collapsed) {
       setCategory("all");
-      setQuery("");
     }
   }, [path, collapsed]);
 
   return (
     <LayoutGroup id={"borrower-sidebar-" + id}>
       {!collapsed && (
-        <div className="bc-sidebar-search">
+        <div className="bc-sidebar-category">
           <SelectControl
             label="Navigation category"
             size="small"
@@ -73,12 +63,6 @@ function NavigationLinks({ path, collapsed, close }) {
               ...groups.map((group) => ({ value: group.label, label: group.label })),
             ]}
             onChange={setCategory}
-          />
-          <SearchField
-            label="Search navigation"
-            placeholder="Search sections…"
-            value={query}
-            onChange={setQuery}
           />
         </div>
       )}
@@ -125,21 +109,6 @@ function NavigationLinks({ path, collapsed, close }) {
             ))}
           </section>
         ))}
-        {!visible.length && (
-          <div className="muni-empty-state">
-            <Search size={18} />
-            <p>No matching sections</p>
-            <button
-              className="btn btn-ghost btn-xs"
-              onClick={() => {
-                setQuery("");
-                setCategory("all");
-              }}
-            >
-              Clear search
-            </button>
-          </div>
-        )}
       </motion.nav>
     </LayoutGroup>
   );

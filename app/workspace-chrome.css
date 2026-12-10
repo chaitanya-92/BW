@@ -14,8 +14,10 @@
   align-items: center;
   padding: 0 20px;
   gap: 12px;
-  background: color-mix(in srgb, var(--muni-surface) 95%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--muni-navigation-surface);
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 .bc-topbar-location,
 .bc-topbar-account {
@@ -92,6 +94,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: var(--muni-navigation-surface);
+  border: 0;
+  box-shadow: none;
   transition:
     width 220ms cubic-bezier(0.2, 0.75, 0.25, 1),
     flex-basis 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
@@ -112,14 +117,9 @@
 .bc-sidebar.collapsed .bc-sidebar-brand .bc-brand > span:last-child {
   display: none;
 }
-.bc-sidebar-search {
-  display: grid;
-  gap: 6px;
-  padding: 4px 12px 8px;
+.bc-sidebar-category {
+  padding: 4px 12px 6px;
   flex: none;
-}
-.bc-sidebar-search .muni-search-field {
-  min-height: 34px;
 }
 .bc-sidebar-scroll {
   position: relative;
@@ -191,8 +191,9 @@
   justify-content: center;
 }
 .bc-nav-divider {
-  margin: 4px 7px;
-  border-top: 1px solid var(--muni-border);
+  height: 4px;
+  margin: 0;
+  border: 0;
 }
 .bc-workspace-chrome .bc-workspace {
   flex: 1;

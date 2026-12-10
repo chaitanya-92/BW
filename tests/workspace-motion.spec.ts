@@ -9,9 +9,9 @@ test("workspace navigation filters with the shared Munnicato dropdown", async ({
   await expect(sidebar.getByRole("link", { name: "Loan calculator" })).toHaveCount(0);
   await sidebar.getByRole("combobox", { name: "Navigation category" }).click();
   await page.getByRole("option", { name: "All sections", exact: true }).click();
-  await sidebar.getByRole("searchbox", { name: "Search navigation" }).fill("calculator");
+  await expect(sidebar.getByRole("searchbox", { name: "Search navigation" })).toHaveCount(0);
   await expect(sidebar.getByRole("link", { name: "Loan calculator" })).toBeVisible();
-  await expect(sidebar.getByRole("link", { name: "Results" })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Results" })).toBeVisible();
 });
 
 test("profile menu closes with Escape and can switch navigation mode", async ({ page }) => {
@@ -38,4 +38,18 @@ test("mobile navigation opens and closes", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Mobile navigation" })).toBeVisible();
   await page.getByRole("button", { name: "Close sidebar" }).click();
   await expect(page.getByRole("dialog", { name: "Mobile navigation" })).not.toBeVisible();
+});
+
+
+test("workspace header and sidebar are a seamless borderless surface", async ({ page }) => {
+  await page.goto("/dashboard");
+  const header = page.getByRole("banner", { name: "Workspace header" });
+  const sidebar = page.getByRole("complementary", { name: "Workspace navigation" });
+  await expect(header).toHaveCSS("border-bottom-width", "0px");
+  await expect(sidebar).toHaveCSS("border-right-width", "0px");
+  expect(await header.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+    await sidebar.evaluate((element) => getComputedStyle(element).backgroundColor),
+  );
+  await expect(sidebar.getByRole("searchbox")).toHaveCount(0);
+  await expect(sidebar.getByRole("combobox", { name: "Navigation category" })).toBeVisible();
 });
