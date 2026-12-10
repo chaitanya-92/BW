@@ -40,7 +40,6 @@ test("mobile navigation opens and closes", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Mobile navigation" })).not.toBeVisible();
 });
 
-
 test("workspace header and sidebar are a seamless borderless surface", async ({ page }) => {
   await page.goto("/dashboard");
   const header = page.getByRole("banner", { name: "Workspace header" });

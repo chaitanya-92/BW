@@ -39,10 +39,7 @@ function NavigationLinks({ path, collapsed, close }) {
   const visible = groups.filter(
     (group) => collapsed || category === "all" || category === group.label,
   );
-  const target = useMovingHoverTarget(
-    nav,
-    JSON.stringify([hovered, path, collapsed, category]),
-  );
+  const target = useMovingHoverTarget(nav, JSON.stringify([hovered, path, collapsed, category]));
   useEffect(() => {
     setHovered(null);
     if (collapsed) {
