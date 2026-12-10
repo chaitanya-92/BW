@@ -21,6 +21,10 @@ test("register, load demo, generate result, save and reopen history", async ({ p
   await page.getByRole("button", { name: "Generate results" }).click();
   await expect(page.getByTestId("assessment-result")).toBeVisible();
   await expect(page.getByText("Saved to your account.", { exact: false })).toBeVisible();
+  await page.goto("/offers");
+  await page.getByRole("button", { name: "Compare offer" }).click();
+  await expect(page.getByTestId("offer-result")).toBeVisible();
+  await expect(page.getByText("Comparison saved to your assessment.")).toBeVisible();
   await page.goto("/history");
   await expect(page.getByRole("link", { name: "View", exact: true })).toHaveCount(1);
   await page.getByRole("link", { name: "View", exact: true }).click();
