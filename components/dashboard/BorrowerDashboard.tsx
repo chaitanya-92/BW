@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api } from "../workspace/api";
+import { api, guestResult } from "../workspace/api";
+import { DashboardIntelligence } from "../workspace/IntelligenceViews";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -192,6 +193,8 @@ export default function BorrowerDashboard() {
     }>
   >([]);
   const [connected, setConnected] = useState(false);
+  const [guest, setGuest] = useState(null);
+  useEffect(()=>{setGuest(guestResult())},[]);
   useEffect(() => {
     let live = true;
     api("assessments")
@@ -270,6 +273,7 @@ export default function BorrowerDashboard() {
         ))}
       </section>
 
+      <DashboardIntelligence record={latest || guest} />
       <div className="bd-main-grid">
         <QuickRepayment />
         <section className="bc-panel bd-panel" aria-labelledby="bd-progress-heading">

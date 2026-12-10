@@ -64,7 +64,7 @@ function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, h
 
 export default function DockNavigation({ view, navigate, intensity = 70, showLabels = true }) {
   const entries = items
-    .filter((item) => !item.href.startsWith("/admin") && item.href !== "/login")
+    .filter((item) => !item.href.startsWith("/admin") && (["/dashboard","/assessment","/results","/calculator","/offers","/history","/settings"].includes(item.href) || item.href===view))
     .map((item) => ({ ...item, id: item.href }));
   const selectedRoot = view;
   const pointer = useMotionValue(Number.POSITIVE_INFINITY);

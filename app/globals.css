@@ -10,6 +10,7 @@
 @import "./workspace-layout.css";
 @import "./landing-viewport.css";
 @import "./toasts.css";
+@import "./intelligence.css";
 @plugin "daisyui" {
   themes: false;
 }

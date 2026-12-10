@@ -1,5 +1,6 @@
 "use client";
 import { notify } from "../ui/toast";
+import { ReadinessCard, DecisionTrace } from "./IntelligenceViews";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -240,6 +241,8 @@ export function ResultView() {
           </Panel>
         ))}
       </div>
+      <ReadinessCard readiness={r.readiness} />
+      <DecisionTrace result={r} />
       <Panel>
         <h2>Affordability comparison</h2>
         {r.explanation && (
