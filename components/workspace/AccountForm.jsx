@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  ArrowLeft,
+  Check,
+  CircleAlert,
+  LoaderCircle,
   ChartNoAxesCombined,
   Eye,
   EyeOff,
@@ -44,202 +48,80 @@ const messages = {
   unavailable: "Google sign-in is not configured.",
 };
 
-export default function AccountForm({ register }) {
-  const router = useRouter();
-  const [name, setName] = useState(""),
-    [email, setEmail] = useState(""),
-    [password, setPassword] = useState(""),
-    [show, setShow] = useState(false);
-  const [busy, setBusy] = useState(false),
-    [googleBusy, setGoogleBusy] = useState(false),
-    [google, setGoogle] = useState(null),
-    [error, setError] = useState("");
-  useEffect(() => {
-    let active = true;
-    api("auth/google/config")
-      .then((data) => {
-        if (active) setGoogle(Boolean(data.googleEnabled));
-      })
-      .catch(() => {
-        if (active) setGoogle(false);
-      });
-    const key = new URLSearchParams(window.location.search).get("google");
-    if (messages[key]) setError(messages[key]);
-    return () => {
-      active = false;
-    };
-  }, []);
-  async function submit(event) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      await api(register ? "register" : "login", {
-        method: "POST",
-        data: { name, email, password },
-      });
-      notify(register ? "Account created successfully." : "Signed in successfully.");
-      clearGuestResult();
-      router.push("/dashboard");
-      router.refresh();
-    } catch (e) {
-      notify(e.message, "error");
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function googleSignIn() {
-    setGoogleBusy(true);
-    setError("");
-    try {
-      const data = await api("auth/google/start", { method: "POST", data: {} });
-      const url = new URL(data.url);
-      if (url.origin !== "https://accounts.google.com")
-        throw Error("Invalid Google sign-in destination.");
-      window.location.assign(url.href);
-    } catch (e) {
-      setError(e.message);
-      notify(e.message, "error");
-      setGoogleBusy(false);
-    }
-  }
-  return (
-    <div className="bc-auth bc-auth-modern">
-      <aside className="bc-auth-story">
-        <div className="bc-auth-story-top">
-          <span className="bc-auth-emblem">
-            <WalletCards size={25} />
-          </span>
-          <span>Borrower's Copilot</span>
-        </div>
-        <div className="bc-auth-story-body">
-          <span className="bc-auth-kicker">YOUR FINANCIAL WORKSPACE</span>
-          <h1>Know before you borrow.</h1>
-          <p>
-            Understand repayment, explore financial scenarios and make informed borrowing decisions.
-          </p>
-          <div className="bc-auth-feature">
-            <ChartNoAxesCombined size={20} />
-            <span>Personalized borrowing insights</span>
-          </div>
-          <div className="bc-auth-feature">
-            <ShieldCheck size={20} />
-            <span>Private assessment history and reports</span>
-          </div>
-        </div>
-        <span className="bc-auth-story-foot">Educational decision support · Not a lender</span>
-      </aside>
-      <section className="bc-auth-form">
-        <div className="bc-auth-form-inner">
-          <span className="bc-auth-kicker">{register ? "GET STARTED" : "YOUR ACCOUNT"}</span>
-          <h2>{register ? "Create an account" : "Welcome back"}</h2>
-          <p className="bc-muted">
-            {register
-              ? "Create your workspace to save your assessments."
-              : "Sign in to pick up where you left off."}
-          </p>
-          <button
-            type="button"
-            className="btn btn-outline bc-google-button w-full"
-            disabled={google !== true || busy || googleBusy}
-            onClick={googleSignIn}
-          >
-            <GoogleMark />
-            {googleBusy ? "Connecting to Google…" : "Continue with Google"}
-          </button>
-          {google === false && (
-            <p className="bc-auth-note">Google sign-in is not configured in this environment.</p>
-          )}
-          <div className="bc-auth-divider">
-            <span>or continue with email</span>
-          </div>
-          <form className="bc-auth-fields" onSubmit={submit}>
-            {register && (
-              <label className="bc-field">
-                Full name
-                <input
-                  className="input w-full"
-                  autoComplete="name"
-                  required
-                  maxLength={150}
-                  placeholder="Your full name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </label>
-            )}
-            <label className="bc-field">
-              Email
-              <input
-                className="input w-full"
-                type="email"
-                autoComplete="email"
-                required
-                maxLength={150}
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <label className="bc-field" htmlFor="bc-password">
-              Password
-            </label>
-            <div className="bc-password-field">
-              <input
-                id="bc-password"
-                className="input w-full"
-                type={show ? "text" : "password"}
-                autoComplete={register ? "new-password" : "current-password"}
-                required
-                minLength={register ? 8 : 1}
-                maxLength={128}
-                placeholder={register ? "At least 8 characters" : "Enter your password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="button"
-                className="btn btn-ghost btn-square btn-sm"
-                aria-label={show ? "Hide password" : "Show password"}
-                aria-pressed={show}
-                onClick={() => setShow((v) => !v)}
-              >
-                {show ? <EyeOff size={17} /> : <Eye size={17} />}
-              </button>
-            </div>
-            {register && (
-              <p className="bc-auth-note">
-                Choose a strong, unique password of at least 8 characters.
-              </p>
-            )}
-            {error && (
-              <div className="bc-notice" role="alert">
-                {error}
-              </div>
-            )}
-            <button className="btn btn-primary w-full" disabled={busy || googleBusy}>
-              {busy ? "Submitting…" : register ? "Register" : "Sign in"}
-              <ArrowRight size={16} />
-            </button>
-          </form>
-          <p className="bc-auth-switch">
-            {register ? "Already have an account?" : "New to Borrower's Copilot?"}{" "}
-            <Link className="link link-primary" href={register ? "/login" : "/register"}>
-              {register ? "Sign in" : "Create an account"}
-            </Link>
-          </p>
-          <div className="bc-auth-guest">
-            <Link className="btn btn-ghost btn-sm w-full" href="/dashboard">
-              Continue as guest <ArrowRight size={14} />
-            </Link>
-            <p className="bc-auth-note">Guest assessments are temporary.</p>
-          </div>
-          <p className="bc-auth-security">
-            <LockKeyhole size={13} /> Your financial records remain in your account.
-          </p>
-        </div>
-      </section>
+function PasswordField({id,label,value,onChange,show,onToggle,autoComplete,invalid,describedBy,disabled}) {
+  return <div className="bc-auth-field">
+    <label htmlFor={id}>{label}</label>
+    <div className="bc-password-field">
+      <input id={id} name={id==="bc-password"?"password":"confirmPassword"} className="input w-full" type={show?"text":"password"} autoComplete={autoComplete} value={value} onChange={onChange} required maxLength={128} aria-invalid={invalid||undefined} aria-describedby={describedBy} disabled={disabled} placeholder={label==="Confirm password"?"Re-enter your password":"Enter your password"}/>
+      <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label={(show?"Hide ":"Show ")+(label==="Password"?"password":"confirmation password")} aria-pressed={show} onClick={onToggle}>{show?<EyeOff size={17}/>:<Eye size={17}/>}</button>
     </div>
-  );
+  </div>;
+}
+
+export default function AccountForm({register}){
+ const router=useRouter();
+ const [name,setName]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState("");
+ const [show,setShow]=useState(false),[showConfirm,setShowConfirm]=useState(false);
+ const [busy,setBusy]=useState(false),[googleBusy,setGoogleBusy]=useState(false),[google,setGoogle]=useState(null),[error,setError]=useState(""),[fields,setFields]=useState({});
+ const form=useRef(null),locked=useRef(false);
+ const blocked=busy||googleBusy;
+ useEffect(()=>{let active=true;api("auth/google/config").then(data=>{if(active)setGoogle(Boolean(data.googleEnabled))}).catch(()=>{if(active)setGoogle(false)});
+ const key=new URLSearchParams(window.location.search).get("google");if(Object.hasOwn(messages,key))setError(messages[key]);return()=>{active=false}},[]);
+ useEffect(()=>{setPassword("");setConfirm("");setShow(false);setShowConfirm(false);setFields({});setError(Object.hasOwn(messages,new URLSearchParams(window.location.search).get("google"))?messages[new URLSearchParams(window.location.search).get("google")]:"")},[register]);
+ function update(key,set,value){set(value);setFields(old=>({...old,[key]:undefined}));setError("")}
+ function validate(){
+  const next={};
+  if(register&&!name.trim())next.name="Enter your full name.";
+  if(!email.trim()||!form.current.elements.email.validity.valid)next.email="Enter a valid email address.";
+  if(!password)next.password="Enter your password.";
+  else if(register&&password.length<8)next.password="Use at least 8 characters.";
+  else if(register&&/^\d+$/.test(password))next.password="Use a password that is not entirely numeric.";
+  if(register&&confirm!==password)next.confirm="Passwords do not match.";
+  else if(register&&!confirm)next.confirm="Confirm your password.";
+  setFields(next);
+  const key=Object.keys(next)[0];
+  if(key){form.current.querySelector("#bc-"+key)?.focus();return false}
+  return true;
+ }
+ async function submit(event){
+  event.preventDefault();if(locked.current)return;setError("");if(!validate())return;
+  locked.current=true;setBusy(true);
+  try{await api(register?"register":"login",{method:"POST",data:{name:name.trim(),email:email.trim().toLowerCase(),password,...(register?{confirmPassword:confirm}:{})}});notify(register?"Account created successfully.":"Signed in successfully.");clearGuestResult();router.replace("/dashboard");router.refresh()}
+  catch(e){setError(e.message);notify(e.message,"error")}
+  finally{locked.current=false;setBusy(false)}
+ }
+ async function googleSignIn(){
+  if(locked.current||google!==true)return;locked.current=true;setGoogleBusy(true);setError("");
+  try{const data=await api("auth/google/start",{method:"POST",data:{}});const url=new URL(data.url);if(url.origin!=="https://accounts.google.com")throw Error("Invalid Google sign-in destination.");window.location.assign(url.href)}
+  catch(e){setError(e.message);notify(e.message,"error");locked.current=false;setGoogleBusy(false)}
+ }
+ const match=confirm.length>0&&confirm===password;
+ return <div className="bc-auth bc-auth-modern" data-testid="auth-page">
+ <aside className="bc-auth-story" aria-label="About Borrower's Copilot">
+ <div className="bc-auth-story-top"><span className="bc-auth-emblem"><WalletCards size={23}/></span><span>Borrower's Copilot</span></div>
+ <div className="bc-auth-story-body"><span className="bc-auth-kicker">BORROW WITH CLARITY</span><h2>Make informed borrowing decisions.</h2><p>Explore your borrowing capacity, compare loan terms and understand the costs before you commit.</p>
+ <div className="bc-auth-story-card"><ChartNoAxesCombined size={21}/><div><strong>Financial insights</strong><span>Understand affordability and repayment.</span></div></div>
+ <div className="bc-auth-story-card"><ShieldCheck size={21}/><div><strong>Your own workspace</strong><span>Revisit saved assessments and reports.</span></div></div></div>
+ <span className="bc-auth-story-foot">Educational decision support · Not a lender</span>
+ </aside>
+ <section className="bc-auth-form" aria-labelledby="bc-auth-heading">
+ <div className="bc-auth-form-inner">
+ <nav className="bc-auth-tabs" aria-label="Account access"><Link href="/login" aria-current={!register?"page":undefined}>Log in</Link><Link href="/register" aria-current={register?"page":undefined}>Sign up</Link></nav>
+ <div className="bc-auth-heading"><h1 id="bc-auth-heading">{register?"Create your account":"Welcome back"}</h1><p>{register?"Start your personal borrowing workspace.":"Sign in to your borrowing workspace."}</p></div>
+ <button type="button" className="btn btn-outline bc-google-button w-full" disabled={google!==true||blocked} onClick={googleSignIn}>{googleBusy?<LoaderCircle size={17} className="bc-auth-spinner"/>:<GoogleMark/>}{googleBusy?"Connecting to Google…":"Continue with Google"}</button>
+ {google===false&&<p className="bc-auth-note">Google sign-in is not configured. You can use email instead.</p>}
+ <div className="bc-auth-divider"><span>or continue with email</span></div>
+ <form className="bc-auth-fields" ref={form} onSubmit={submit} noValidate aria-busy={blocked}>
+ {register&&<div className="bc-auth-field"><label htmlFor="bc-name">Full name</label><input id="bc-name" name="name" className="input w-full" autoComplete="name" required maxLength={150} placeholder="Your full name" value={name} disabled={blocked} aria-invalid={!!fields.name||undefined} aria-describedby={fields.name?"bc-name-error":undefined} onChange={e=>update("name",setName,e.target.value)}/>{fields.name&&<p className="bc-auth-field-error" id="bc-name-error">{fields.name}</p>}</div>}
+ <div className="bc-auth-field"><label htmlFor="bc-email">Email</label><input id="bc-email" name="email" className="input w-full" type="email" autoComplete="email" required maxLength={150} placeholder="you@example.com" value={email} disabled={blocked} aria-invalid={!!fields.email||undefined} aria-describedby={fields.email?"bc-email-error":undefined} onChange={e=>update("email",setEmail,e.target.value)}/>{fields.email&&<p className="bc-auth-field-error" id="bc-email-error">{fields.email}</p>}</div>
+ <PasswordField id="bc-password" label="Password" value={password} onChange={e=>update("password",setPassword,e.target.value)} show={show} onToggle={()=>setShow(v=>!v)} autoComplete={register?"new-password":"current-password"} invalid={!!fields.password} describedBy={fields.password?"bc-password-error":register?"bc-password-help":undefined} disabled={blocked}/>
+ {fields.password&&<p className="bc-auth-field-error" id="bc-password-error">{fields.password}</p>}
+ {register&&<p id="bc-password-help" className="bc-auth-note bc-auth-password-hint">{password.length>=8&&!/^\d+$/.test(password)?<Check size={13}/>:<LockKeyhole size={12}/>} At least 8 characters; avoid common or easily guessed passwords.</p>}
+ {register&&<><PasswordField id="bc-confirm" label="Confirm password" value={confirm} onChange={e=>update("confirm",setConfirm,e.target.value)} show={showConfirm} onToggle={()=>setShowConfirm(v=>!v)} autoComplete="new-password" invalid={!!fields.confirm} describedBy={fields.confirm?"bc-confirm-error":match?"bc-confirm-match":undefined} disabled={blocked}/>{fields.confirm?<p id="bc-confirm-error" className="bc-auth-field-error">{fields.confirm}</p>:match?<p id="bc-confirm-match" className="bc-auth-match"><Check size={12}/> Passwords match</p>:null}</>}
+ {error&&<div className="bc-auth-error" role="alert"><CircleAlert size={16}/><span>{error}</span></div>}
+ <button type="submit" className="btn btn-primary w-full bc-auth-submit" disabled={blocked}>{busy?<LoaderCircle size={17} className="bc-auth-spinner"/>:null}{busy?(register?"Creating account…":"Signing in…"):register?"Register":"Sign in"}{!busy&&<ArrowRight size={16}/>}</button>
+ </form>
+ <p className="bc-auth-switch">{register?"Already have an account?":"New to Borrower's Copilot?"} <Link className="link link-primary" href={register?"/login":"/register"}>{register?"Sign in":"Create an account"}</Link></p>
+ <div className="bc-auth-guest"><Link className="btn btn-ghost btn-sm w-full" href="/dashboard">Continue as guest <ArrowRight size={14}/></Link><p className="bc-auth-note">Guest assessments are temporary.</p></div>
+ </div></section></div>
 }

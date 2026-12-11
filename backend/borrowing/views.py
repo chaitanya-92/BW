@@ -58,14 +58,18 @@ def csrf(request):
 @throttle_classes([LoginThrottle])
 def register(request):
     SessionAuthentication().enforce_csrf(request)
-    email = str(request.data.get("email", "")).strip().lower()
-    name = str(request.data.get("name", "")).strip()
+    raw_email, raw_name = request.data.get("email"), request.data.get("name")
+    if not isinstance(raw_email,str) or not isinstance(raw_name,str):
+        return Response({"detail":"Enter a valid name and email."},status=400)
+    email, name = raw_email.strip().lower(), raw_name.strip()
     password = request.data.get("password")
     from django.core.validators import validate_email
     try:
         validate_email(email)
         if not name or len(name) > 150 or len(email) > 150 or not isinstance(password, str) or len(password) > 128:
             raise ValidationError("Enter a name, valid email and password.")
+        if "confirmPassword" in request.data and request.data["confirmPassword"] != password:
+            raise ValidationError("Passwords do not match.")
         user = User(username=email, email=email, first_name=name)
         validate_password(password, user)
         with transaction.atomic():
@@ -84,7 +88,10 @@ def register(request):
 @throttle_classes([LoginThrottle])
 def login(request):
     SessionAuthentication().enforce_csrf(request)
-    user = authenticate(username=str(request.data.get("email", "")).strip().lower(), password=request.data.get("password"))
+    email,password=request.data.get("email"),request.data.get("password")
+    if not isinstance(email,str) or not isinstance(password,str) or len(email)>150 or len(password)>128:
+        return Response({"detail":"Invalid email or password."},status=401)
+    user = authenticate(username=email.strip().lower(), password=password)
     if not user:
         return Response({"detail": "Invalid email or password."}, status=401)
     return signed_in(user)

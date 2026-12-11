@@ -195,18 +195,14 @@ function Chrome({
 
   if (auth)
     return (
-      <>
-        <header className="bc-workspace-header">
-          <div className="bc-header-inner">
-            <Brand />
-            <Link href="/dashboard" className="btn btn-outline btn-sm">
-              Workspace
-            </Link>
-          </div>
+      <div className="bc-auth-shell">
+        <header className="bc-auth-header">
+          <Brand />
+          <Link href="/" className="btn btn-ghost btn-sm"><ArrowRight size={15} className="rotate-180"/> Back to home</Link>
         </header>
-        <main>{children}</main>
-        <Footer />
-      </>
+        <main className="bc-auth-main">{children}</main>
+        <footer className="bc-auth-shell-footer">Borrower's Copilot · Educational decision support</footer>
+      </div>
     );
 
   return (

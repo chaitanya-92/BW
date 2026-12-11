@@ -28,3 +28,30 @@ test("Google option enabled by backend configuration", async ({ page }) => {
     "Google unavailable.",
   );
 });
+
+
+test("sign up checks matching passwords and preserves valid fields",async({page})=>{
+  await page.route("**/api/auth/google/config",route=>route.fulfill({json:{googleEnabled:false}}));
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("Fictional Borrower");
+  await page.getByLabel("Email",{exact:true}).fill("demo@example.com");
+  await page.getByLabel("Password",{exact:true}).fill("Strong-password-92!");
+  await page.getByLabel("Confirm password",{exact:true}).fill("different");
+  await page.getByRole("button",{name:"Register",exact:true}).click();
+  await expect(page.getByText("Passwords do not match.",{exact:true})).toBeVisible();
+  await expect(page.getByLabel("Confirm password",{exact:true})).toBeFocused();
+  await expect(page.getByLabel("Full name")).toHaveValue("Fictional Borrower");
+  await page.getByLabel("Confirm password",{exact:true}).fill("Strong-password-92!");
+  await expect(page.getByText("Passwords match",{exact:true})).toBeVisible();
+});
+for(const size of [{width:1440,height:800},{width:390,height:844}]){
+ test("authentication layout has no horizontal overflow at "+size.width,async({page})=>{
+  await page.setViewportSize(size);
+  for(const path of ["/login","/register"]){
+   await page.goto(path);
+   await expect(page.getByTestId("auth-page")).toBeVisible();
+   await expect(page.getByRole("heading",{level:1})).toHaveText(path==="/login"?"Welcome back":"Create your account");
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
+ });
+}
