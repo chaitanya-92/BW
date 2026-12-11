@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  ArrowLeft,
   Check,
   CircleAlert,
   LoaderCircle,

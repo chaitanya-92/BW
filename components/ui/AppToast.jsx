@@ -25,7 +25,7 @@ export default function AppToast() {
   }, []);
   useLayoutEffect(() => {
     const bar = document.querySelector(
-      ".bc-topbar, .ml-floating-header .ml-header-inner, .bc-workspace-header",
+      ".bc-topbar, .ml-floating-header .ml-header-inner, .bc-workspace-header, .bc-auth-header",
     );
     const align = () => {
       if (ref.current)
