@@ -198,10 +198,14 @@ function Chrome({
       <div className="bc-auth-shell">
         <header className="bc-auth-header">
           <Brand />
-          <Link href="/" className="btn btn-ghost btn-sm"><ArrowRight size={15} className="rotate-180"/> Back to home</Link>
+          <Link href="/" className="btn btn-ghost btn-sm">
+            <ArrowRight size={15} className="rotate-180" /> Back to home
+          </Link>
         </header>
         <main className="bc-auth-main">{children}</main>
-        <footer className="bc-auth-shell-footer">Borrower's Copilot · Educational decision support</footer>
+        <footer className="bc-auth-shell-footer">
+          Borrower's Copilot · Educational decision support
+        </footer>
       </div>
     );
 

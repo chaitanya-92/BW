@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("landing and horizontal feature track share botanical scrollbar tokens", async ({ page }) => {
   await page.goto("/");
-  await expect(async () => { await page.locator("#features").scrollIntoViewIfNeeded({timeout:1500}); }).toPass({timeout:10000});
+  await expect(async () => {
+    await page.locator("#features").scrollIntoViewIfNeeded({ timeout: 1500 });
+  }).toPass({ timeout: 10000 });
   const track = page.locator(".ml-native-track");
   await expect(track).toBeVisible();
   await expect(async () => {
