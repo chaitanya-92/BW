@@ -206,10 +206,6 @@
   color: var(--muni-accent);
   font-size: 12px;
 }
-.ml-ring-hint {
-  font-size: 11px;
-  color: var(--muni-muted);
-}
 .bc-feature-preview {
   height: 145px;
   display: flex;

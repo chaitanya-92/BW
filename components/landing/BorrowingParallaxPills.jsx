@@ -45,7 +45,7 @@ export default function BorrowingParallaxPills() {
   return (
     <div className="bc-panel bc-parallax-widget">
       <div className="bc-mini-label flex items-center gap-2">
-        <Target size={15} /> BORROWING CONCEPTS · SELECT ANY
+        <Target size={15} /> BORROWING CONCEPTS
       </div>
       <div
         className="bc-parallax-stage"

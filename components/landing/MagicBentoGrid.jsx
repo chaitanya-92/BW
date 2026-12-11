@@ -57,7 +57,7 @@ export default function MagicBentoGrid({ items, onOpenDestination }) {
       aria-roledescription="carousel"
     >
       <div className="ml-carousel-toolbar">
-        <span>Explore {items.length} borrowing tools</span>
+        <span>{items.length} tools · Illustrative examples</span>
         <div className="muni-action-group">
           <button
             type="button"
@@ -112,7 +112,6 @@ export default function MagicBentoGrid({ items, onOpenDestination }) {
           ))}
         </motion.div>
       </LayoutGroup>
-      <span className="ml-ring-hint">Swipe or scroll horizontally to explore all features.</span>
     </div>
   );
 }

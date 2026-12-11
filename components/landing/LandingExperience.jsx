@@ -73,9 +73,7 @@ function Intro({ kicker, title, description }) {
       <MaskedText as="h2" delay={0.08}>
         {title}
       </MaskedText>
-      <Reveal as="p" delay={0.16} className="bc-muted">
-        {description}
-      </Reveal>
+      {description && <Reveal as="p" delay={0.16} className="bc-muted">{description}</Reveal>}
     </div>
   );
 }
@@ -216,7 +214,7 @@ function AffordabilityPreview() {
         <span>Total interest</span>
         <strong>{money(emi * term - p)}</strong>
       </div>
-      <p className="text-xs mt-3">Local illustrative calculation; excludes fees.</p>
+      <p className="text-xs mt-3">Example excludes fees.</p>
     </div>
   );
 }
@@ -226,7 +224,7 @@ function Showcase({ kicker, title, description, children, reverse = false }) {
       <Reveal className="bc-showcase-copy">
         <div className="bc-eyebrow">{kicker}</div>
         <h2>{title}</h2>
-        <p className="bc-muted">{description}</p>
+        {description && <p className="bc-muted">{description}</p>}
         <Link className="btn btn-outline btn-sm mt-5" href="/assessment">
           Explore assessment <ArrowRight size={15} />
         </Link>
@@ -261,7 +259,7 @@ export default function LandingExperience() {
             <Intro
               kicker="THE PLATFORM"
               title="A complete toolkit for informed borrowing."
-              description="From adaptive questions and repayment tools to transparent explanations and offer comparison."
+              description="Affordability, repayment, risk and loan comparison."
             />
             <ScaleReveal>
               <MagicBentoGrid items={features} onOpenDestination={(path) => router.push(path)} />
@@ -271,7 +269,7 @@ export default function LandingExperience() {
           <Showcase
             kicker="01 / AFFORDABILITY"
             title="Understand the payment, not just the loan."
-            description="Experiment with interest rates and repayment duration using the local EMI calculator. The loan amount is illustrative."
+            description="Monthly payments and total interest across rates and tenures."
           >
             <AffordabilityPreview />
           </Showcase>
@@ -279,7 +277,7 @@ export default function LandingExperience() {
             reverse
             kicker="02 / FINANCIAL CLARITY"
             title="Six concepts that make borrowing clearer."
-            description="Explore important financial terms and their role in the assessment. Each interactive pill reveals a plain-language explanation."
+            
           >
             <BorrowingParallaxPills />
           </Showcase>
@@ -287,7 +285,7 @@ export default function LandingExperience() {
             <Intro
               kicker="BORROWER SCENARIOS"
               title="Different borrowers. Different circumstances."
-              description="Select a borrower profile to explore their financial situation, repayment priorities and the questions that matter. All scenarios are illustrative."
+              description="Illustrative profiles for salaried, self-employed and gig workers."
             />
             <BorrowerSpotlight />
           </section>
@@ -295,12 +293,12 @@ export default function LandingExperience() {
             <Intro
               kicker="BORROWING GLOSSARY"
               title="Make financial language less complicated."
-              description="Use the circular term selector to explore seven everyday loan terms."
+              
             />
             {glossaryOpen ? (
               <VocabularyInfiniteMenu
                 words={glossary}
-                onChoose={() => router.push("/calculator")}
+                onChoose={() => router.push("/glossary")}
                 onClose={() => setGlossaryOpen(false)}
               />
             ) : (
@@ -313,7 +311,7 @@ export default function LandingExperience() {
             <Intro
               kicker="GOOD TO KNOW"
               title="Questions before you begin?"
-              description="Understand what the project does, its assumptions and current implementation limits."
+              
             />
             <div className="bc-faq-grid">
               {faqs.map(([q, a], i) => (
@@ -333,7 +331,7 @@ export default function LandingExperience() {
             <Intro
               kicker="THE NEXT DECISION IS YOURS"
               title="Know before you borrow."
-              description="Start with your borrower profile and explore the workspace. This is an educational decision-support tool, not a loan approval."
+              description="Educational decision support, not a loan approval."
             />
             <Link className="btn btn-primary" href="/assessment">
               Start your assessment <ArrowRight size={16} />

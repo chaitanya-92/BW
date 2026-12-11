@@ -49,7 +49,7 @@ export default function VocabularyInfiniteMenu({ words, onChoose, onClose }) {
       <header className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <BookOpen size={17} className="text-primary" aria-hidden="true" />
-          <h2 className="font-semibold text-sm">Explore the term wheel</h2>
+          <h2 className="font-semibold text-sm">Loan terminology</h2>
           <span className="badge badge-outline badge-sm">
             {selected + 1} / {length}
           </span>
@@ -63,9 +63,6 @@ export default function VocabularyInfiniteMenu({ words, onChoose, onClose }) {
           <X size={17} aria-hidden="true" />
         </button>
       </header>
-      <p className="text-xs text-base-content/65">
-        Explore financial terms using the circular selector.
-      </p>
       <div
         className="reactbits-infinite-track"
         role="group"

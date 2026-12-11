@@ -16,7 +16,6 @@ export default function FeaturePreview({ item }) {
           />
         ))}
       </div>
-      <span className="bc-mini-label">Illustrative interface</span>
     </div>
   );
 }

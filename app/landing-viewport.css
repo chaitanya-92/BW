@@ -16,7 +16,7 @@
   box-sizing: border-box;
   min-height: var(--bc-chapter-height);
   height: auto;
-  scroll-margin-top: 0;
+  scroll-margin-top: 88px;
 }
 .bc-landing main > .bc-hero-chapter {
   display: flex;

@@ -35,8 +35,7 @@ export default function BorrowingPipeline({ onOpenTour }) {
               Small steps. <em>Better borrowing decisions.</em>
             </Reveal>
             <Reveal as="p">
-              Explore how the assessment moves from your financial profile to affordability and
-              repayment insights. Select any stage to learn more.
+              From your financial profile to affordability and repayment insights.
             </Reveal>
           </div>
         </div>
