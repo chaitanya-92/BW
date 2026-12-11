@@ -73,7 +73,11 @@ function Intro({ kicker, title, description }) {
       <MaskedText as="h2" delay={0.08}>
         {title}
       </MaskedText>
-      {description && <Reveal as="p" delay={0.16} className="bc-muted">{description}</Reveal>}
+      {description && (
+        <Reveal as="p" delay={0.16} className="bc-muted">
+          {description}
+        </Reveal>
+      )}
     </div>
   );
 }
@@ -277,7 +281,6 @@ export default function LandingExperience() {
             reverse
             kicker="02 / FINANCIAL CLARITY"
             title="Six concepts that make borrowing clearer."
-            
           >
             <BorrowingParallaxPills />
           </Showcase>
@@ -290,11 +293,7 @@ export default function LandingExperience() {
             <BorrowerSpotlight />
           </section>
           <section className="bc-section">
-            <Intro
-              kicker="BORROWING GLOSSARY"
-              title="Make financial language less complicated."
-              
-            />
+            <Intro kicker="BORROWING GLOSSARY" title="Make financial language less complicated." />
             {glossaryOpen ? (
               <VocabularyInfiniteMenu
                 words={glossary}
@@ -308,11 +307,7 @@ export default function LandingExperience() {
             )}
           </section>
           <section id="faq" className="bc-section">
-            <Intro
-              kicker="GOOD TO KNOW"
-              title="Questions before you begin?"
-              
-            />
+            <Intro kicker="GOOD TO KNOW" title="Questions before you begin?" />
             <div className="bc-faq-grid">
               {faqs.map(([q, a], i) => (
                 <Reveal
