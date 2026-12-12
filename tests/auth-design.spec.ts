@@ -99,3 +99,5 @@ test("login and signup switch in place, preserve email and return URL", async ({
   await expect(page.locator(".bc-auth-story")).toHaveAttribute("data-stability-marker", "original");
   expect(configRequests).toBe(1);
 });
+
+test("session verification uses branded loader without exposing workspace",async({page})=>{let release:()=>void=()=>{};const wait=new Promise<void>(r=>{release=r});await page.route("**/api/me",async route=>{await wait;await route.fulfill({status:401,json:{detail:"Authentication required."}})});try{await page.goto("/dashboard");await expect(page.getByTestId("branded-loader")).toBeVisible();await expect(page.locator("#borrower-workspace")).toHaveCount(0);}finally{release();}await expect(page).toHaveURL(/login/);});

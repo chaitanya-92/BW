@@ -68,6 +68,19 @@ if not DEBUG:
     SECURE_REFERRER_POLICY = "same-origin"
 
 
-GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
-GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
-GOOGLE_REDIRECT_URI = os.environ.get("GOOGLE_REDIRECT_URI", "http://localhost:3000/api/auth/google/callback").strip()
+# Local OAuth credentials are stored outside Git, in the BW root.
+_google_local = {}
+if DEBUG:
+    _google_path = BASE_DIR.parent / ".env.google"
+    if _google_path.is_file():
+        for _line in _google_path.read_text(encoding="utf-8").splitlines():
+            _key, _sep, _value = _line.partition("=")
+            if _sep and _key.strip() in {"GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"}:
+                _google_local[_key.strip()] = _value.strip().strip("'\"")
+
+def _google_setting(key, default=""):
+    return os.environ.get(key, _google_local.get(key, default)).strip()
+
+GOOGLE_CLIENT_ID = _google_setting("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = _google_setting("GOOGLE_CLIENT_SECRET")
+GOOGLE_REDIRECT_URI = _google_setting("GOOGLE_REDIRECT_URI", "http://localhost:3000/api/auth/google/callback")

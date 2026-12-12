@@ -1,10 +1,18 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { LoaderCircle, AlertTriangle } from "lucide-react";
-export function PageLoader({ label = "Loading…" }) {
+import { LoaderCircle, AlertTriangle, WalletCards } from "lucide-react";
+export function PageLoader({ label = "Loading…", branded = false }) {
+  if (branded) return (
+    <div className="bc-brand-loader" role="status" aria-live="polite" data-testid="branded-loader">
+      <div className="bc-loader-emblem" aria-hidden="true"><WalletCards size={27} strokeWidth={1.7}/></div>
+      <strong>Borrower's Copilot</strong>
+      <span className="bc-loader-track" aria-hidden="true"><span/></span>
+      <span className="bc-loader-label">{label}</span>
+    </div>
+  );
   return (
     <div className="bc-loading-state" role="status" aria-live="polite">
-      <LoaderCircle size={22} className="bc-auth-spinner" aria-hidden="true" />
+      <span className="bc-inline-spinner" aria-hidden="true"/>
       <span>{label}</span>
     </div>
   );
