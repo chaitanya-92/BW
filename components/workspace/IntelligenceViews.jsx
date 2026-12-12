@@ -645,8 +645,13 @@ function MultiOffers() {
     [fictional, setFictional] = useState(false);
   const locked = busy || aiBusy;
   const [imported, setImported] = useState(null);
+  const [savedId,setSavedId]=useState(null),[history,setHistory]=useState([]),[historyError,setHistoryError]=useState("");
+  const [restoring,setRestoring]=useState(true);
+  function refreshHistory(){api("comparisons").then(setHistory).catch(e=>setHistoryError(e.message));}
+  useEffect(()=>{refreshHistory();const id=new URLSearchParams(window.location.search).get("comparison");if(!id){setRestoring(false);return;}api("comparisons/"+encodeURIComponent(id)).then(row=>{setSavedId(row.id);setData(row.result);setAi(row.ai?.status?row.ai:null);setAmount(String(row.inputs.amount));setTenure(String(row.inputs.tenure));setOffers(row.inputs.offers.map(o=>({...o,rate:String(o.rate),fee:String(o.fee)})));}).catch(e=>setError(e.message)).finally(()=>setRestoring(false));},[]);
   function clear() {
     setData(null);
+    setSavedId(null);
     setAi(null);
     setError("");
     setConsent(false);
@@ -676,12 +681,12 @@ function MultiOffers() {
     } catch {}
   }, []);
   useEffect(() => {
-    if (source.record) {
+    if (source.record && !savedId && !restoring) {
       setAmount(String(imported?.amount ?? source.record.answers.amount));
       setTenure(String(imported?.tenure ?? source.record.answers.tenure));
       clear();
     }
-  }, [source.record, imported]);
+  }, [source.record, imported, restoring]);
   function edit(i, key, value) {
     setOffers((old) => old.map((o, j) => (i === j ? { ...o, [key]: value } : o)));
     clear();
@@ -694,8 +699,9 @@ function MultiOffers() {
     setBusy(true);
     clear();
     try {
-      setData(await api("offers/multi", { method: "POST", data: payload() }));
-      notify("Offer comparison calculated.");
+      const row=await api("comparisons",{method:"POST",data:payload()});
+      setData(row.result);setSavedId(row.id);refreshHistory();
+      notify("Offer comparison calculated and saved.");
     } catch (e) {
       setError(e.message);
       notify(e.message, "error");
@@ -728,7 +734,8 @@ function MultiOffers() {
     setAiBusy(true);
     setAi(null);
     try {
-      setAi(await api("offers/explain", { method: "POST", data: { ...payload(), consent: true } }));
+      if(!savedId)return;
+      setAi(await api("comparisons/"+savedId+"/explain",{method:"POST",data:{consent:true}}));
     } catch (e) {
       setAi({
         status: "error",
@@ -741,6 +748,7 @@ function MultiOffers() {
       setAiBusy(false);
     }
   }
+  if(restoring)return <ContentSkeleton kind="cards" label="Loading comparison…"/>;
   const best = data?.offers.find((o) => o.offerId === data.bestOfferId);
   return (
     <div className="bi-stack">
@@ -761,6 +769,7 @@ function MultiOffers() {
             Load 5 demo offers
           </button>
         </div>
+        {savedId&&<p className="bc-notice">Saved comparison #{savedId}. Changes to quotes require a new comparison.</p>}
         {imported && (
           <p className="bc-notice">
             Verified document terms imported. Select your assessment or load a demo profile before
@@ -774,6 +783,7 @@ function MultiOffers() {
           <p className="bc-notice">Fictional demonstration offers — not real lender quotes.</p>
         )}
       </Panel>
+      <Panel><div className="flex flex-wrap justify-between gap-2"><h2>Saved comparisons</h2><Link href="/saved-offers" className="btn btn-outline btn-sm">View saved records</Link></div>{historyError&&<p role="alert">{historyError}</p>}{history.slice(0,3).map(row=><a key={row.id} href={"/multi-offers?comparison="+row.id} className="bc-notice flex justify-between gap-2"><span>Comparison #{row.id} · {row.result.offers.length} lenders</span><strong>{currency(row.result.amount)}</strong></a>)}</Panel>
       <fieldset disabled={locked} className="bi-stack">
         <SourceBar {...source} />
       </fieldset>
@@ -1054,7 +1064,7 @@ function MultiOffers() {
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              disabled={!consent || locked}
+              disabled={!consent || locked || !savedId}
               onClick={explain}
             >
               {aiBusy ? "Analyzing…" : "Explain with Grok"}
@@ -1070,7 +1080,7 @@ function MultiOffers() {
             )}
           </div>
           <p className="text-xs bc-muted">
-            Comparisons are temporary.{" "}
+            This comparison is saved to your account.{" "}
             <Link className="link" href="/offers">
               Save an individual comparison
             </Link>
