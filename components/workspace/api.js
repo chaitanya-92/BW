@@ -27,7 +27,14 @@ export async function api(path, { method = "GET", data } = {}) {
           .join("; ");
       const error = new Error(typeof detail === "string" && detail ? detail : "Request failed.");
       error.status = response.status;
-      if(response.status===401 && typeof window!=="undefined" && !["me","login","register","logout"].includes(path) && !path.startsWith("auth/") && !["/login","/register","/"].includes(window.location.pathname)) window.dispatchEvent(new CustomEvent("bc:session-expired"));
+      if (
+        response.status === 401 &&
+        typeof window !== "undefined" &&
+        !["me", "login", "register", "logout"].includes(path) &&
+        !path.startsWith("auth/") &&
+        !["/login", "/register", "/"].includes(window.location.pathname)
+      )
+        window.dispatchEvent(new CustomEvent("bc:session-expired"));
       throw error;
     }
     return payload;
