@@ -1,5 +1,7 @@
 /** @param {string} path @param {{ method?: string, data?: unknown }} [options] */
 export async function api(path, { method = "GET", data } = {}) {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("bc:request",{detail:1}));
+  try {
   const headers = { Accept: "application/json" };
   if (method !== "GET") {
     const csrf = await fetch("/api/csrf", { credentials: "same-origin", cache: "no-store" });
@@ -27,6 +29,7 @@ export async function api(path, { method = "GET", data } = {}) {
     throw error;
   }
   return payload;
+  } finally {if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("bc:request",{detail:-1}));}
 }
 export const currency = (amount) =>
   new Intl.NumberFormat("en-IN", {

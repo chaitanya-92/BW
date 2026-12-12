@@ -55,7 +55,7 @@ const faqs = [
   ],
   [
     "Can I save my results?",
-    "Yes. Sign in to save and revisit assessment results. Guest results are temporary in your browser tab.",
+    "Yes. Create an account or sign in to open your personal workspace and revisit saved results.",
   ],
   [
     "Are live bank rates included?",
@@ -63,7 +63,7 @@ const faqs = [
   ],
   [
     "Is my information stored?",
-    "Signed-in assessments are stored on the server. Guest results are temporary in your browser tab.",
+    "Assessments are saved to your account on the server. You must sign in to access the workspace.",
   ],
 ];
 function Intro({ kicker, title, description }) {
