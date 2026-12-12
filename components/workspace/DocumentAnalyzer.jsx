@@ -12,6 +12,7 @@ import {
   CircleAlert,
 } from "lucide-react";
 import { notify } from "../ui/toast";
+import { ConfirmDialog } from "../ui/Feedback";
 
 const patterns = [
   [
@@ -160,6 +161,7 @@ export default function DocumentAnalyzer() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [dragging, setDragging] = useState(false);
+  const [confirmation,setConfirmation]=useState(null);
   const input = useRef(null),
     reading = useRef(false),
     dragDepth = useRef(0),
@@ -245,6 +247,7 @@ export default function DocumentAnalyzer() {
     setDocs((old) => old.filter((d) => d.id !== id));
     if (selected === id) setSelected(docs.find((d) => d.id !== id)?.id ?? null);
     setError("");
+    notify("Document removed.");
   }
   function clear() {
     setDocs([]);
@@ -252,6 +255,7 @@ export default function DocumentAnalyzer() {
     setPaste("");
     setError("");
     if (input.current) input.current.value = "";
+    notify("Document review cleared.");
   }
   function transfer() {
     if (!verified.length || !equivalent) return;
@@ -388,7 +392,7 @@ export default function DocumentAnalyzer() {
                   className="btn btn-ghost btn-square btn-sm"
                   disabled={busy}
                   aria-label={"Remove " + d.name}
-                  onClick={() => remove(d.id)}
+                  onClick={() => setConfirmation({type:"remove",id:d.id,name:d.name})}
                 >
                   <Trash2 size={15} />
                 </button>
@@ -424,7 +428,7 @@ export default function DocumentAnalyzer() {
           >
             Load fictional example
           </button>
-          <button className="btn btn-ghost btn-sm" disabled={busy} onClick={clear}>
+          <button className="btn btn-ghost btn-sm" disabled={busy || (!docs.length && !paste && !error)} onClick={()=>setConfirmation({type:"clear"})}>
             Clear
           </button>
         </div>
@@ -534,7 +538,7 @@ export default function DocumentAnalyzer() {
           <button
             className="btn btn-primary w-fit"
             disabled={busy || !verified.length || !equivalent}
-            onClick={transfer}
+            onClick={()=>setConfirmation({type:"transfer"})}
           >
             Transfer {verified.length} verified offer{verified.length === 1 ? "" : "s"} to compare
             lenders
@@ -544,6 +548,22 @@ export default function DocumentAnalyzer() {
           )}
         </section>
       )}
+      <ConfirmDialog
+        open={confirmation!==null}
+        title={confirmation?.type==="remove"?"Remove document?":confirmation?.type==="clear"?"Clear document review?":"Transfer verified offers?"}
+        description={confirmation?.type==="remove"?"Remove "+confirmation.name+" and its extracted terms from this review? The original PDF on your device will not be deleted.":confirmation?.type==="clear"?"All "+docs.length+" documents, extracted terms and unsaved edits will be cleared. Your original files will remain on your device.":"Transfer "+verified.length+" verified offer"+(verified.length===1?"":"s")+" to Compare lenders? "+(docs.length>verified.length?(docs.length-verified.length)+" unverified or unreadable document(s) will not be included. ":"")+"The document review will close when you continue."}
+        confirmLabel={confirmation?.type==="remove"?"Remove document":confirmation?.type==="clear"?"Clear all":"Transfer offers"}
+        danger={confirmation?.type!=="transfer"}
+        onCancel={()=>setConfirmation(null)}
+        onConfirm={()=>{
+          if(busy||!confirmation)return;
+          const action=confirmation;
+          setConfirmation(null);
+          if(action.type==="remove")remove(action.id);
+          else if(action.type==="clear")clear();
+          else if(action.type==="transfer")transfer();
+        }}
+      />
     </div>
   );
 }

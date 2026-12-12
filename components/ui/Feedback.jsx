@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { LoaderCircle, AlertTriangle, WalletCards } from "lucide-react";
+import { useEffect, useRef, useId } from "react";
+import { LoaderCircle, AlertTriangle, WalletCards, ArrowRightLeft } from "lucide-react";
 export function PageLoader({ label = "Loading…", branded = false }) {
   if (branded)
     return (
@@ -38,16 +38,19 @@ export function ConfirmDialog({
   danger = false,
 }) {
   const ref = useRef(null);
+  const titleId=useId();
+  const descriptionId=useId();
   useEffect(() => {
     const d = ref.current;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {d.showModal();d.querySelector("[data-confirm-cancel]")?.focus();}
     else if (!open && d.open) d.close();
   }, [open]);
   return (
     <dialog
       ref={ref}
       className="bc-confirm-dialog"
-      aria-labelledby="bc-confirm-title"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       onCancel={(e) => {
         e.preventDefault();
         if (!busy) onCancel();
@@ -57,14 +60,15 @@ export function ConfirmDialog({
       }}
     >
       <div className="bc-confirm-body">
-        <AlertTriangle size={24} aria-hidden="true" />
-        <h2 id="bc-confirm-title">{title}</h2>
-        <p>{description}</p>
+        {danger?<AlertTriangle size={24} className="text-error" aria-hidden="true"/>:<ArrowRightLeft size={24} className="text-primary" aria-hidden="true"/>}
+        <h2 id={titleId}>{title}</h2>
+        <p id={descriptionId} className="break-words">{description}</p>
         <div className="flex justify-end gap-2">
-          <button className="btn btn-outline" disabled={busy} onClick={onCancel} autoFocus>
+          <button type="button" data-confirm-cancel className="btn btn-outline" disabled={busy} onClick={onCancel}>
             Cancel
           </button>
           <button
+            type="button"
             className={"btn " + (danger ? "btn-error" : "btn-primary")}
             disabled={busy}
             onClick={onConfirm}
