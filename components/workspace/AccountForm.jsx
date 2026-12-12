@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -52,6 +53,7 @@ function PasswordField({
   label,
   value,
   onChange,
+  onBlur,
   show,
   onToggle,
   autoComplete,
@@ -71,6 +73,7 @@ function PasswordField({
           autoComplete={autoComplete}
           value={value}
           onChange={onChange}
+          onBlur={onBlur}
           required
           maxLength={128}
           aria-invalid={invalid || undefined}
@@ -99,20 +102,55 @@ function PasswordField({
 
 export default function AccountForm({ register }) {
   const router = useRouter();
-  const [name, setName] = useState(""),
-    [email, setEmail] = useState(""),
-    [password, setPassword] = useState(""),
-    [confirm, setConfirm] = useState("");
+
   const [show, setShow] = useState(false),
     [showConfirm, setShowConfirm] = useState(false);
-  const [busy, setBusy] = useState(false),
-    [googleBusy, setGoogleBusy] = useState(false),
+  const [googleBusy, setGoogleBusy] = useState(false),
     [google, setGoogle] = useState(null),
-    [error, setError] = useState(""),
-    [fields, setFields] = useState({});
+    [error, setError] = useState("");
   const form = useRef(null),
     locked = useRef(false);
-  const blocked = busy || googleBusy;
+  const formik = useFormik({
+    initialValues:{name:"",email:"",password:"",confirm:""},
+    validate(values){
+      const errors={};
+      if(register&&!values.name.trim()) errors.name="Enter your full name.";
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email="Enter a valid email address.";
+      if(!values.password) errors.password="Enter your password.";
+      else if(register&&values.password.length<8) errors.password="Use at least 8 characters.";
+      else if(register&&/^\d+$/.test(values.password)) errors.password="Use a password that is not entirely numeric.";
+      if(register&&!values.confirm) errors.confirm="Confirm your password.";
+      else if(register&&values.confirm!==values.password) errors.confirm="Passwords do not match.";
+      return errors;
+    },
+    onSubmit: async values=>{
+      if(locked.current)return;
+      locked.current=true;setError("");
+      try{
+        await api(register?"register":"login",{method:"POST",data:{name:values.name.trim(),email:values.email.trim().toLowerCase(),password:values.password,...(register?{confirmPassword:values.confirm}:{})}});
+        notify(register?"Account created successfully.":"Signed in successfully.");
+        clearGuestResult();
+        const next=new URLSearchParams(window.location.search).get("next");
+        router.replace(next&&/^\/(?!\/)[a-z][a-z0-9/\-]*(?:\?[^#]*)?$/.test(next)&&!/^\/(login|register|api)(?:[/?]|$)/.test(next)?next:"/dashboard");
+        router.refresh();
+      }catch(e){setError(e.message);notify(e.message,"error");}
+      finally{locked.current=false;}
+    }
+  });
+  const {name,email,password,confirm}=formik.values;
+  const fields=Object.fromEntries(Object.entries(formik.errors).filter(([key])=>formik.touched[key]));
+  const busy=formik.isSubmitting;
+  const blocked=busy||googleBusy;
+  useEffect(()=>{
+    if(formik.submitCount&&!formik.isSubmitting&&Object.keys(formik.errors).length){
+      form.current?.querySelector("#bc-"+Object.keys(formik.errors)[0])?.focus();
+    }
+  },[formik.submitCount,formik.isSubmitting]);
+  function update(key,value){formik.setFieldValue(key,value);setError("");}
+  function authLink(path){
+    const next=typeof window!=="undefined"?new URLSearchParams(window.location.search).get("next"):null;
+    return next?path+"?next="+encodeURIComponent(next):path;
+  }
   useEffect(() => {
     let active = true;
     api("auth/google/config")
@@ -129,70 +167,15 @@ export default function AccountForm({ register }) {
     };
   }, []);
   useEffect(() => {
-    setPassword("");
-    setConfirm("");
+    formik.resetForm();
     setShow(false);
     setShowConfirm(false);
-    setFields({});
     setError(
       Object.hasOwn(messages, new URLSearchParams(window.location.search).get("google"))
         ? messages[new URLSearchParams(window.location.search).get("google")]
         : "",
     );
   }, [register]);
-  function update(key, set, value) {
-    set(value);
-    setFields((old) => ({ ...old, [key]: undefined }));
-    setError("");
-  }
-  function validate() {
-    const next = {};
-    if (register && !name.trim()) next.name = "Enter your full name.";
-    if (!email.trim() || !form.current.elements.email.validity.valid)
-      next.email = "Enter a valid email address.";
-    if (!password) next.password = "Enter your password.";
-    else if (register && password.length < 8) next.password = "Use at least 8 characters.";
-    else if (register && /^\d+$/.test(password))
-      next.password = "Use a password that is not entirely numeric.";
-    if (register && confirm !== password) next.confirm = "Passwords do not match.";
-    else if (register && !confirm) next.confirm = "Confirm your password.";
-    setFields(next);
-    const key = Object.keys(next)[0];
-    if (key) {
-      form.current.querySelector("#bc-" + key)?.focus();
-      return false;
-    }
-    return true;
-  }
-  async function submit(event) {
-    event.preventDefault();
-    if (locked.current) return;
-    setError("");
-    if (!validate()) return;
-    locked.current = true;
-    setBusy(true);
-    try {
-      await api(register ? "register" : "login", {
-        method: "POST",
-        data: {
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-          password,
-          ...(register ? { confirmPassword: confirm } : {}),
-        },
-      });
-      notify(register ? "Account created successfully." : "Signed in successfully.");
-      clearGuestResult();
-      router.replace("/dashboard");
-      router.refresh();
-    } catch (e) {
-      setError(e.message);
-      notify(e.message, "error");
-    } finally {
-      locked.current = false;
-      setBusy(false);
-    }
-  }
   async function googleSignIn() {
     if (locked.current || google !== true) return;
     locked.current = true;
@@ -248,10 +231,10 @@ export default function AccountForm({ register }) {
       <section className="bc-auth-form" aria-labelledby="bc-auth-heading">
         <div className="bc-auth-form-inner">
           <nav className="bc-auth-tabs" aria-label="Account access">
-            <Link href="/login" aria-current={!register ? "page" : undefined}>
+            <Link href={authLink("/login")} aria-current={!register ? "page" : undefined}>
               Log in
             </Link>
-            <Link href="/register" aria-current={register ? "page" : undefined}>
+            <Link href={authLink("/register")} aria-current={register ? "page" : undefined}>
               Sign up
             </Link>
           </nav>
@@ -283,7 +266,7 @@ export default function AccountForm({ register }) {
           <form
             className="bc-auth-fields"
             ref={form}
-            onSubmit={submit}
+            onSubmit={formik.handleSubmit}
             noValidate
             aria-busy={blocked}
           >
@@ -302,7 +285,7 @@ export default function AccountForm({ register }) {
                   disabled={blocked}
                   aria-invalid={!!fields.name || undefined}
                   aria-describedby={fields.name ? "bc-name-error" : undefined}
-                  onChange={(e) => update("name", setName, e.target.value)}
+                  onChange={(e) => update("name", e.target.value)} onBlur={()=>formik.setFieldTouched("name",true)}
                 />
                 {fields.name && (
                   <p className="bc-auth-field-error" id="bc-name-error">
@@ -326,7 +309,7 @@ export default function AccountForm({ register }) {
                 disabled={blocked}
                 aria-invalid={!!fields.email || undefined}
                 aria-describedby={fields.email ? "bc-email-error" : undefined}
-                onChange={(e) => update("email", setEmail, e.target.value)}
+                onChange={(e) => update("email", e.target.value)} onBlur={()=>formik.setFieldTouched("email",true)}
               />
               {fields.email && (
                 <p className="bc-auth-field-error" id="bc-email-error">
@@ -338,7 +321,7 @@ export default function AccountForm({ register }) {
               id="bc-password"
               label="Password"
               value={password}
-              onChange={(e) => update("password", setPassword, e.target.value)}
+              onChange={(e) => update("password", e.target.value)} onBlur={()=>formik.setFieldTouched("password",true)}
               show={show}
               onToggle={() => setShow((v) => !v)}
               autoComplete={register ? "new-password" : "current-password"}
@@ -369,7 +352,7 @@ export default function AccountForm({ register }) {
                   id="bc-confirm"
                   label="Confirm password"
                   value={confirm}
-                  onChange={(e) => update("confirm", setConfirm, e.target.value)}
+                  onChange={(e) => update("confirm", e.target.value)} onBlur={()=>formik.setFieldTouched("confirm",true)}
                   show={showConfirm}
                   onToggle={() => setShowConfirm((v) => !v)}
                   autoComplete="new-password"
@@ -414,16 +397,11 @@ export default function AccountForm({ register }) {
           </form>
           <p className="bc-auth-switch">
             {register ? "Already have an account?" : "New to Borrower's Copilot?"}{" "}
-            <Link className="link link-primary" href={register ? "/login" : "/register"}>
+            <Link className="link link-primary" href={authLink(register ? "/login" : "/register")}>
               {register ? "Sign in" : "Create an account"}
             </Link>
           </p>
-          <div className="bc-auth-guest">
-            <Link className="btn btn-ghost btn-sm w-full" href="/dashboard">
-              Continue as guest <ArrowRight size={14} />
-            </Link>
-            <p className="bc-auth-note">Guest assessments are temporary.</p>
-          </div>
+
         </div>
       </section>
     </div>
