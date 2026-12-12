@@ -1,5 +1,6 @@
 "use client";
 import { notify } from "../ui/toast";
+import { ContentSkeleton } from "../ui/ContentSkeleton";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -8,6 +9,7 @@ import SelectControl from "../ui/SelectControl";
 
 export default function OfferView() {
   const [records, setRecords] = useState([]);
+  const [loading,setLoading]=useState(true);
   const [guest, setGuest] = useState(null);
   const [selected, setSelected] = useState("");
   const [terms, setTerms] = useState({ amount: "300000", rate: "12", tenure: "36", fee: "0" });
@@ -16,10 +18,12 @@ export default function OfferView() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    let live=true;
     const local = guestResult();
     setGuest(local);
     api("assessments")
       .then((rows) => {
+        if(!live)return;
         setRecords(rows);
         if (rows.length) {
           setSelected(String(rows[0].id));
@@ -31,8 +35,9 @@ export default function OfferView() {
         } else if (local) setSelected("guest");
       })
       .catch(() => {
-        if (local) setSelected("guest");
-      });
+        if (live&&local) setSelected("guest");
+      }).finally(()=>{if(live)setLoading(false);});
+    return()=>{live=false;};
   }, []);
 
   async function compare(event) {
@@ -56,6 +61,7 @@ export default function OfferView() {
     }
   }
   const c = output?.comparison;
+  if(loading)return <ContentSkeleton kind="form" label="Loading loan assessment…"/>;
   return (
     <div className="grid gap-3 lg:grid-cols-2">
       <section className="bc-panel">

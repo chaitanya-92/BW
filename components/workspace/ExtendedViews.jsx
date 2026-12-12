@@ -1,5 +1,6 @@
 "use client";
-import { PageLoader, ConfirmDialog } from "../ui/Feedback";
+import { ConfirmDialog } from "../ui/Feedback";
+import { ContentSkeleton } from "../ui/ContentSkeleton";
 import { notify } from "../ui/toast";
 
 import Link from "next/link";
@@ -63,7 +64,7 @@ export function SavedOffers() {
         </Link>
       </div>
       <ErrorBox error={error} />
-      {!rows && !error && <PageLoader label="Loading saved offers…" />}
+      {!rows && !error && <ContentSkeleton label="Loading saved offers…" kind="table"/>}
       {rows?.length === 0 && (
         <p className="mt-4">No saved offers. Compare terms against a saved assessment.</p>
       )}
@@ -214,7 +215,7 @@ export function QuestionManager() {
         </p>
         <ErrorBox error={error} />
       </Panel>
-      {!rows && !error && <PageLoader label="Loading definitions…" />}
+      {!rows && !error && <ContentSkeleton label="Loading definitions…" kind="list"/>}
       <div className="grid gap-3 lg:grid-cols-2">
         {rows?.map((q) => (
           <QuestionEditor key={q.key} question={q} onSaved={setRows} />

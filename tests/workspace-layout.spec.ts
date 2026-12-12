@@ -44,3 +44,23 @@ test("mobile retains the rounded workspace without horizontal overflow", async (
     true,
   );
 });
+
+test("sidebar navigation keeps shell mounted and loads skeleton in content only",async({page})=>{
+ let meCalls=0;await page.route("**/api/me",route=>{meCalls++;return route.fulfill({json:{id:1,name:"Demo Borrower",email:"demo@example.com",isStaff:false}});});
+ await page.route("**/api/assessments",route=>route.fulfill({json:[]}));
+ await page.goto("/dashboard");await expect(page.getByTestId("borrower-dashboard")).toBeVisible();
+ const sidebar=page.getByRole("complementary",{name:"Workspace navigation"}),header=page.getByRole("banner",{name:"Workspace header"});
+ await sidebar.evaluate(el=>el.setAttribute("data-persist-marker","sidebar"));await header.evaluate(el=>el.setAttribute("data-persist-marker","header"));
+ let release:()=>void=()=>{};const wait=new Promise<void>(r=>{release=r});
+ await page.route("**/api/assessments",async route=>{await wait;await route.fulfill({json:[]});});
+ try{await sidebar.getByRole("link",{name:"Negotiation assistant",exact:true}).click();
+ await expect(page).toHaveURL(/negotiation/);
+ await expect(page.locator("#borrower-workspace").getByTestId("content-skeleton").first()).toBeVisible();
+ await expect(sidebar).toHaveAttribute("data-persist-marker","sidebar");await expect(header).toHaveAttribute("data-persist-marker","header");
+ await expect(page.getByTestId("branded-loader")).toHaveCount(0);
+ expect(meCalls).toBe(1);
+ }finally{release();}
+ await expect(page.getByRole("heading",{name:"Assessment source"})).toBeVisible();
+ await expect(page.locator("#borrower-workspace").getByTestId("content-skeleton")).toHaveCount(0);
+ await expect(sidebar.getByRole("link",{name:"Negotiation assistant",exact:true})).toHaveAttribute("aria-current","page");
+});

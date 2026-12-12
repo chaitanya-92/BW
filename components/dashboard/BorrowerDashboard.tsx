@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, guestResult } from "../workspace/api";
+import { ContentSkeleton } from "../ui/ContentSkeleton";
 import { DashboardIntelligence } from "../workspace/IntelligenceViews";
 import {
   ArrowRight,
@@ -193,6 +194,7 @@ export default function BorrowerDashboard() {
     }>
   >([]);
   const [connected, setConnected] = useState(false);
+  const [loading,setLoading]=useState(true);
   const [guest, setGuest] = useState(null);
   useEffect(() => {
     setGuest(guestResult());
@@ -206,12 +208,14 @@ export default function BorrowerDashboard() {
           setConnected(true);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(()=>{if(live)setLoading(false);});
     return () => {
       live = false;
     };
   }, []);
   const latest = records[0];
+  if(loading)return <ContentSkeleton heading label="Loading overview…"/>;
   return (
     <div className="bd-dashboard" data-testid="borrower-dashboard">
       <header className="bd-page-header">
@@ -340,7 +344,7 @@ export default function BorrowerDashboard() {
               <p>
                 {connected
                   ? "Start an assessment to create your first record."
-                  : "Sign in and connect the backend to save history."}
+                  : "Check the backend connection to retrieve saved history."}
               </p>
             </div>
           )}
@@ -367,11 +371,11 @@ export default function BorrowerDashboard() {
       <section className="bc-panel bd-status" aria-label="Workspace status">
         <ShieldCheck size={20} className="text-primary shrink-0" />
         <div>
-          <h2>{connected ? "Account connected" : "Guest workspace"}</h2>
+          <h2>{connected ? "Account connected" : "Records unavailable"}</h2>
           <p>
             {connected
               ? "Your assessments are saved to your account."
-              : "Sign in to save assessments, or use the assessment tool as a guest."}
+              : "Assessment records could not be loaded. Check the backend and try again."}
           </p>
         </div>
         <Link href="/settings" className="btn btn-outline btn-sm">
