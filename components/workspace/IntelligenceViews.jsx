@@ -899,9 +899,8 @@ function MultiOffers() {
           </div>
         </div>
         {savedId && (
-          <p className="bc-notice">
-            Saved comparison #{savedId}. Changes to quotes require a new comparison.
-          </p>
+          <div className="bc-notice flex flex-wrap items-center justify-between gap-2"><span>
+            Saved comparison #{savedId}. This is a historical snapshot; the original rule version and financial results are preserved.</span><button className="btn btn-outline btn-sm" disabled={locked} onClick={clear}>Start new comparison</button></div>
         )}
         {imported && (
           <p className="bc-notice">
@@ -937,7 +936,7 @@ function MultiOffers() {
           </a>
         ))}
       </Panel>
-      <fieldset disabled={locked} className="bi-stack">
+      {!savedId&&<fieldset disabled={locked} className="bi-stack">
         <SourceBar
           {...source}
           setRecord={(record) => {
@@ -945,8 +944,8 @@ function MultiOffers() {
             source.setRecord(record);
           }}
         />
-      </fieldset>
-      {!source.loading && (
+      </fieldset>}
+      {!savedId && !source.loading && (
         <Panel>
           <h2>Enter lender quotes</h2>
           {!source.record && (

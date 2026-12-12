@@ -64,5 +64,6 @@ export function guestResult() {
 export function clearGuestResult() {
   try {
     sessionStorage.removeItem("bc-current-result");
+    sessionStorage.removeItem("bc-verified-offers");
   } catch {}
 }
