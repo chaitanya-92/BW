@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AppToast from "../components/ui/AppToast";
-import RequestProgress from "../components/ui/RequestProgress";
+import PersistentShell from "../components/PersistentShell";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 const geist = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
@@ -16,8 +16,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="borrower-light" className={manrope.variable + " " + geist.variable}>
       <body>
-        {children}
-        <RequestProgress />
+        <PersistentShell>{children}</PersistentShell>
         <AppToast />
       </body>
     </html>

@@ -120,7 +120,10 @@ function Chrome({
   const [collapsed, setCollapsed] = useState(false);
   const drawer = useRef(null);
   const auth = path === "/login" || path === "/register";
-  const sessionScope = auth ? "auth" : path;
+  const sessionScope = auth ? "auth" : "workspace";
+  const latestPath = useRef(path);
+  latestPath.current=path;
+  const contentRef=useRef(null);
   const title = items.find((item) => item.href === path)?.label || "Workspace";
   const openDrawer = () => drawer.current?.showModal();
   const closeDrawer = () => drawer.current?.close();
@@ -132,7 +135,7 @@ function Chrome({
   const [confirmLogout, setConfirmLogout] = useState(false);
   useEffect(() => {
     let live = true;
-    setSession({ path, state: "loading" });
+    setSession({ path:sessionScope, state: "loading" });
     api("me")
       .then((value) => {
         if (!live) return;
@@ -140,16 +143,13 @@ function Chrome({
           setUser(null);
           setSession({ path, state: "guest" });
           if (!auth)
-            router.replace("/login?next=" + encodeURIComponent(path + window.location.search));
+            router.replace("/login?next=" + encodeURIComponent(latestPath.current + window.location.search));
           return;
         }
         setUser(value);
         setSession({ path, state: "ready" });
         if (auth) router.replace("/dashboard");
-        else if (path.startsWith("/admin") && !value.isStaff) {
-          notify("Administrator access is required.", "error");
-          router.replace("/dashboard");
-        }
+
       })
       .catch((e) => {
         if (!live) return;
@@ -157,7 +157,7 @@ function Chrome({
         if (e.status === 401 || e.status === 403) {
           setSession({ path, state: "guest" });
           if (!auth) {
-            const next = path + window.location.search;
+            const next = latestPath.current + window.location.search;
             router.replace("/login?next=" + encodeURIComponent(next));
           }
         } else setSession({ path, state: "error" });
@@ -166,6 +166,23 @@ function Chrome({
       live = false;
     };
   }, [sessionScope, retry]);
+  useEffect(()=>{
+    if(auth||session.state!=="ready")return;
+    if(path.startsWith("/admin")&&!user?.isStaff){
+      notify("Administrator access is required.","error");router.replace("/dashboard");
+    }
+  },[path,auth,session.state,user?.isStaff,router]);
+  useEffect(()=>{
+    if(auth)return;
+    function expired(){
+      clearGuestResult();setUser(null);setSession({path:"workspace",state:"guest"});
+      router.replace("/login?next="+encodeURIComponent(latestPath.current+window.location.search));
+    }
+    window.addEventListener("bc:session-expired",expired);
+    return()=>window.removeEventListener("bc:session-expired",expired);
+  },[auth,router]);
+  useEffect(()=>{if(contentRef.current)contentRef.current.scrollTop=0;},[path]);
+
   useEffect(() => {
     if (
       path === "/dashboard" &&
@@ -183,6 +200,7 @@ function Chrome({
       notify("Signed out successfully.");
       clearGuestResult();
       setUser(null);
+      setSession({path:"workspace",state:"guest"});
       setConfirmLogout(false);
       router.replace("/login");
       router.refresh();
@@ -228,13 +246,12 @@ function Chrome({
 
   if (
     !auth &&
-    (session.path !== path ||
-      session.state !== "ready" ||
-      (path.startsWith("/admin") && !user?.isStaff))
+    (session.path !== sessionScope ||
+      session.state !== "ready" || !user)
   )
     return (
       <div className="bc-session-screen">
-        {session.path === path && session.state === "error" ? (
+        {session.path === sessionScope && session.state === "error" ? (
           <section className="bc-panel">
             <h2>Unable to check your session</h2>
             <p>Please check the backend connection and retry.</p>
@@ -355,14 +372,14 @@ function Chrome({
           />
         </aside>
       )}
-      <main className="bc-workspace" id="borrower-workspace">
+      <main ref={contentRef} className="bc-workspace" id="borrower-workspace">
         <WorkspaceEntrance
           key={path}
           intensity={intensity}
           mode="navigation"
           className="bc-workspace-page"
         >
-          {children}
+          {path.startsWith("/admin")&&!user?.isStaff?<PageLoader label="Returning to your workspace…"/>:children}
         </WorkspaceEntrance>
       </main>
       {mode === "dock" && (
