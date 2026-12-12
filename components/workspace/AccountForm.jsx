@@ -111,45 +111,76 @@ export default function AccountForm({ register }) {
   const form = useRef(null),
     locked = useRef(false);
   const formik = useFormik({
-    initialValues:{name:"",email:"",password:"",confirm:""},
-    validate(values){
-      const errors={};
-      if(register&&!values.name.trim()) errors.name="Enter your full name.";
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email="Enter a valid email address.";
-      if(!values.password) errors.password="Enter your password.";
-      else if(register&&values.password.length<8) errors.password="Use at least 8 characters.";
-      else if(register&&/^\d+$/.test(values.password)) errors.password="Use a password that is not entirely numeric.";
-      if(register&&!values.confirm) errors.confirm="Confirm your password.";
-      else if(register&&values.confirm!==values.password) errors.confirm="Passwords do not match.";
+    initialValues: { name: "", email: "", password: "", confirm: "" },
+    validate(values) {
+      const errors = {};
+      if (register && !values.name.trim()) errors.name = "Enter your full name.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()))
+        errors.email = "Enter a valid email address.";
+      if (!values.password) errors.password = "Enter your password.";
+      else if (register && values.password.length < 8)
+        errors.password = "Use at least 8 characters.";
+      else if (register && /^\d+$/.test(values.password))
+        errors.password = "Use a password that is not entirely numeric.";
+      if (register && !values.confirm) errors.confirm = "Confirm your password.";
+      else if (register && values.confirm !== values.password)
+        errors.confirm = "Passwords do not match.";
       return errors;
     },
-    onSubmit: async values=>{
-      if(locked.current)return;
-      locked.current=true;setError("");
-      try{
-        await api(register?"register":"login",{method:"POST",data:{name:values.name.trim(),email:values.email.trim().toLowerCase(),password:values.password,...(register?{confirmPassword:values.confirm}:{})}});
-        notify(register?"Account created successfully.":"Signed in successfully.");
+    onSubmit: async (values) => {
+      if (locked.current) return;
+      locked.current = true;
+      setError("");
+      try {
+        await api(register ? "register" : "login", {
+          method: "POST",
+          data: {
+            name: values.name.trim(),
+            email: values.email.trim().toLowerCase(),
+            password: values.password,
+            ...(register ? { confirmPassword: values.confirm } : {}),
+          },
+        });
+        notify(register ? "Account created successfully." : "Signed in successfully.");
         clearGuestResult();
-        const next=new URLSearchParams(window.location.search).get("next");
-        router.replace(next&&/^\/(?!\/)[a-z][a-z0-9/\-]*(?:\?[^#]*)?$/.test(next)&&!/^\/(login|register|api)(?:[/?]|$)/.test(next)?next:"/dashboard");
+        const next = new URLSearchParams(window.location.search).get("next");
+        router.replace(
+          next &&
+            /^\/(?!\/)[a-z][a-z0-9/\-]*(?:\?[^#]*)?$/.test(next) &&
+            !/^\/(login|register|api)(?:[/?]|$)/.test(next)
+            ? next
+            : "/dashboard",
+        );
         router.refresh();
-      }catch(e){setError(e.message);notify(e.message,"error");}
-      finally{locked.current=false;}
-    }
+      } catch (e) {
+        setError(e.message);
+        notify(e.message, "error");
+      } finally {
+        locked.current = false;
+      }
+    },
   });
-  const {name,email,password,confirm}=formik.values;
-  const fields=Object.fromEntries(Object.entries(formik.errors).filter(([key])=>formik.touched[key]));
-  const busy=formik.isSubmitting;
-  const blocked=busy||googleBusy;
-  useEffect(()=>{
-    if(formik.submitCount&&!formik.isSubmitting&&Object.keys(formik.errors).length){
-      form.current?.querySelector("#bc-"+Object.keys(formik.errors)[0])?.focus();
+  const { name, email, password, confirm } = formik.values;
+  const fields = Object.fromEntries(
+    Object.entries(formik.errors).filter(([key]) => formik.touched[key]),
+  );
+  const busy = formik.isSubmitting;
+  const blocked = busy || googleBusy;
+  useEffect(() => {
+    if (formik.submitCount && !formik.isSubmitting && Object.keys(formik.errors).length) {
+      form.current?.querySelector("#bc-" + Object.keys(formik.errors)[0])?.focus();
     }
-  },[formik.submitCount,formik.isSubmitting]);
-  function update(key,value){formik.setFieldValue(key,value);setError("");}
-  function authLink(path){
-    const next=typeof window!=="undefined"?new URLSearchParams(window.location.search).get("next"):null;
-    return next?path+"?next="+encodeURIComponent(next):path;
+  }, [formik.submitCount, formik.isSubmitting]);
+  function update(key, value) {
+    formik.setFieldValue(key, value);
+    setError("");
+  }
+  function authLink(path) {
+    const next =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("next")
+        : null;
+    return next ? path + "?next=" + encodeURIComponent(next) : path;
   }
   useEffect(() => {
     let active = true;
@@ -285,7 +316,8 @@ export default function AccountForm({ register }) {
                   disabled={blocked}
                   aria-invalid={!!fields.name || undefined}
                   aria-describedby={fields.name ? "bc-name-error" : undefined}
-                  onChange={(e) => update("name", e.target.value)} onBlur={()=>formik.setFieldTouched("name",true)}
+                  onChange={(e) => update("name", e.target.value)}
+                  onBlur={() => formik.setFieldTouched("name", true)}
                 />
                 {fields.name && (
                   <p className="bc-auth-field-error" id="bc-name-error">
@@ -309,7 +341,8 @@ export default function AccountForm({ register }) {
                 disabled={blocked}
                 aria-invalid={!!fields.email || undefined}
                 aria-describedby={fields.email ? "bc-email-error" : undefined}
-                onChange={(e) => update("email", e.target.value)} onBlur={()=>formik.setFieldTouched("email",true)}
+                onChange={(e) => update("email", e.target.value)}
+                onBlur={() => formik.setFieldTouched("email", true)}
               />
               {fields.email && (
                 <p className="bc-auth-field-error" id="bc-email-error">
@@ -321,7 +354,8 @@ export default function AccountForm({ register }) {
               id="bc-password"
               label="Password"
               value={password}
-              onChange={(e) => update("password", e.target.value)} onBlur={()=>formik.setFieldTouched("password",true)}
+              onChange={(e) => update("password", e.target.value)}
+              onBlur={() => formik.setFieldTouched("password", true)}
               show={show}
               onToggle={() => setShow((v) => !v)}
               autoComplete={register ? "new-password" : "current-password"}
@@ -352,7 +386,8 @@ export default function AccountForm({ register }) {
                   id="bc-confirm"
                   label="Confirm password"
                   value={confirm}
-                  onChange={(e) => update("confirm", e.target.value)} onBlur={()=>formik.setFieldTouched("confirm",true)}
+                  onChange={(e) => update("confirm", e.target.value)}
+                  onBlur={() => formik.setFieldTouched("confirm", true)}
                   show={showConfirm}
                   onToggle={() => setShowConfirm((v) => !v)}
                   autoComplete="new-password"
@@ -401,7 +436,6 @@ export default function AccountForm({ register }) {
               {register ? "Sign in" : "Create an account"}
             </Link>
           </p>
-
         </div>
       </section>
     </div>

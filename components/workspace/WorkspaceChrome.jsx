@@ -125,29 +125,44 @@ function Chrome({
   const closeDrawer = () => drawer.current?.close();
   const [mobile, setMobile] = useState(false);
   const [user, setUser] = useState(null);
-  const [session, setSession] = useState({path:"",state:"loading"});
-  const [retry,setRetry]=useState(0);
-  const [signingOut,setSigningOut]=useState(false);
-  const [confirmLogout,setConfirmLogout]=useState(false);
+  const [session, setSession] = useState({ path: "", state: "loading" });
+  const [retry, setRetry] = useState(0);
+  const [signingOut, setSigningOut] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   useEffect(() => {
     let live = true;
-    setSession({path,state:"loading"});
-    api("me").then(value=>{
-      if(!live)return;
-      if(!value?.id) {setUser(null);setSession({path,state:"guest"});return;}
-      setUser(value);setSession({path,state:"ready"});
-      if(auth)router.replace("/dashboard");
-      else if(path.startsWith("/admin")&&!value.isStaff){notify("Administrator access is required.","error");router.replace("/dashboard");}
-    }).catch(e=>{
-      if(!live)return;
-      setUser(null);
-      if(e.status===401||e.status===403){
-        setSession({path,state:"guest"});
-        if(!auth){const next=path+window.location.search;router.replace("/login?next="+encodeURIComponent(next));}
-      }else setSession({path,state:"error"});
-    });
-    return ()=>{live=false;};
-  },[path,retry]);
+    setSession({ path, state: "loading" });
+    api("me")
+      .then((value) => {
+        if (!live) return;
+        if (!value?.id) {
+          setUser(null);
+          setSession({ path, state: "guest" });
+          return;
+        }
+        setUser(value);
+        setSession({ path, state: "ready" });
+        if (auth) router.replace("/dashboard");
+        else if (path.startsWith("/admin") && !value.isStaff) {
+          notify("Administrator access is required.", "error");
+          router.replace("/dashboard");
+        }
+      })
+      .catch((e) => {
+        if (!live) return;
+        setUser(null);
+        if (e.status === 401 || e.status === 403) {
+          setSession({ path, state: "guest" });
+          if (!auth) {
+            const next = path + window.location.search;
+            router.replace("/login?next=" + encodeURIComponent(next));
+          }
+        } else setSession({ path, state: "error" });
+      });
+    return () => {
+      live = false;
+    };
+  }, [path, retry]);
   useEffect(() => {
     if (
       path === "/dashboard" &&
@@ -170,7 +185,9 @@ function Chrome({
       router.refresh();
     } catch (e) {
       notify(e.message, "error");
-    } finally {setSigningOut(false);}
+    } finally {
+      setSigningOut(false);
+    }
   }
   useEffect(() => {
     closeDrawer();
@@ -206,7 +223,32 @@ function Chrome({
     },
   ];
 
-  if (!auth && (session.path!==path || session.state!=="ready" || (path.startsWith("/admin")&&!user?.isStaff))) return <div className="bc-session-screen">{session.path===path&&session.state==="error"?<section className="bc-panel"><h2>Unable to check your session</h2><p>Please check the backend connection and retry.</p><button className="btn btn-primary" onClick={()=>setRetry(v=>v+1)}>Try again</button><Link className="btn btn-ghost" href="/login">Sign in</Link></section>:<PageLoader label={session.state==="guest"?"Taking you to sign in…":"Checking your session…"}/>}</div>;
+  if (
+    !auth &&
+    (session.path !== path ||
+      session.state !== "ready" ||
+      (path.startsWith("/admin") && !user?.isStaff))
+  )
+    return (
+      <div className="bc-session-screen">
+        {session.path === path && session.state === "error" ? (
+          <section className="bc-panel">
+            <h2>Unable to check your session</h2>
+            <p>Please check the backend connection and retry.</p>
+            <button className="btn btn-primary" onClick={() => setRetry((v) => v + 1)}>
+              Try again
+            </button>
+            <Link className="btn btn-ghost" href="/login">
+              Sign in
+            </Link>
+          </section>
+        ) : (
+          <PageLoader
+            label={session.state === "guest" ? "Taking you to sign in…" : "Checking your session…"}
+          />
+        )}
+      </div>
+    );
   if (auth)
     return (
       <div className="bc-auth-shell">
@@ -327,7 +369,15 @@ function Chrome({
           showLabels={labels}
         />
       )}
-      <ConfirmDialog open={confirmLogout} title="Sign out?" description="Your saved assessments remain in your account." confirmLabel="Sign out" busy={signingOut} onCancel={()=>setConfirmLogout(false)} onConfirm={signOut}/>
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Sign out?"
+        description="Your saved assessments remain in your account."
+        confirmLabel="Sign out"
+        busy={signingOut}
+        onCancel={() => setConfirmLogout(false)}
+        onConfirm={signOut}
+      />
       <dialog
         ref={drawer}
         className="bc-mobile-drawer"
