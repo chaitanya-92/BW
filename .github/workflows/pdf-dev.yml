@@ -1,0 +1,25 @@
+name: PDF development regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'components/workspace/DocumentAnalyzer.jsx'
+      - 'scripts/prepare-pdf-worker.mjs'
+      - 'tests/document-analyzer.spec.ts'
+      - 'package-lock.json'
+      - 'playwright.config.ts'
+      - '.github/workflows/pdf-dev.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      BC_TEST_DEV: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/document-analyzer.spec.ts --workers=1

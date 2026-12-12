@@ -68,19 +68,33 @@ function reviewTerms(rows, name) {
     fee: Number.isFinite(fee) ? String(Math.round(fee * 100) / 100) : "",
   };
 }
+let readerPromise;
+function loadPdfReader() {
+  if (!readerPromise) {
+    // A same-origin native ESM import, not a Next.js/webpack package import.
+    readerPromise = import(/* webpackIgnore: true */ /* turbopackIgnore: true */ "/pdf-engine/pdf.min.mjs").then(pdfjs=>{
+      pdfjs.GlobalWorkerOptions.workerSrc = "/pdf-engine/pdf.worker.min.mjs";
+      return pdfjs;
+    }).catch(error=>{readerPromise=undefined;console.error("PDF reader initialization failed",error);throw Error("PDF reader could not start. Restart the development server and refresh the page.");});
+  }
+  return readerPromise;
+}
 async function extract(file) {
   if (!file.name.toLowerCase().endsWith(".pdf") || file.size > 5 * 1024 * 1024)
     throw Error("Select a PDF of 5 MB or less.");
   let task, timer;
   try {
-    const pdfjs = await import("pdfjs-dist");
-    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    const pdfjs = await loadPdfReader();
     task = pdfjs.getDocument({
       data: new Uint8Array(await file.arrayBuffer()),
       isEvalSupported: false,
       disableFontFace: true,
       useSystemFonts: false,
       stopAtErrors: true,
+      cMapUrl:"/pdf-engine/cmaps/",
+      cMapPacked:true,
+      standardFontDataUrl:"/pdf-engine/standard_fonts/",
+      wasmUrl:"/pdf-engine/wasm/",
     });
     const work = async () => {
       const pdf = await task.promise;
@@ -185,6 +199,7 @@ export default function DocumentAnalyzer() {
           });
           success++;
         } catch (e) {
+          console.error("PDF extraction failed",e);
           patch(d.id, { status: "error", error: e.message || "Unable to read PDF." });
         }
       }
