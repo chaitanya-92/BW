@@ -28,10 +28,16 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     const response = await fetch(url, {
       method: request.method,
       headers,
-      body: ["GET", "HEAD"].includes(request.method) ? undefined : request.headers.get("content-type")?.startsWith("multipart/form-data") ? await request.arrayBuffer() : await request.text(),
+      body: ["GET", "HEAD"].includes(request.method)
+        ? undefined
+        : request.headers.get("content-type")?.startsWith("multipart/form-data")
+          ? await request.arrayBuffer()
+          : await request.text(),
       cache: "no-store",
       redirect: "manual",
-      signal: AbortSignal.timeout(path.at(-1) === "explain" ? 25000 : path[0] === "documents" ? 60000 : 15000),
+      signal: AbortSignal.timeout(
+        path.at(-1) === "explain" ? 25000 : path[0] === "documents" ? 60000 : 15000,
+      ),
     });
     const output = new Headers({ "Cache-Control": "no-store" });
     if (path.join("/") === "auth/google/callback") {
