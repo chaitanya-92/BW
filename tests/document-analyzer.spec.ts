@@ -8,7 +8,10 @@ test("document analyzer detects fictional text locally", async ({ page }) => {
   await expect(findings).toContainText("12.75");
   await expect(findings).toContainText("36 months");
   await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await page.getByRole("dialog",{name:"Clear document review?"}).getByRole("button",{name:"Clear all",exact:true}).click();
+  await page
+    .getByRole("dialog", { name: "Clear document review?" })
+    .getByRole("button", { name: "Clear all", exact: true })
+    .click();
   await expect(findings).toHaveCount(0);
 });
 
@@ -84,15 +87,13 @@ test("five loan PDFs parse and transfer verified terms", async ({ page }) => {
   test.setTimeout(90000);
   await page.route("**/api/assessments", (route) => route.fulfill({ json: [] }));
   await page.goto("/documents");
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles(
-      Array.from({ length: 5 }, (_, i) => ({
-        name: "Lender " + (i + 1) + ".pdf",
-        mimeType: "application/pdf",
-        buffer: samplePdf(11 + i, 100 * i),
-      })),
-    );
+  await page.locator('input[type="file"]').setInputFiles(
+    Array.from({ length: 5 }, (_, i) => ({
+      name: "Lender " + (i + 1) + ".pdf",
+      mimeType: "application/pdf",
+      buffer: samplePdf(11 + i, 100 * i),
+    })),
+  );
   await expect(page.getByText("Ready for review", { exact: true })).toHaveCount(5, {
     timeout: 60000,
   });
@@ -107,35 +108,40 @@ test("five loan PDFs parse and transfer verified terms", async ({ page }) => {
     await page.getByRole("checkbox", { name: /I verified these terms/ }).check();
   }
   await page.getByRole("button", { name: "Transfer 5 verified offers to compare lenders" }).click();
-  await page.getByRole("dialog",{name:"Transfer verified offers?"}).getByRole("button",{name:"Transfer offers",exact:true}).click();
+  await page
+    .getByRole("dialog", { name: "Transfer verified offers?" })
+    .getByRole("button", { name: "Transfer offers", exact: true })
+    .click();
   await expect(page).toHaveURL(/multi-offers/);
   await page.getByRole("button", { name: "Load demo profile" }).click();
   await expect(page.getByLabel("Lender name", { exact: true })).toHaveCount(5);
   await expect(page.getByLabel("Annual rate (%)", { exact: true }).first()).toHaveValue("11");
 });
 
-test("document removal and clear require confirmation and cancellation preserves data",async({page})=>{
- await page.goto("/documents");
- await page.getByRole("button",{name:"Load fictional example"}).click();
- await page.getByRole("button",{name:"Load fictional example"}).click();
- const docs=page.locator(".bc-doc-item");
- await expect(docs).toHaveCount(2);
- await page.getByRole("button",{name:"Remove Fictional example",exact:true}).first().click();
- const remove=page.getByRole("dialog",{name:"Remove document?"});
- await expect(remove).toBeVisible();
- await expect(remove.getByRole("button",{name:"Cancel"})).toBeFocused();
- await remove.getByRole("button",{name:"Cancel"}).click();
- await expect(docs).toHaveCount(2);
- await page.getByRole("button",{name:"Remove Fictional example",exact:true}).first().click();
- await remove.getByRole("button",{name:"Remove document",exact:true}).click();
- await expect(docs).toHaveCount(1);
- await page.getByRole("button",{name:"Clear",exact:true}).click();
- const clear=page.getByRole("dialog",{name:"Clear document review?"});
- await expect(clear).toBeVisible();
- await page.keyboard.press("Escape");
- await expect(clear).not.toBeVisible();
- await expect(docs).toHaveCount(1);
- await page.getByRole("button",{name:"Clear",exact:true}).click();
- await clear.getByRole("button",{name:"Clear all",exact:true}).click();
- await expect(docs).toHaveCount(0);
+test("document removal and clear require confirmation and cancellation preserves data", async ({
+  page,
+}) => {
+  await page.goto("/documents");
+  await page.getByRole("button", { name: "Load fictional example" }).click();
+  await page.getByRole("button", { name: "Load fictional example" }).click();
+  const docs = page.locator(".bc-doc-item");
+  await expect(docs).toHaveCount(2);
+  await page.getByRole("button", { name: "Remove Fictional example", exact: true }).first().click();
+  const remove = page.getByRole("dialog", { name: "Remove document?" });
+  await expect(remove).toBeVisible();
+  await expect(remove.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await remove.getByRole("button", { name: "Cancel" }).click();
+  await expect(docs).toHaveCount(2);
+  await page.getByRole("button", { name: "Remove Fictional example", exact: true }).first().click();
+  await remove.getByRole("button", { name: "Remove document", exact: true }).click();
+  await expect(docs).toHaveCount(1);
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  const clear = page.getByRole("dialog", { name: "Clear document review?" });
+  await expect(clear).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(clear).not.toBeVisible();
+  await expect(docs).toHaveCount(1);
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await clear.getByRole("button", { name: "Clear all", exact: true }).click();
+  await expect(docs).toHaveCount(0);
 });

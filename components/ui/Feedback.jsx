@@ -38,12 +38,14 @@ export function ConfirmDialog({
   danger = false,
 }) {
   const ref = useRef(null);
-  const titleId=useId();
-  const descriptionId=useId();
+  const titleId = useId();
+  const descriptionId = useId();
   useEffect(() => {
     const d = ref.current;
-    if (open && !d.open) {d.showModal();d.querySelector("[data-confirm-cancel]")?.focus();}
-    else if (!open && d.open) d.close();
+    if (open && !d.open) {
+      d.showModal();
+      d.querySelector("[data-confirm-cancel]")?.focus();
+    } else if (!open && d.open) d.close();
   }, [open]);
   return (
     <dialog
@@ -60,11 +62,23 @@ export function ConfirmDialog({
       }}
     >
       <div className="bc-confirm-body">
-        {danger?<AlertTriangle size={24} className="text-error" aria-hidden="true"/>:<ArrowRightLeft size={24} className="text-primary" aria-hidden="true"/>}
+        {danger ? (
+          <AlertTriangle size={24} className="text-error" aria-hidden="true" />
+        ) : (
+          <ArrowRightLeft size={24} className="text-primary" aria-hidden="true" />
+        )}
         <h2 id={titleId}>{title}</h2>
-        <p id={descriptionId} className="break-words">{description}</p>
+        <p id={descriptionId} className="break-words">
+          {description}
+        </p>
         <div className="flex justify-end gap-2">
-          <button type="button" data-confirm-cancel className="btn btn-outline" disabled={busy} onClick={onCancel}>
+          <button
+            type="button"
+            data-confirm-cancel
+            className="btn btn-outline"
+            disabled={busy}
+            onClick={onCancel}
+          >
             Cancel
           </button>
           <button
