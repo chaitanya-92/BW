@@ -246,7 +246,8 @@ function Chrome({
             </Link>
           </section>
         ) : (
-          <PageLoader branded
+          <PageLoader
+            branded
             label={session.state === "guest" ? "Taking you to sign in…" : "Checking your session…"}
           />
         )}
