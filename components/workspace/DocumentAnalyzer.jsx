@@ -45,10 +45,22 @@ export default function DocumentAnalyzer() {
     [busy, setBusy] = useState(false),
     [fileName, setFileName] = useState("");
   const input = useRef(null);
-  const [dragging,setDragging]=useState(false);
-  const dragDepth=useRef(0);
-  const reading=useRef(false);
-  function dropped(event){event.preventDefault();dragDepth.current=0;setDragging(false);if(reading.current)return;const files=event.dataTransfer.files;if(files.length!==1){setError("Drop one PDF at a time.");notify("Drop one PDF at a time.","error");return;}read(files[0]);}
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
+  const reading = useRef(false);
+  function dropped(event) {
+    event.preventDefault();
+    dragDepth.current = 0;
+    setDragging(false);
+    if (reading.current) return;
+    const files = event.dataTransfer.files;
+    if (files.length !== 1) {
+      setError("Drop one PDF at a time.");
+      notify("Drop one PDF at a time.", "error");
+      return;
+    }
+    read(files[0]);
+  }
   async function read(file) {
     if (!file || reading.current) return;
     setError("");
@@ -57,10 +69,10 @@ export default function DocumentAnalyzer() {
     setFileName("");
     if (file.size > 5 * 1024 * 1024 || !file.name.toLowerCase().endsWith(".pdf")) {
       setError("Select a PDF of 5 MB or less.");
-      notify("Select a PDF of 5 MB or less.","error");
+      notify("Select a PDF of 5 MB or less.", "error");
       return;
     }
-    reading.current=true;
+    reading.current = true;
     setBusy(true);
     let task;
     let timeout;
@@ -103,14 +115,14 @@ export default function DocumentAnalyzer() {
       notify("Document text extracted. Verify every detected value.", "info");
     } catch (e) {
       setError(e.message || "Unable to read the PDF.");
-      notify(e.message || "Unable to read the PDF.","error");
+      notify(e.message || "Unable to read the PDF.", "error");
     } finally {
       clearTimeout(timeout);
       if (task)
         try {
           await task.destroy();
         } catch {}
-      reading.current=false;
+      reading.current = false;
       setBusy(false);
       if (input.current) input.current.value = "";
     }
@@ -135,17 +147,48 @@ export default function DocumentAnalyzer() {
             </p>
           </div>
         </div>
-        <div className={"bc-drop-zone"+(dragging?" is-dragging":"")} aria-busy={busy}
-          onDragEnter={e=>{e.preventDefault();dragDepth.current++;if(!reading.current)setDragging(true);}}
-          onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect=reading.current?"none":"copy";}}
-          onDragLeave={e=>{e.preventDefault();dragDepth.current=Math.max(0,dragDepth.current-1);if(!dragDepth.current)setDragging(false);}}
-          onDrop={dropped}>
-          {busy?<LoaderCircle size={28} className="bc-auth-spinner"/>:<UploadCloud size={30} aria-hidden="true"/>}
-          <strong>{busy?"Extracting document…":dragging?"Drop your PDF here":"Drag and drop a loan offer PDF"}</strong>
+        <div
+          className={"bc-drop-zone" + (dragging ? " is-dragging" : "")}
+          aria-busy={busy}
+          onDragEnter={(e) => {
+            e.preventDefault();
+            dragDepth.current++;
+            if (!reading.current) setDragging(true);
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = reading.current ? "none" : "copy";
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            dragDepth.current = Math.max(0, dragDepth.current - 1);
+            if (!dragDepth.current) setDragging(false);
+          }}
+          onDrop={dropped}
+        >
+          {busy ? (
+            <LoaderCircle size={28} className="bc-auth-spinner" />
+          ) : (
+            <UploadCloud size={30} aria-hidden="true" />
+          )}
+          <strong>
+            {busy
+              ? "Extracting document…"
+              : dragging
+                ? "Drop your PDF here"
+                : "Drag and drop a loan offer PDF"}
+          </strong>
           <span className="text-xs bc-muted">PDF · up to 5 MB · 12 pages</span>
           <label className="btn btn-outline btn-sm bc-file-button">
-            {busy?"Reading PDF…":"Browse files"}
-            <input ref={input} type="file" aria-label="Select loan offer PDF (max 5 MB, 12 pages)" accept=".pdf,application/pdf" disabled={busy} onChange={e=>read(e.target.files?.[0])}/>
+            {busy ? "Reading PDF…" : "Browse files"}
+            <input
+              ref={input}
+              type="file"
+              aria-label="Select loan offer PDF (max 5 MB, 12 pages)"
+              accept=".pdf,application/pdf"
+              disabled={busy}
+              onChange={(e) => read(e.target.files?.[0])}
+            />
           </label>
         </div>
         {fileName && <p className="text-xs">{fileName}</p>}
