@@ -37,10 +37,99 @@ function useRows(path) {
   return { rows, setRows, error, setError };
 }
 
-function SavedComparisonGroups(){
- const {rows,setRows,error,setError}=useRows("comparisons");const [pending,setPending]=useState(null),[busy,setBusy]=useState(false);
- async function remove(){setBusy(true);try{await api("comparisons/"+pending,{method:"DELETE"});setRows(old=>old.filter(row=>row.id!==pending));setPending(null);notify("Comparison deleted.");}catch(e){setError(e.message);notify(e.message,"error");}finally{setBusy(false);}}
- return <Panel><div className="flex flex-wrap justify-between gap-2"><h2>Multi-lender comparison history</h2><Link className="btn btn-primary btn-sm" href="/multi-offers">Compare lenders</Link></div><ErrorBox error={error}/>{!rows&&!error&&<ContentSkeleton kind="table" label="Loading comparisons…"/>}{rows?.length===0&&<p className="bc-muted mt-3">No saved multi-lender comparisons yet.</p>}{rows?.length>0&&<div className="overflow-x-auto mt-3"><table className="table"><thead><tr><th>Comparison</th><th>Amount</th><th>Offers</th><th>Best modeled fit</th><th>Actions</th></tr></thead><tbody>{rows.map(row=><tr key={row.id}><td>#{row.id}<small className="block bc-muted">{new Date(row.createdAt).toLocaleDateString("en-IN")}</small></td><td>{currency(row.result.amount)}</td><td>{row.result.offers.length}</td><td>{row.result.offers.find(o=>o.offerId===row.result.bestOfferId)?.name||"No suitable offer"}</td><td><div className="flex flex-wrap gap-2"><Link className="btn btn-outline btn-xs" href={"/multi-offers?comparison="+row.id}>Open comparison</Link><button className="btn btn-ghost btn-xs" disabled={busy} onClick={()=>setPending(row.id)}>Remove comparison</button></div></td></tr>)}</tbody></table></div>}<ConfirmDialog open={pending!==null} title="Delete comparison?" description="The saved comparison and its AI explanation will be removed. Uploaded PDFs will remain in your library." danger confirmLabel="Delete comparison" busy={busy} onCancel={()=>setPending(null)} onConfirm={remove}/></Panel>;
+function SavedComparisonGroups() {
+  const { rows, setRows, error, setError } = useRows("comparisons");
+  const [pending, setPending] = useState(null),
+    [busy, setBusy] = useState(false);
+  async function remove() {
+    setBusy(true);
+    try {
+      await api("comparisons/" + pending, { method: "DELETE" });
+      setRows((old) => old.filter((row) => row.id !== pending));
+      setPending(null);
+      notify("Comparison deleted.");
+    } catch (e) {
+      setError(e.message);
+      notify(e.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Panel>
+      <div className="flex flex-wrap justify-between gap-2">
+        <h2>Multi-lender comparison history</h2>
+        <Link className="btn btn-primary btn-sm" href="/multi-offers">
+          Compare lenders
+        </Link>
+      </div>
+      <ErrorBox error={error} />
+      {!rows && !error && <ContentSkeleton kind="table" label="Loading comparisons…" />}
+      {rows?.length === 0 && (
+        <p className="bc-muted mt-3">No saved multi-lender comparisons yet.</p>
+      )}
+      {rows?.length > 0 && (
+        <div className="overflow-x-auto mt-3">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Comparison</th>
+                <th>Amount</th>
+                <th>Offers</th>
+                <th>Best modeled fit</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id}>
+                  <td>
+                    #{row.id}
+                    <small className="block bc-muted">
+                      {new Date(row.createdAt).toLocaleDateString("en-IN")}
+                    </small>
+                  </td>
+                  <td>{currency(row.result.amount)}</td>
+                  <td>{row.result.offers.length}</td>
+                  <td>
+                    {row.result.offers.find((o) => o.offerId === row.result.bestOfferId)?.name ||
+                      "No suitable offer"}
+                  </td>
+                  <td>
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        className="btn btn-outline btn-xs"
+                        href={"/multi-offers?comparison=" + row.id}
+                      >
+                        Open comparison
+                      </Link>
+                      <button
+                        className="btn btn-ghost btn-xs"
+                        disabled={busy}
+                        onClick={() => setPending(row.id)}
+                      >
+                        Remove comparison
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <ConfirmDialog
+        open={pending !== null}
+        title="Delete comparison?"
+        description="The saved comparison and its AI explanation will be removed. Uploaded PDFs will remain in your library."
+        danger
+        confirmLabel="Delete comparison"
+        busy={busy}
+        onCancel={() => setPending(null)}
+        onConfirm={remove}
+      />
+    </Panel>
+  );
 }
 
 export function SavedOffers() {
@@ -62,78 +151,80 @@ export function SavedOffers() {
     }
   }
   return (
-    <div className="bi-stack"><SavedComparisonGroups/>
-    <Panel>
-      <div className="flex justify-between flex-wrap gap-2">
-        <h2>Saved lender comparisons</h2>
-        <Link href="/offers" className="btn btn-primary btn-sm">
-          New comparison
-        </Link>
-      </div>
-      <ErrorBox error={error} />
-      {!rows && !error && <ContentSkeleton label="Loading saved offers…" kind="table" />}
-      {rows?.length === 0 && (
-        <p className="mt-4">No saved offers. Compare terms against a saved assessment.</p>
-      )}
-      {rows?.length > 0 && (
-        <div className="overflow-x-auto mt-4">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Assessment</th>
-                <th>Amount</th>
-                <th>Rate / tenure</th>
-                <th>EMI</th>
-                <th>Total incl. fees</th>
-                <th>Interest vs benchmark</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((o) => (
-                <tr key={o.id}>
-                  <td>
-                    <Link className="link" href={"/results?id=" + o.assessmentId}>
-                      #{o.assessmentId}
-                    </Link>
-                  </td>
-                  <td>{currency(o.terms.amount)}</td>
-                  <td>
-                    {o.terms.rate}% · {o.terms.tenure}m
-                  </td>
-                  <td>{currency(o.comparison.offerEmi)}</td>
-                  <td>{currency(o.comparison.offerTotal)}</td>
-                  <td>{currency(o.comparison.interestDifference)}</td>
-                  <td>
-                    <button
-                      className="btn btn-outline btn-xs"
-                      disabled={busy === o.id}
-                      onClick={() => setPendingDelete(o.id)}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <div className="bi-stack">
+      <SavedComparisonGroups />
+      <Panel>
+        <div className="flex justify-between flex-wrap gap-2">
+          <h2>Saved lender comparisons</h2>
+          <Link href="/offers" className="btn btn-primary btn-sm">
+            New comparison
+          </Link>
         </div>
-      )}
-      <ConfirmDialog
-        open={pendingDelete !== null}
-        title="Delete saved offer?"
-        description="This saved comparison will be permanently removed."
-        confirmLabel="Delete offer"
-        danger
-        busy={busy !== null}
-        onCancel={() => setPendingDelete(null)}
-        onConfirm={() => remove(pendingDelete)}
-      />
-      <p className="text-xs mt-3 bc-muted">
-        Compare total costs only for equivalent loan amounts and terms. Benchmark rates are project
-        assumptions.
-      </p>
-    </Panel></div>
+        <ErrorBox error={error} />
+        {!rows && !error && <ContentSkeleton label="Loading saved offers…" kind="table" />}
+        {rows?.length === 0 && (
+          <p className="mt-4">No saved offers. Compare terms against a saved assessment.</p>
+        )}
+        {rows?.length > 0 && (
+          <div className="overflow-x-auto mt-4">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Assessment</th>
+                  <th>Amount</th>
+                  <th>Rate / tenure</th>
+                  <th>EMI</th>
+                  <th>Total incl. fees</th>
+                  <th>Interest vs benchmark</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((o) => (
+                  <tr key={o.id}>
+                    <td>
+                      <Link className="link" href={"/results?id=" + o.assessmentId}>
+                        #{o.assessmentId}
+                      </Link>
+                    </td>
+                    <td>{currency(o.terms.amount)}</td>
+                    <td>
+                      {o.terms.rate}% · {o.terms.tenure}m
+                    </td>
+                    <td>{currency(o.comparison.offerEmi)}</td>
+                    <td>{currency(o.comparison.offerTotal)}</td>
+                    <td>{currency(o.comparison.interestDifference)}</td>
+                    <td>
+                      <button
+                        className="btn btn-outline btn-xs"
+                        disabled={busy === o.id}
+                        onClick={() => setPendingDelete(o.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <ConfirmDialog
+          open={pendingDelete !== null}
+          title="Delete saved offer?"
+          description="This saved comparison will be permanently removed."
+          confirmLabel="Delete offer"
+          danger
+          busy={busy !== null}
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={() => remove(pendingDelete)}
+        />
+        <p className="text-xs mt-3 bc-muted">
+          Compare total costs only for equivalent loan amounts and terms. Benchmark rates are
+          project assumptions.
+        </p>
+      </Panel>
+    </div>
   );
 }
 
