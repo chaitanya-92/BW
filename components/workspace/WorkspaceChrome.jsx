@@ -120,6 +120,7 @@ function Chrome({
   const [collapsed, setCollapsed] = useState(false);
   const drawer = useRef(null);
   const auth = path === "/login" || path === "/register";
+  const sessionScope = auth ? "auth" : path;
   const title = items.find((item) => item.href === path)?.label || "Workspace";
   const openDrawer = () => drawer.current?.showModal();
   const closeDrawer = () => drawer.current?.close();
@@ -164,7 +165,7 @@ function Chrome({
     return () => {
       live = false;
     };
-  }, [path, retry]);
+  }, [sessionScope, retry]);
   useEffect(() => {
     if (
       path === "/dashboard" &&

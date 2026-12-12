@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useFormik } from "formik";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -100,8 +100,11 @@ function PasswordField({
   );
 }
 
-export default function AccountForm({ register }) {
+export default function AccountForm({ register: initialRegister }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const register = pathname === "/register" || (pathname !== "/login" && initialRegister);
+  const [nextPath,setNextPath] = useState("");
 
   const [show, setShow] = useState(false),
     [showConfirm, setShowConfirm] = useState(false);
@@ -176,11 +179,15 @@ export default function AccountForm({ register }) {
     setError("");
   }
   function authLink(path) {
-    const next =
-      typeof window !== "undefined"
-        ? new URLSearchParams(window.location.search).get("next")
-        : null;
-    return next ? path + "?next=" + encodeURIComponent(next) : path;
+    return nextPath ? path+"?next="+encodeURIComponent(nextPath) : path;
+  }
+  function switchMode(event,path) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0) return;
+    event.preventDefault();
+    if(blocked || locked.current || pathname===path) return;
+    // Next.js integrates native history with usePathname without a server navigation.
+    const next = new URLSearchParams(window.location.search).get("next");
+    window.history.pushState(null,"",next?path+"?next="+encodeURIComponent(next):path);
   }
   useEffect(() => {
     let active = true;
@@ -191,14 +198,16 @@ export default function AccountForm({ register }) {
       .catch(() => {
         if (active) setGoogle(false);
       });
-    const key = new URLSearchParams(window.location.search).get("google");
+    const params = new URLSearchParams(window.location.search);
+    setNextPath(params.get("next") || "");
+    const key = params.get("google");
     if (Object.hasOwn(messages, key)) setError(messages[key]);
     return () => {
       active = false;
     };
   }, []);
   useEffect(() => {
-    formik.resetForm();
+    formik.resetForm({values:{name:formik.values.name,email:formik.values.email,password:"",confirm:""}});
     setShow(false);
     setShowConfirm(false);
     setError(
@@ -262,10 +271,10 @@ export default function AccountForm({ register }) {
       <section className="bc-auth-form" aria-labelledby="bc-auth-heading">
         <div className="bc-auth-form-inner">
           <nav className="bc-auth-tabs" aria-label="Account access">
-            <Link href={authLink("/login")} aria-current={!register ? "page" : undefined}>
+            <Link href={authLink("/login")} onClick={e=>switchMode(e,"/login")} aria-disabled={blocked||undefined} aria-current={!register ? "page" : undefined}>
               Log in
             </Link>
-            <Link href={authLink("/register")} aria-current={register ? "page" : undefined}>
+            <Link href={authLink("/register")} onClick={e=>switchMode(e,"/register")} aria-disabled={blocked||undefined} aria-current={register ? "page" : undefined}>
               Sign up
             </Link>
           </nav>
@@ -432,7 +441,7 @@ export default function AccountForm({ register }) {
           </form>
           <p className="bc-auth-switch">
             {register ? "Already have an account?" : "New to Borrower's Copilot?"}{" "}
-            <Link className="link link-primary" href={authLink(register ? "/login" : "/register")}>
+            <Link className="link link-primary" href={authLink(register ? "/login" : "/register")} onClick={e=>switchMode(e,register?"/login":"/register")} aria-disabled={blocked||undefined}>
               {register ? "Sign in" : "Create an account"}
             </Link>
           </p>
