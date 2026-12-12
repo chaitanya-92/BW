@@ -3,6 +3,7 @@ from .intelligence import compare_terms
 from .engine import emi
 import json
 import os
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 def evaluate(offers, amount, tenure, base):
@@ -35,9 +36,24 @@ def evaluate(offers, amount, tenure, base):
             "costSpread":round(max(r["total"] for r in rows)-min(r["total"] for r in rows),2),
             "disclaimer":"Equal principal and tenure, fixed rate, entered upfront fees only. Rank favors offers within the modeled safe EMI ceiling, then lowest total outlay. Targets are hypothetical requests, not guaranteed or live market quotes. Verify written APR, fees, disbursement and contract terms."}
 
+def grok_config(name, default=""):
+    if name in os.environ:
+        return os.environ[name].strip()
+    # Root private file is read as data, never executed or exposed to the client.
+    path=Path(__file__).resolve().parents[2] / ".env.grok"
+    if path.is_file():
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                key, sep, value=line.partition("=")
+                if sep and key.strip()==name:
+                    return value.strip().strip("'\"")
+        except OSError:
+            pass
+    return default
+
 def grok_explain(comparison):
-    key=os.environ.get("XAI_API_KEY","").strip()
-    model=os.environ.get("XAI_MODEL","grok-4.7").strip()
+    key=grok_config("XAI_API_KEY")
+    model=grok_config("XAI_MODEL","grok-4.7")
     if not key:
         return {"status":"not_configured","text":""}
     # Never send names, account IDs, borrower inputs, credentials or free-text labels.

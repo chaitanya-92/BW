@@ -31,7 +31,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       body: ["GET", "HEAD"].includes(request.method) ? undefined : await request.text(),
       cache: "no-store",
       redirect: "manual",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(path.join("/") === "offers/explain" ? 25000 : 15000),
     });
     const output = new Headers({ "Cache-Control": "no-store" });
     if (path.join("/") === "auth/google/callback") {
