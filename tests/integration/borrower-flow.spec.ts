@@ -52,26 +52,35 @@ test("register, load demo, generate result, save and reopen history", async ({ p
   await expect(page.locator(".bi-metric-grid")).toContainText("Safe EMI change");
   await capture(page, "07-stress");
   await page.goto("/multi-offers");
-  await page.getByLabel("Principal (₹)",{exact:true}).fill("450000");
-  await page.getByLabel("Tenure (months)",{exact:true}).fill("36");
-  for(let i=0;i<3;i++)await page.getByRole("button",{name:"Add lender",exact:true}).click();
-  const names=["Lender A","Lender B","Lender C","Lender D","Lender E"],rates=["11.5","12","13.5","15.5","18"],fees=["6000","0","3000","4500","8000"];
-  for(let i=0;i<5;i++){
-    await page.getByLabel("Lender name",{exact:true}).nth(i).fill(names[i]);
-    await page.getByLabel("Annual rate (%)",{exact:true}).nth(i).fill(rates[i]);
-    await page.getByLabel("Upfront fee (₹)",{exact:true}).nth(i).fill(fees[i]);
+  await page.getByLabel("Principal (₹)", { exact: true }).fill("450000");
+  await page.getByLabel("Tenure (months)", { exact: true }).fill("36");
+  for (let i = 0; i < 3; i++)
+    await page.getByRole("button", { name: "Add lender", exact: true }).click();
+  const names = ["Lender A", "Lender B", "Lender C", "Lender D", "Lender E"],
+    rates = ["11.5", "12", "13.5", "15.5", "18"],
+    fees = ["6000", "0", "3000", "4500", "8000"];
+  for (let i = 0; i < 5; i++) {
+    await page.getByLabel("Lender name", { exact: true }).nth(i).fill(names[i]);
+    await page.getByLabel("Annual rate (%)", { exact: true }).nth(i).fill(rates[i]);
+    await page.getByLabel("Upfront fee (₹)", { exact: true }).nth(i).fill(fees[i]);
   }
-  await expect(page.getByRole("button",{name:"Compare lenders",exact:true})).toBeEnabled();
-  await page.getByRole("button",{name:"Compare lenders",exact:true}).click();
+  await expect(page.getByRole("button", { name: "Compare lenders", exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "Compare lenders", exact: true }).click();
   await expect(page.getByTestId("multi-offer-result")).toContainText("Modeled APR");
   await expect(page.getByTestId("multi-offer-result").locator("tbody tr")).toHaveCount(5);
-  await expect(page.getByTestId("multi-offer-result").locator(".bi-offer-hero")).toContainText("Lender B");
-  await expect(page.getByTestId("multi-offer-result").locator(".bi-offer-hero")).toContainText("Not assessed");
+  await expect(page.getByTestId("multi-offer-result").locator(".bi-offer-hero")).toContainText(
+    "Lender B",
+  );
+  await expect(page.getByTestId("multi-offer-result").locator(".bi-offer-hero")).toContainText(
+    "Not assessed",
+  );
   await page.getByTestId("multi-offer-result").scrollIntoViewIfNeeded();
-  await capture(page,"08-compare");
+  await capture(page, "08-compare");
   await expect(page).toHaveURL(/comparison=\d+/);
   await page.reload();
-  await expect(page.getByTestId("multi-offer-result").locator(".bi-offer-hero")).toContainText("Lender B");
+  await expect(page.getByTestId("multi-offer-result").locator(".bi-offer-hero")).toContainText(
+    "Lender B",
+  );
   await page.goto("/reports");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PDF" }).first().click();
