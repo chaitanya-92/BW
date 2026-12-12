@@ -104,7 +104,7 @@ export default function AccountForm({ register: initialRegister }) {
   const router = useRouter();
   const pathname = usePathname();
   const register = pathname === "/register" || (pathname !== "/login" && initialRegister);
-  const [nextPath,setNextPath] = useState("");
+  const [nextPath, setNextPath] = useState("");
 
   const [show, setShow] = useState(false),
     [showConfirm, setShowConfirm] = useState(false);
@@ -179,15 +179,16 @@ export default function AccountForm({ register: initialRegister }) {
     setError("");
   }
   function authLink(path) {
-    return nextPath ? path+"?next="+encodeURIComponent(nextPath) : path;
+    return nextPath ? path + "?next=" + encodeURIComponent(nextPath) : path;
   }
-  function switchMode(event,path) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0) return;
+  function switchMode(event, path) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
+      return;
     event.preventDefault();
-    if(blocked || locked.current || pathname===path) return;
+    if (blocked || locked.current || pathname === path) return;
     // Next.js integrates native history with usePathname without a server navigation.
     const next = new URLSearchParams(window.location.search).get("next");
-    window.history.pushState(null,"",next?path+"?next="+encodeURIComponent(next):path);
+    window.history.pushState(null, "", next ? path + "?next=" + encodeURIComponent(next) : path);
   }
   useEffect(() => {
     let active = true;
@@ -207,7 +208,9 @@ export default function AccountForm({ register: initialRegister }) {
     };
   }, []);
   useEffect(() => {
-    formik.resetForm({values:{name:formik.values.name,email:formik.values.email,password:"",confirm:""}});
+    formik.resetForm({
+      values: { name: formik.values.name, email: formik.values.email, password: "", confirm: "" },
+    });
     setShow(false);
     setShowConfirm(false);
     setError(
@@ -271,10 +274,20 @@ export default function AccountForm({ register: initialRegister }) {
       <section className="bc-auth-form" aria-labelledby="bc-auth-heading">
         <div className="bc-auth-form-inner">
           <nav className="bc-auth-tabs" aria-label="Account access">
-            <Link href={authLink("/login")} onClick={e=>switchMode(e,"/login")} aria-disabled={blocked||undefined} aria-current={!register ? "page" : undefined}>
+            <Link
+              href={authLink("/login")}
+              onClick={(e) => switchMode(e, "/login")}
+              aria-disabled={blocked || undefined}
+              aria-current={!register ? "page" : undefined}
+            >
               Log in
             </Link>
-            <Link href={authLink("/register")} onClick={e=>switchMode(e,"/register")} aria-disabled={blocked||undefined} aria-current={register ? "page" : undefined}>
+            <Link
+              href={authLink("/register")}
+              onClick={(e) => switchMode(e, "/register")}
+              aria-disabled={blocked || undefined}
+              aria-current={register ? "page" : undefined}
+            >
               Sign up
             </Link>
           </nav>
@@ -441,7 +454,12 @@ export default function AccountForm({ register: initialRegister }) {
           </form>
           <p className="bc-auth-switch">
             {register ? "Already have an account?" : "New to Borrower's Copilot?"}{" "}
-            <Link className="link link-primary" href={authLink(register ? "/login" : "/register")} onClick={e=>switchMode(e,register?"/login":"/register")} aria-disabled={blocked||undefined}>
+            <Link
+              className="link link-primary"
+              href={authLink(register ? "/login" : "/register")}
+              onClick={(e) => switchMode(e, register ? "/login" : "/register")}
+              aria-disabled={blocked || undefined}
+            >
               {register ? "Sign in" : "Create an account"}
             </Link>
           </p>

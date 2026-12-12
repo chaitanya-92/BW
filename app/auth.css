@@ -487,6 +487,20 @@
 }
 
 /* Keep the desktop auth card steady when switching between sign-in and registration. */
-@media(min-width:761px){.bc-auth.bc-auth-modern{min-height:640px;}.bc-auth-form{align-items:center;}}
-@media(max-height:820px) and (min-width:761px){.bc-auth.bc-auth-modern{min-height:580px;}}
-.bc-auth-tabs a[aria-disabled="true"]{opacity:.6;cursor:wait;}
+@media (min-width: 761px) {
+  .bc-auth.bc-auth-modern {
+    min-height: 640px;
+  }
+  .bc-auth-form {
+    align-items: center;
+  }
+}
+@media (max-height: 820px) and (min-width: 761px) {
+  .bc-auth.bc-auth-modern {
+    min-height: 580px;
+  }
+}
+.bc-auth-tabs a[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: wait;
+}

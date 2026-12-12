@@ -69,23 +69,33 @@ for (const size of [
   });
 }
 
-test("login and signup switch in place, preserve email and return URL", async ({page})=>{
-  let configRequests=0;
-  await page.route("**/api/me", route=>route.fulfill({status:401,json:{detail:"Authentication required."}}));
-  await page.route("**/api/auth/google/config", route=>{configRequests++;return route.fulfill({json:{googleEnabled:false}});});
+test("login and signup switch in place, preserve email and return URL", async ({ page }) => {
+  let configRequests = 0;
+  await page.route("**/api/me", (route) =>
+    route.fulfill({ status: 401, json: { detail: "Authentication required." } }),
+  );
+  await page.route("**/api/auth/google/config", (route) => {
+    configRequests++;
+    return route.fulfill({ json: { googleEnabled: false } });
+  });
   await page.goto("/login?next=%2Fmulti-offers");
-  await expect(page.getByRole("heading",{level:1})).toHaveText("Welcome back");
-  await page.getByLabel("Email",{exact:true}).fill("demo@example.com");
-  await page.getByLabel("Password",{exact:true}).fill("temporary-password");
-  await page.locator(".bc-auth-story").evaluate(el=>el.setAttribute("data-stability-marker","original"));
-  await page.getByRole("navigation",{name:"Account access"}).getByRole("link",{name:"Sign up"}).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back");
+  await page.getByLabel("Email", { exact: true }).fill("demo@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("temporary-password");
+  await page
+    .locator(".bc-auth-story")
+    .evaluate((el) => el.setAttribute("data-stability-marker", "original"));
+  await page
+    .getByRole("navigation", { name: "Account access" })
+    .getByRole("link", { name: "Sign up" })
+    .click();
   await expect(page).toHaveURL(/register\?next=%2Fmulti-offers/);
-  await expect(page.getByRole("heading",{level:1})).toHaveText("Create your account");
-  await expect(page.locator(".bc-auth-story")).toHaveAttribute("data-stability-marker","original");
-  await expect(page.getByLabel("Email",{exact:true})).toHaveValue("demo@example.com");
-  await expect(page.getByLabel("Password",{exact:true})).toHaveValue("");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Create your account");
+  await expect(page.locator(".bc-auth-story")).toHaveAttribute("data-stability-marker", "original");
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue("demo@example.com");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
   await page.goBack();
-  await expect(page.getByRole("heading",{level:1})).toHaveText("Welcome back");
-  await expect(page.locator(".bc-auth-story")).toHaveAttribute("data-stability-marker","original");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back");
+  await expect(page.locator(".bc-auth-story")).toHaveAttribute("data-stability-marker", "original");
   expect(configRequests).toBe(1);
 });
