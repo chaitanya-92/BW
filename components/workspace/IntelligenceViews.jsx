@@ -716,7 +716,7 @@ function MultiOffers() {
   }
   useEffect(() => {
     try {
-      if(new URLSearchParams(window.location.search).has("comparison"))return;
+      if (new URLSearchParams(window.location.search).has("comparison")) return;
       const raw = sessionStorage.getItem("bc-verified-offers");
       if (!raw) return;
       sessionStorage.removeItem("bc-verified-offers");
@@ -810,7 +810,7 @@ function MultiOffers() {
       const row = await api("comparisons", { method: "POST", data: payload() });
       setData(row.result);
       setSavedId(row.id);
-      window.history.replaceState(null,"","/multi-offers?comparison="+row.id);
+      window.history.replaceState(null, "", "/multi-offers?comparison=" + row.id);
       refreshHistory();
       notify("Offer comparison calculated and saved.");
     } catch (e) {

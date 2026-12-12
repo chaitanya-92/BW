@@ -85,16 +85,22 @@ test("register, load demo, generate result, save and reopen history", async ({ p
   await page.getByRole("heading", { name: "Amortization schedule" }).waitFor();
   await capture(page, "10-calculator");
   await page.goto("/documents");
-  await page.locator('input[type="file"]').setInputFiles([ {name:"Lender-A.pdf",mimeType:"application/pdf",buffer:samplePdf(11.5,6000)}, {name:"Lender-B.pdf",mimeType:"application/pdf",buffer:samplePdf(12,0)} ]);
-  await expect(page.getByRole("link",{name:"Download PDF"})).toHaveCount(2);
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: "Lender-A.pdf", mimeType: "application/pdf", buffer: samplePdf(11.5, 6000) },
+    { name: "Lender-B.pdf", mimeType: "application/pdf", buffer: samplePdf(12, 0) },
+  ]);
+  await expect(page.getByRole("link", { name: "Download PDF" })).toHaveCount(2);
   await page.reload();
-  await expect(page.getByRole("link",{name:"Download PDF"})).toHaveCount(2);
-  await page.getByRole("button",{name:"Review & transfer all 2 offers"}).click();
-  await page.getByRole("dialog",{name:"Review and transfer all offers?"}).getByRole("button",{name:"Confirm & compare offers"}).click();
+  await expect(page.getByRole("link", { name: "Download PDF" })).toHaveCount(2);
+  await page.getByRole("button", { name: "Review & transfer all 2 offers" }).click();
+  await page
+    .getByRole("dialog", { name: "Review and transfer all offers?" })
+    .getByRole("button", { name: "Confirm & compare offers" })
+    .click();
   await expect(page).toHaveURL(/multi-offers/);
-  await page.getByRole("button",{name:"Load demo profile"}).click();
-  await expect(page.getByLabel("Lender name",{exact:true})).toHaveCount(2);
-  await page.getByRole("button",{name:"Compare lenders",exact:true}).click();
+  await page.getByRole("button", { name: "Load demo profile" }).click();
+  await expect(page.getByLabel("Lender name", { exact: true })).toHaveCount(2);
+  await page.getByRole("button", { name: "Compare lenders", exact: true }).click();
   await expect(page.getByTestId("multi-offer-result")).toBeVisible();
   await page.goto("/documents");
   await page.getByRole("button", { name: "Load fictional example" }).click();
@@ -163,4 +169,3 @@ function samplePdf(rate = 12, fee = 0) {
     "\n%%EOF\n";
   return Buffer.from(pdf);
 }
-
