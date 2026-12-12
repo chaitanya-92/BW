@@ -657,7 +657,7 @@ function HealthOrAdvice({ mode }) {
 }
 function MultiOffers() {
   const source = useSource();
-  const [assessmentId,setAssessmentId]=useState("");
+  const [assessmentId, setAssessmentId] = useState("");
   const [amount, setAmount] = useState(""),
     [tenure, setTenure] = useState("");
   const [offers, setOffers] = useState([
@@ -782,7 +782,7 @@ function MultiOffers() {
   }
   function payload() {
     return {
-      ...(assessmentId?{assessmentId:Number(assessmentId)}:{}),
+      ...(assessmentId ? { assessmentId: Number(assessmentId) } : {}),
       amount,
       tenure,
       offers,
@@ -832,7 +832,7 @@ function MultiOffers() {
   }
   if (restoring) return <ContentSkeleton kind="cards" label="Loading comparison…" />;
   const best = data?.offers.find((o) => o.offerId === data.bestOfferId);
-  const costOnly=data?.mode==="cost_only";
+  const costOnly = data?.mode === "cost_only";
   return (
     <div className="bi-stack">
       <Panel>
@@ -855,7 +855,6 @@ function MultiOffers() {
             >
               Import reviewed PDFs
             </button>
-
           </div>
         </div>
         {savedId && (
@@ -871,13 +870,13 @@ function MultiOffers() {
         )}
         {imported && (
           <p className="bc-notice">
-            Verified document terms imported. Compare costs directly, or select an assessment for affordability.{" "}
+            Verified document terms imported. Compare costs directly, or select an assessment for
+            affordability.{" "}
             <Link className="link" href="/documents">
               Review more documents
             </Link>
           </p>
         )}
-
       </Panel>
       <Panel>
         <div className="flex flex-wrap justify-between gap-2">
@@ -900,9 +899,42 @@ function MultiOffers() {
           </a>
         ))}
       </Panel>
-      {!savedId && <Panel>
-        <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Affordability check (optional)</h2><p className="text-xs bc-muted">Compare costs directly or select a saved assessment to check repayment capacity.</p></div><div className="flex flex-wrap items-end gap-2"><label className="bc-field">Borrower assessment<select className="select" disabled={locked||source.loading} value={assessmentId} onChange={e=>{setAssessmentId(e.target.value);clear();}}><option value="">Cost comparison only</option>{source.records.map(row=><option key={row.id} value={row.id}>Assessment #{row.id} · {currency(row.answers.amount)}</option>)}</select></label><Link className="btn btn-outline btn-sm" href="/assessment">New assessment</Link></div></div>
-      </Panel>}
+      {!savedId && (
+        <Panel>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2>Affordability check (optional)</h2>
+              <p className="text-xs bc-muted">
+                Compare costs directly or select a saved assessment to check repayment capacity.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="bc-field">
+                Borrower assessment
+                <select
+                  className="select"
+                  disabled={locked || source.loading}
+                  value={assessmentId}
+                  onChange={(e) => {
+                    setAssessmentId(e.target.value);
+                    clear();
+                  }}
+                >
+                  <option value="">Cost comparison only</option>
+                  {source.records.map((row) => (
+                    <option key={row.id} value={row.id}>
+                      Assessment #{row.id} · {currency(row.answers.amount)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Link className="btn btn-outline btn-sm" href="/assessment">
+                New assessment
+              </Link>
+            </div>
+          </div>
+        </Panel>
+      )}
       {!savedId && (
         <Panel>
           <h2>Enter lender quotes</h2>
@@ -987,10 +1019,7 @@ function MultiOffers() {
                   className="btn btn-outline btn-sm"
                   disabled={offers.length >= 5}
                   onClick={() => {
-                    setOffers((old) => [
-                      ...old,
-                      { name: "", rate: "", fee: "" },
-                    ]);
+                    setOffers((old) => [...old, { name: "", rate: "", fee: "" }]);
                     clear();
                   }}
                 >
@@ -999,7 +1028,6 @@ function MultiOffers() {
                 <button className="btn btn-primary btn-sm" disabled={locked}>
                   {busy ? "Comparing…" : "Compare lenders"}
                 </button>
-
               </div>
             </fieldset>
             <ErrorBox error={error} />
@@ -1012,22 +1040,26 @@ function MultiOffers() {
           <div className="bi-offer-hero">
             <div>
               <p className="text-xs bc-muted">
-                {costOnly?"Lowest total borrowing cost":best
-                  ? "Lowest modeled cost among affordable offers"
-                  : "No offer fits the modeled safety limit"}
+                {costOnly
+                  ? "Lowest total borrowing cost"
+                  : best
+                    ? "Lowest modeled cost among affordable offers"
+                    : "No offer fits the modeled safety limit"}
               </p>
               <h2>{best ? best.name : "No suitable offer"}</h2>
               <p className="text-sm">
-                {costOnly?"Affordability has not been assessed. Check repayment capacity before accepting.":best
-                  ? "Review written loan terms before accepting."
-                  : data.distress
-                    ? "Distress override triggered. Consider repayment assistance, not additional borrowing."
-                    : "Consider a smaller principal or alternative terms before borrowing."}
+                {costOnly
+                  ? "Affordability has not been assessed. Check repayment capacity before accepting."
+                  : best
+                    ? "Review written loan terms before accepting."
+                    : data.distress
+                      ? "Distress override triggered. Consider repayment assistance, not additional borrowing."
+                      : "Consider a smaller principal or alternative terms before borrowing."}
               </p>
             </div>
             <div>
               <p className="text-xs bc-muted">Safe EMI ceiling</p>
-              <strong>{costOnly?"Not assessed":currency(data.safeEmi)}</strong>
+              <strong>{costOnly ? "Not assessed" : currency(data.safeEmi)}</strong>
             </div>
             {best && (
               <div>
@@ -1066,7 +1098,9 @@ function MultiOffers() {
                         {o.rank ?? i + 1}. {o.name}
                       </strong>
                       {o.offerId === data.bestOfferId && (
-                        <small className="block">{costOnly?"Lowest cost":"Best modeled fit"}</small>
+                        <small className="block">
+                          {costOnly ? "Lowest cost" : "Best modeled fit"}
+                        </small>
                       )}
                     </td>
                     <td>{o.rate}%</td>
@@ -1076,7 +1110,11 @@ function MultiOffers() {
                     <td>{currency(o.fee)}</td>
                     <td>{currency(o.total)}</td>
                     <td>
-                      {costOnly?"Not assessed":o.fitsSafeEmi ? "Within ceiling" : "Outside ceiling or distress flagged"}
+                      {costOnly
+                        ? "Not assessed"
+                        : o.fitsSafeEmi
+                          ? "Within ceiling"
+                          : "Outside ceiling or distress flagged"}
                     </td>
                   </tr>
                 ))}
@@ -1117,9 +1155,11 @@ function MultiOffers() {
                       </div>
                     </div>
                     <p className="text-xs bc-muted">
-                      {costOnly?"Affordability not assessed.":o.negotiation.fits
-                        ? "Target EMI fits modeled ceiling."
-                        : "Target still fails affordability or distress check."}
+                      {costOnly
+                        ? "Affordability not assessed."
+                        : o.negotiation.fits
+                          ? "Target EMI fits modeled ceiling."
+                          : "Target still fails affordability or distress check."}
                     </p>
                     <button
                       type="button"
