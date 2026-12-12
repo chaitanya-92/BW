@@ -7,7 +7,7 @@ Run once: `npm run setup:neon`. Sign into Neon in your browser when requested. T
 
 Then stop any running local server and run `npm run dev:neon`. The startup script reads DATABASE_URL from .env.neon without executing the file and applies Django migrations before starting both servers. No Docker or repeated credential entry is needed.
 
-If CLI authentication is unavailable, manually create .env.neon with a single DATABASE_URL= line using the direct connection string from the Neon Console (pooling off, main / borrower / borrower_owner). Do not add quotes.
+If CLI authentication is unavailable, manually create .env.neon with a single DATABASE_URL= line using the connection string from the Neon Console (main / borrower / borrower_owner). Both pooled and direct URLs are accepted, including quoted URLs or the copied psql command. The startup normalizes pooled URLs to direct SSL connections for migrations.
 
 Register a fictional borrower, complete an assessment, open Neon Tables and inspect borrowing_assessment and borrowing_assessmentresult. Guest assessments are not saved.
 

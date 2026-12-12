@@ -9,10 +9,7 @@ fi
 # Authenticate locally, then capture the direct connection URI without printing it.
 npx --yes neonctl@latest auth
 uri="$(npx --yes neonctl@latest connection-string main --project-id lingering-feather-29684221 --database-name borrower --role-name borrower_owner)"
-if [[ "$uri" != postgresql://* || "$uri" != *".neon.tech/borrower?"* || "$uri" != *"sslmode=require"* || "$uri" == *"-pooler."* || "$uri" == *$'\n'* ]]; then
-  echo "Neon did not return a valid direct connection URI. No environment file was written."
-  exit 1
-fi
+uri="$(printf '%s' "$uri" | node scripts/neon-url.mjs --stdin)"
 (set -o noclobber; printf 'DATABASE_URL=%s\n' "$uri" > .env.neon)
 chmod 600 .env.neon
 unset uri
