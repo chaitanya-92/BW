@@ -141,7 +141,7 @@ function Chrome({
         if (!live) return;
         if (!value?.id) {
           setUser(null);
-          setSession({ path:sessionScope, state: "guest" });
+          setSession({ path: sessionScope, state: "guest" });
           if (!auth)
             router.replace(
               "/login?next=" + encodeURIComponent(latestPath.current + window.location.search),
@@ -149,19 +149,19 @@ function Chrome({
           return;
         }
         setUser(value);
-        setSession({ path:sessionScope, state: "ready" });
+        setSession({ path: sessionScope, state: "ready" });
         if (auth) router.replace("/dashboard");
       })
       .catch((e) => {
         if (!live) return;
         setUser(null);
         if (e.status === 401 || e.status === 403) {
-          setSession({ path:sessionScope, state: "guest" });
+          setSession({ path: sessionScope, state: "guest" });
           if (!auth) {
             const next = latestPath.current + window.location.search;
             router.replace("/login?next=" + encodeURIComponent(next));
           }
-        } else setSession({ path:sessionScope, state: "error" });
+        } else setSession({ path: sessionScope, state: "error" });
       });
     return () => {
       live = false;

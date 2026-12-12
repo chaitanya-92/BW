@@ -64,7 +64,7 @@ export function SavedOffers() {
         </Link>
       </div>
       <ErrorBox error={error} />
-      {!rows && !error && <ContentSkeleton label="Loading saved offers…" kind="table"/>}
+      {!rows && !error && <ContentSkeleton label="Loading saved offers…" kind="table" />}
       {rows?.length === 0 && (
         <p className="mt-4">No saved offers. Compare terms against a saved assessment.</p>
       )}
@@ -215,7 +215,7 @@ export function QuestionManager() {
         </p>
         <ErrorBox error={error} />
       </Panel>
-      {!rows && !error && <ContentSkeleton label="Loading definitions…" kind="list"/>}
+      {!rows && !error && <ContentSkeleton label="Loading definitions…" kind="list" />}
       <div className="grid gap-3 lg:grid-cols-2">
         {rows?.map((q) => (
           <QuestionEditor key={q.key} question={q} onSaved={setRows} />

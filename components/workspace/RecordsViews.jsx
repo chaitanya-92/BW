@@ -62,7 +62,7 @@ export function ReportLibrary() {
           {error}
         </p>
       )}
-      {!rows && !error && <ContentSkeleton kind="table" label="Loading records…"/>}
+      {!rows && !error && <ContentSkeleton kind="table" label="Loading records…" />}
       {rows?.length === 0 && <p>No saved reports. Complete an assessment while signed in.</p>}
       {rows?.length > 0 && (
         <div className="overflow-x-auto">

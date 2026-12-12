@@ -81,7 +81,7 @@ export function ResultView() {
       active = false;
     };
   }, []);
-  if (loading) return <ContentSkeleton label="Loading assessment…" kind="cards"/>;
+  if (loading) return <ContentSkeleton label="Loading assessment…" kind="cards" />;
   if (!record)
     return (
       <>
@@ -322,7 +322,7 @@ export function HistoryView() {
         </Link>
       </div>
       <ErrorMessage error={error} />
-      {!data && !error && <ContentSkeleton label="Loading assessments…" kind="table"/>}
+      {!data && !error && <ContentSkeleton label="Loading assessments…" kind="table" />}
       {error && (
         <Link href="/login" className="btn btn-outline btn-sm mt-3">
           Sign in
@@ -394,7 +394,7 @@ export function PersonasView() {
   return (
     <>
       <ErrorMessage error={error} />
-      {!data && !error && <ContentSkeleton label="Loading sample profiles…" kind="list"/>}
+      {!data && !error && <ContentSkeleton label="Loading sample profiles…" kind="list" />}
       <div className="bc-cards">
         {data?.map((p) => (
           <Panel key={p.id}>
@@ -453,7 +453,7 @@ export function AdminView({ route }) {
         </Link>
       </>
     );
-  if (!data) return <ContentSkeleton label="Loading administrator tools…" kind="cards"/>;
+  if (!data) return <ContentSkeleton label="Loading administrator tools…" kind="cards" />;
   const adminUrl = process.env.NEXT_PUBLIC_BC_DJANGO_ADMIN_URL || "http://127.0.0.1:8000/admin/";
   return (
     <div className="grid gap-3">

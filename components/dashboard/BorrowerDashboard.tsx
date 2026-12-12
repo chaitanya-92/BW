@@ -194,7 +194,7 @@ export default function BorrowerDashboard() {
     }>
   >([]);
   const [connected, setConnected] = useState(false);
-  const [loading,setLoading]=useState(true);
+  const [loading, setLoading] = useState(true);
   const [guest, setGuest] = useState(null);
   useEffect(() => {
     setGuest(guestResult());
@@ -209,13 +209,15 @@ export default function BorrowerDashboard() {
         }
       })
       .catch(() => {})
-      .finally(()=>{if(live)setLoading(false);});
+      .finally(() => {
+        if (live) setLoading(false);
+      });
     return () => {
       live = false;
     };
   }, []);
   const latest = records[0];
-  if(loading)return <ContentSkeleton heading label="Loading overview…"/>;
+  if (loading) return <ContentSkeleton heading label="Loading overview…" />;
   return (
     <div className="bd-dashboard" data-testid="borrower-dashboard">
       <header className="bd-page-header">

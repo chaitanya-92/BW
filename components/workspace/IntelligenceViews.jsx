@@ -85,7 +85,7 @@ function useSource() {
   return { record, setRecord, loading };
 }
 function SourceBar({ record, setRecord, loading }) {
-  if(loading)return <ContentSkeleton kind="list" label="Loading assessment source…"/>;
+  if (loading) return <ContentSkeleton kind="list" label="Loading assessment source…" />;
   return (
     <Panel>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -478,7 +478,12 @@ function Simulation({ stress = false }) {
                 {busy ? "Recalculating…" : data ? "Rule version " + data.ruleVersion : ""}
               </p>
             </Panel>
-            {valid && (data?<CompareBars baseline={data.baseline} scenario={data.scenario}/>:busy?<ContentSkeleton kind="cards" label="Calculating scenario…"/>:null)}
+            {valid &&
+              (data ? (
+                <CompareBars baseline={data.baseline} scenario={data.scenario} />
+              ) : busy ? (
+                <ContentSkeleton kind="cards" label="Calculating scenario…" />
+              ) : null)}
           </div>
           {valid && data && (
             <>
@@ -529,7 +534,9 @@ function HealthOrAdvice({ mode }) {
     <div className="bi-stack">
       <SourceBar {...source} />
       <ErrorBox error={error} />
-      {busy && !data && <ContentSkeleton kind={mode==="health"?"cards":"list"} label="Calculating…"/>}
+      {busy && !data && (
+        <ContentSkeleton kind={mode === "health" ? "cards" : "list"} label="Calculating…" />
+      )}
       {data &&
         (mode === "health" ? (
           <>
