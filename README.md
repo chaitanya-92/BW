@@ -76,4 +76,4 @@ With Docker Desktop running, use `npm ci` followed by `npm run dev:postgres` to 
 
 ## Cloud PostgreSQL (Neon)
 
-Run `npm run dev:neon` and paste the direct SSL connection string at the hidden prompt. See [Neon setup](docs/NEON.md). Local data is not automatically transferred.
+Run `npm run setup:neon` once to create a private `.env.neon` file, then `npm run dev:neon`. See [Neon setup](docs/NEON.md). Local data is not automatically transferred.
