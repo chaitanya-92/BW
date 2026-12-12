@@ -1,0 +1,5 @@
+# Compare loan offers
+
+Open /multi-offers (Compare lenders). Load 5 demo offers to populate a fictional borrower and five comparable fixed-rate quotes, then Compare lenders. Offers are ranked affordable first, then lowest total outlay; no winner if all fail or distress is flagged. Targets use the lower of the configured rate band and quoted rates, and the lowest entered fee. Potential savings assume unchanged principal and term, fees paid separately or deducted upfront; actual loan terms may differ. No live lender integration.
+
+Grok is optional. Set XAI_API_KEY and optionally XAI_MODEL (default grok-4.7) in the backend process environment before startup. Never put the secret in a NEXT_PUBLIC variable or Git. Sign in, compare, consent, then Explain with Grok. The backend sends anonymous calculated numeric metrics only, five requests per hour per authenticated user, and handles API failure. The deterministic result stays usable without a key. API access and billing are managed in the xAI console. Real borrower data should not be used in the demo.

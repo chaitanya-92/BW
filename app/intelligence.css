@@ -138,3 +138,14 @@
     font-size: 11px;
   }
 }
+
+.bi-offer-hero {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem;border-radius:1rem;background:var(--muni-surface,transparent);border:1px solid var(--muni-border);}
+.bi-offer-hero strong {font-size:1.4rem;font-weight:650;}
+.bi-best-row {background:color-mix(in srgb,var(--muni-accent) 9%,transparent);}
+.bi-negotiation-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;}
+.bi-negotiation-card,.bi-offer-ai {display:grid;gap:12px;padding:16px;border:1px solid var(--muni-border);border-radius:14px;}
+.bi-negotiation-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.bi-negotiation-metrics div {display:grid;gap:3px;}
+.bi-negotiation-metrics strong {font-size:1.2rem;}
+.bi-negotiation-metrics small {font-size:.72rem;opacity:.72;}
+.bi-offer-ai .btn {justify-self:start;}

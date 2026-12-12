@@ -621,192 +621,99 @@ function HealthOrAdvice({ mode }) {
 }
 function MultiOffers() {
   const source = useSource();
-  const [amount, setAmount] = useState("300000"),
-    [tenure, setTenure] = useState("36");
-  const [offers, setOffers] = useState([
-    { name: "Offer A", rate: "12", fee: "3000" },
-    { name: "Offer B", rate: "14", fee: "0" },
-  ]);
-  const [data, setData] = useState(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+  const [amount, setAmount] = useState("300000"), [tenure, setTenure] = useState("36");
+  const [offers, setOffers] = useState([{name:"Offer A",rate:"12",fee:"3000"},{name:"Offer B",rate:"14",fee:"0"}]);
+  const [data,setData] = useState(null), [error,setError] = useState(""), [busy,setBusy] = useState(false);
+  const [ai,setAi] = useState(null), [aiBusy,setAiBusy] = useState(false), [consent,setConsent] = useState(false), [fictional,setFictional] = useState(false);
+  const locked = busy || aiBusy;
+  function clear(){setData(null);setAi(null);setError("");setConsent(false);}
   useEffect(() => {
-    if (source.record) {
-      setAmount(String(source.record.answers.amount));
-      setTenure(String(source.record.answers.tenure));
-      setData(null);
-    }
-  }, [source.record]);
-  function edit(i, key, value) {
-    setOffers((old) => old.map((o, j) => (j === i ? { ...o, [key]: value } : o)));
-    setData(null);
+    if(source.record){setAmount(String(source.record.answers.amount));setTenure(String(source.record.answers.tenure));clear();}
+  },[source.record]);
+  function edit(i,key,value){setOffers(old=>old.map((o,j)=>i===j?{...o,[key]:value}:o));clear();}
+  function payload(){return {...sourcePayload(source.record),amount,tenure,offers};}
+  async function runComparison(e){
+    e.preventDefault();setBusy(true);clear();
+    try{setData(await api("offers/multi",{method:"POST",data:payload()}));notify("Offer comparison calculated.");}
+    catch(e){setError(e.message);notify(e.message,"error");}
+    finally{setBusy(false);}
   }
-  async function compare(e) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    setData(null);
-    try {
-      setData(
-        await api("offers/multi", {
-          method: "POST",
-          data: { ...sourcePayload(source.record), amount, tenure, offers },
-        }),
-      );
-      notify("Offer comparison calculated.");
-    } catch (e) {
-      setError(e.message);
-      notify(e.message, "error");
-    } finally {
-      setBusy(false);
-    }
+  function loadFive(){
+    source.setRecord({answers:demo,demo:true});
+    setAmount("450000");setTenure("36");
+    // Profile and shared terms are identical; these names are fictional.
+    setOffers([{name:"Demo lender A",rate:"11.5",fee:"6000"},{name:"Demo lender B",rate:"12",fee:"0"},{name:"Demo lender C",rate:"13.5",fee:"3000"},{name:"Demo lender D",rate:"15.5",fee:"4500"},{name:"Demo lender E",rate:"18",fee:"8000"}]);
+    setFictional(true);clear();
   }
-  return (
-    <div className="bi-stack">
-      <SourceBar {...source} />
-      {source.record && (
-        <Panel>
-          <h2>Compare equivalent loan offers</h2>
-          <p className="text-xs bc-muted">
-            Same amount and tenure for every lender; enter actual quoted terms.
-          </p>
-          <form className="bi-stack" onSubmit={compare}>
-            <div className="grid sm:grid-cols-2 gap-3">
-              <label className="bc-field">
-                Principal (₹)
-                <input
-                  className="input w-full"
-                  type="number"
-                  required
-                  min="1"
-                  max="1000000000"
-                  value={amount}
-                  onChange={(e) => {
-                    setAmount(e.target.value);
-                    setData(null);
-                  }}
-                />
-              </label>
-              <label className="bc-field">
-                Tenure (months)
-                <input
-                  className="input w-full"
-                  type="number"
-                  required
-                  min="1"
-                  max="600"
-                  value={tenure}
-                  onChange={(e) => {
-                    setTenure(e.target.value);
-                    setData(null);
-                  }}
-                />
-              </label>
-            </div>
-            {offers.map((o, i) => (
-              <div className="bi-offer-row" key={i}>
-                {[
-                  ["name", "Lender name"],
-                  ["rate", "Annual rate (%)"],
-                  ["fee", "Upfront fee (₹)"],
-                ].map(([key, label]) => (
-                  <label className="bc-field" key={key}>
-                    {label}
-                    <input
-                      className="input w-full"
-                      required
-                      type={key === "name" ? "text" : "number"}
-                      min="0"
-                      step="any"
-                      value={o[key]}
-                      onChange={(e) => edit(i, key, e.target.value)}
-                    />
-                  </label>
-                ))}
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  disabled={offers.length <= 2}
-                  onClick={() => {
-                    setOffers((old) => old.filter((_, j) => j !== i));
-                    setData(null);
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                disabled={offers.length >= 5}
-                onClick={() => {
-                  setOffers((old) => [
-                    ...old,
-                    { name: "Offer " + (old.length + 1), rate: "12", fee: "0" },
-                  ]);
-                  setData(null);
-                }}
-              >
-                Add lender
-              </button>
-              <button className="btn btn-primary btn-sm" disabled={busy}>
-                {busy ? "Comparing…" : "Compare lenders"}
-              </button>
-            </div>
-            <ErrorBox error={error} />
-          </form>
-        </Panel>
-      )}
-      {data && (
-        <Panel data-testid="multi-offer-result">
-          <h2>Cost comparison</h2>
-          <div className="overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Lender</th>
-                  <th>Rate</th>
-                  <th>Modeled APR</th>
-                  <th>EMI</th>
-                  <th>Interest</th>
-                  <th>Fee</th>
-                  <th>Total</th>
-                  <th>Modeled EMI fit</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...data.offers]
-                  .sort((a, b) => a.total - b.total)
-                  .map((o, i) => (
-                    <tr key={i}>
-                      <td>{o.name}</td>
-                      <td>{o.rate}%</td>
-                      <td>{o.apr}%</td>
-                      <td>{currency(o.emi)}</td>
-                      <td>{currency(o.interest)}</td>
-                      <td>{currency(o.fee)}</td>
-                      <td>{currency(o.total)}</td>
-                      <td>
-                        {o.fitsSafeEmi ? "Within ceiling" : "Outside ceiling or distress flagged"}
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-xs bc-muted">
-            {data.disclaimer} Multi-offer comparisons are temporary.{" "}
-            <Link className="link" href="/offers">
-              Save an individual comparison
-            </Link>
-            .
-          </p>
-        </Panel>
-      )}
-    </div>
-  );
+  // Use a consistent fictional borrower, amount and tenure across every quote.
+  function demoFive(){loadFive(); source.setRecord({answers:{...demo,amount:450000,tenure:36},demo:true});}
+  async function explain(){
+    setAiBusy(true);setAi(null);
+    try{setAi(await api("offers/explain",{method:"POST",data:{...payload(),consent:true}}));}
+    catch(e){setAi({status:"error",text:e.status===401||e.status===403?"Sign in to use Grok. The calculated analysis remains available.":e.message});}
+    finally{setAiBusy(false);}
+  }
+  const best=data?.offers.find(o=>o.offerId===data.bestOfferId);
+  return <div className="bi-stack">
+    <Panel>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h2>Loan offer comparison</h2><p className="text-sm bc-muted">One borrower. Comparable loan terms. A clear decision.</p></div>
+        <button type="button" className="btn btn-primary" disabled={locked||source.loading} onClick={demoFive}>Load 5 demo offers</button>
+      </div>
+      {fictional&&<p className="bc-notice">Fictional demonstration offers — not real lender quotes.</p>}
+    </Panel>
+    <fieldset disabled={locked} className="bi-stack"><SourceBar {...source}/></fieldset>
+    {source.record&&<Panel>
+      <h2>Enter lender quotes</h2>
+      <p className="text-xs bc-muted">Use the same principal and tenure for all offers. Enter annual fixed interest and all known upfront fees.</p>
+      <form className="bi-stack" onSubmit={runComparison}>
+      <fieldset disabled={locked} className="bi-stack">
+        <div className="grid sm:grid-cols-2 gap-3">
+          <label className="bc-field">Principal (₹)<input className="input w-full" type="number" required min="1" max="1000000000" value={amount} onChange={e=>{setAmount(e.target.value);clear();}}/></label>
+          <label className="bc-field">Tenure (months)<input className="input w-full" type="number" required min="1" max="600" value={tenure} onChange={e=>{setTenure(e.target.value);clear();}}/></label>
+        </div>
+        {offers.map((o,i)=><div className="bi-offer-row" key={i}>
+          { [["name","Lender name"],["rate","Annual rate (%)"],["fee","Upfront fee (₹)"]].map(([key,label])=><label className="bc-field" key={key}>{label}<input className="input w-full" required type={key==="name"?"text":"number"} min="0" max={key==="rate"?100:key==="fee"?Number(amount)-0.01:undefined} maxLength={key==="name"?80:undefined} step="any" value={o[key]} onChange={e=>edit(i,key,e.target.value)}/></label>)}
+          <button type="button" className="btn btn-ghost btn-sm" disabled={offers.length<=2} onClick={()=>{setOffers(old=>old.filter((_,j)=>j!==i));clear();}}>Remove</button>
+        </div>)}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-outline btn-sm" disabled={offers.length>=5} onClick={()=>{setOffers(old=>[...old,{name:"Offer "+(old.length+1),rate:"12",fee:"0"}]);clear();}}>Add lender</button>
+          <button className="btn btn-primary btn-sm" disabled={locked}>{busy?"Comparing…":"Compare lenders"}</button>
+          {fictional&&<button type="button" className="btn btn-ghost btn-sm" onClick={()=>{setFictional(false);setOffers([{name:"Offer A",rate:"",fee:""},{name:"Offer B",rate:"",fee:""}]);clear();}}>Clear fictional quotes</button>}
+        </div>
+      </fieldset>
+      <ErrorBox error={error}/>
+      </form>
+    </Panel>}
+    {data&&<Panel data-testid="multi-offer-result">
+      <h2>Comparison verdict</h2>
+      <div className="bi-offer-hero">
+        <div><p className="text-xs bc-muted">{best?"Lowest modeled cost among affordable offers":"No offer fits the modeled safety limit"}</p>
+        <h2>{best?best.name:"No suitable offer"}</h2>
+        <p className="text-sm">{best?"Review written loan terms before accepting.":data.distress?"Distress override triggered. Consider repayment assistance, not additional borrowing.":"Consider a smaller principal or alternative terms before borrowing."}</p></div>
+        <div><p className="text-xs bc-muted">Safe EMI ceiling</p><strong>{currency(data.safeEmi)}</strong></div>
+        {best&&<div><p className="text-xs bc-muted">Monthly EMI</p><strong>{currency(best.emi)}</strong></div>}
+      </div>
+      <h2>Cost comparison</h2>
+      <div className="overflow-x-auto"><table className="table"><thead><tr>{["Rank / Lender","Rate","Modeled APR","EMI","Interest","Fee","Total","EMI fit"].map(t=><th key={t}>{t}</th>)}</tr></thead>
+      <tbody>{data.offers.map((o,i)=><tr key={o.offerId??i} className={o.offerId===data.bestOfferId?"bi-best-row":""}><td><strong>{o.rank??i+1}. {o.name}</strong>{o.offerId===data.bestOfferId&&<small className="block">Best modeled fit</small>}</td><td>{o.rate}%</td><td>{o.apr}%</td><td>{currency(o.emi)}</td><td>{currency(o.interest)}</td><td>{currency(o.fee)}</td><td>{currency(o.total)}</td><td>{o.fitsSafeEmi?"Within ceiling":"Outside ceiling or distress flagged"}</td></tr>)}</tbody></table></div>
+      <p className="text-xs bc-muted">{data.disclaimer}</p>
+      <div className="bi-stack"><h2>Negotiation desk</h2><p className="text-xs bc-muted">Ask each lender to match the lower modeled rate and lowest entered fee. Targets are hypothetical; lender acceptance is not predicted.</p>
+        <div className="bi-negotiation-grid">{data.offers.filter(o=>o.negotiation).map(o=><article key={o.offerId} className="bi-negotiation-card">
+          <div className="flex justify-between gap-2"><strong>{o.name}</strong><span className="text-xs bc-muted">Offer #{o.offerId}</span></div>
+          <div className="bi-negotiation-metrics"><div><small>Rate to request</small><strong>{o.negotiation.targetRate}%</strong><small>Reduce by {o.negotiation.rateReduction} percentage points</small></div><div><small>Fee to request</small><strong>{currency(o.negotiation.targetFee)}</strong><small>Ask for {currency(o.negotiation.feeReduction)} reduction</small></div><div><small>Potential total savings</small><strong>{currency(o.negotiation.potentialSavings)}</strong><small>Target EMI {currency(o.negotiation.targetEmi)}</small></div></div>
+          <p className="text-xs bc-muted">{o.negotiation.fits?"Target EMI fits modeled ceiling.":"Target still fails affordability or distress check."}</p>
+          <button type="button" className="btn btn-outline btn-sm" onClick={async()=>{try{await navigator.clipboard.writeText("Could you offer "+o.negotiation.targetRate+"% annual fixed interest and "+currency(o.negotiation.targetFee)+" in upfront fees on the same amount and tenure? Please provide the written APR, total repayment and all charges.");notify("Negotiation request copied.");}catch{notify("Clipboard unavailable.","error");}}}>Copy negotiation request</button>
+        </article>)}</div>
+      </div>
+      <div className="bi-offer-ai"><h2>Grok analysis</h2><p className="text-xs bc-muted">Optional AI explanation. Only calculated numeric comparison metrics and anonymous offer IDs are sent to xAI, never names or raw borrower details. Sign-in required; API charges may apply.</p>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="checkbox checkbox-sm" checked={consent} disabled={locked} onChange={e=>setConsent(e.target.checked)}/>I agree to send these comparison metrics to Grok.</label>
+      <button type="button" className="btn btn-primary btn-sm" disabled={!consent||locked} onClick={explain}>{aiBusy?"Analyzing…":"Explain with Grok"}</button>
+      {ai&&<p className="bc-notice whitespace-pre-wrap" role="status">{ai.status==="ok"?ai.text:ai.status==="not_configured"?"Grok API key is not configured. The rule-based comparison is available.":ai.text||"Grok is unavailable. Use the calculated comparison above."}</p>}
+      </div>
+      <p className="text-xs bc-muted">Comparisons are temporary. <Link className="link" href="/offers">Save an individual comparison</Link>.</p>
+    </Panel>}
+  </div>;
 }
 const glossary = [
   ["EMI", "Equated monthly installment: a recurring principal and interest payment."],
