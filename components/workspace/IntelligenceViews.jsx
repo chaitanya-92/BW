@@ -1043,7 +1043,7 @@ function MultiOffers() {
                 >
                   Add lender
                 </button>
-                <button className="btn btn-primary btn-sm" disabled={locked}>
+                <button className="btn btn-primary btn-sm" disabled={locked||!source.record}>
                   {busy ? "Comparing…" : "Compare lenders"}
                 </button>
                 {fictional && (

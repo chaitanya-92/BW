@@ -260,6 +260,7 @@ export default function DocumentAnalyzer() {
           setSelected((old) => (old === d.id ? saved.id : old));
           if (saved.status === "ready") success++;
         } catch (e) {
+          if(e.status===409){setDocs(old=>old.filter(row=>row.id!==d.id));notify("Duplicate PDF skipped.","info");continue;}
           patch(d.id, {
             ...review,
             status: "error",
