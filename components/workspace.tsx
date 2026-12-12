@@ -1,6 +1,5 @@
 "use client";
 import { notify } from "./ui/toast";
-import { ContentSkeleton } from "./ui/ContentSkeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -450,12 +449,6 @@ function Assessment() {
   }
   const valid=fields.every(f=>!fieldError(f));
   const complete=sections.flat().every(f=>!fieldError(f));
-  return (
-      Number.isFinite(n) &&
-      n >= 0 &&
-      (!["amount", "tenure", "age", "income"].includes(f.key) || n > 0)
-    );
-  });
   return (
     <div className="bc-assessment-layout">
       <aside className="bc-panel bc-assessment-steps" aria-label="Assessment steps"><h2>Assessment journey</h2>{titles.map((title,i)=><button key={title} type="button" className={"bc-step-item"+(step===i?" current":"")} aria-current={step===i?"step":undefined} disabled={busy||i>step} onClick={()=>setStep(i)}><span>{i<step?"✓":String(i+1).padStart(2,"0")}</span><strong>{title}</strong></button>)}<p className="text-xs bc-muted">Your results are saved after the final review.</p><Link href="/personas" className="btn btn-outline btn-sm">Explore demo profiles</Link></aside>

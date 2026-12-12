@@ -63,3 +63,11 @@ test("loan products depend on purpose and stale choices clear",async({page})=>{
  await product.click();await expect(page.getByRole("option",{name:"Business loan",exact:true})).toHaveCount(0);
  await expect(page.getByRole("option",{name:"Personal loan",exact:true})).toBeVisible();
 });
+
+test("persona actions align despite different descriptions",async({page})=>{
+ await page.setViewportSize({width:1600,height:900});
+ await page.route("**/api/personas",route=>route.fulfill({json:[1,2,3,4].map(id=>({id,name:"Demo "+id,description:id%2?"Stable income.":"A longer fictional borrower description with several words and more detail.",answers:{employment:"Salaried",income:55000,emi:6000,amount:300000,tenure:36}}))}));
+ await page.goto("/personas");const buttons=page.getByRole("button",{name:"Load persona"});await expect(buttons).toHaveCount(4);
+ const bounds=await buttons.evaluateAll(els=>els.map(e=>({y:e.getBoundingClientRect().y,height:e.getBoundingClientRect().height})));
+ expect(Math.max(...bounds.map(b=>b.y))-Math.min(...bounds.map(b=>b.y))).toBeLessThan(2);
+});
