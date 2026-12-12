@@ -65,12 +65,13 @@ function sourcePayload(record) {
 function useSource() {
   const [record, setRecord] = useState(null),
     [loading, setLoading] = useState(true);
+  const [records,setRecords]=useState([]);
   useEffect(() => {
     let active = true;
     const guest = guestResult();
     api("assessments")
       .then((rows) => {
-        if (active) setRecord(rows[0] || guest);
+        if(active){setRecords(rows);setRecord(rows[0]||guest);}
       })
       .catch(() => {
         if (active) setRecord(guest);
@@ -82,9 +83,9 @@ function useSource() {
       active = false;
     };
   }, []);
-  return { record, setRecord, loading };
+  return { record, setRecord, loading, records };
 }
-function SourceBar({ record, setRecord, loading }) {
+function SourceBar({ record, setRecord, loading, records=[] }) {
   if (loading) return <ContentSkeleton kind="list" label="Loading assessment source…" />;
   return (
     <Panel>
@@ -98,12 +99,13 @@ function SourceBar({ record, setRecord, loading }) {
                 ? record.demo
                   ? "Fictional demonstration profile"
                   : record.id
-                    ? "Latest saved assessment #" + record.id
+                    ? "Saved assessment #" + record.id
                     : "Current guest assessment"
                 : "Complete an assessment or load the fictional example."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {records.length>0&&<label className="bc-field">Select saved assessment<select className="select" value={record?.id||""} onChange={e=>{const chosen=records.find(row=>String(row.id)===e.target.value);if(chosen)setRecord(chosen);}}><option value="" disabled>Choose assessment</option>{records.map(row=><option key={row.id} value={row.id}>#{row.id} · {currency(row.answers.amount)} · {new Date(row.createdAt).toLocaleDateString("en-IN")}</option>)}</select></label>}
           <button
             className="btn btn-outline btn-sm"
             disabled={loading}
@@ -678,6 +680,7 @@ function MultiOffers() {
   function clear() {
     setData(null);
     setSavedId(null);
+    if(typeof window!=="undefined"&&new URLSearchParams(window.location.search).has("comparison"))window.history.replaceState(null,"","/multi-offers");
     setAi(null);
     setError("");
     setConsent(false);
@@ -713,15 +716,19 @@ function MultiOffers() {
       clear();
     }
   }, [source.record, imported, restoring]);
+  async function importLibrary(){
+    setBusy(true);try{const rows=await api("documents");const verified=rows.filter(d=>d.verified&&d.status==="ready");if(verified.length<2){notify("Review at least two documents in the document library first.","error");return;}const first=verified[0].terms;if(!verified.every(d=>Number(d.terms.amount)===Number(first.amount)&&Number(d.terms.tenure)===Number(first.tenure))){notify("Reviewed offers must share the same principal and tenure.","error");return;}const incoming={amount:first.amount,tenure:first.tenure,offers:verified.map(d=>({name:d.terms.name,rate:d.terms.rate,fee:d.terms.fee})),documentIds:verified.map(d=>d.id)};clear();setImported(incoming);setOffers(incoming.offers);setAmount(String(incoming.amount));setTenure(String(incoming.tenure));setFictional(false);notify("Saved documents imported.");}catch(e){notify(e.message,"error");}finally{setBusy(false);}
+  }
   function edit(i, key, value) {
     setOffers((old) => old.map((o, j) => (i === j ? { ...o, [key]: value } : o)));
     clear();
   }
   function payload() {
-    return { ...sourcePayload(source.record), amount, tenure, offers };
+    return { ...sourcePayload(source.record), amount, tenure, offers, documentIds: imported?.documentIds||[] };
   }
   async function runComparison(e) {
     e.preventDefault();
+    if(!source.record){notify("Select a borrower assessment or demo profile first.","error");return;}
     setBusy(true);
     clear();
     try {
@@ -793,14 +800,14 @@ function MultiOffers() {
               One borrower. Comparable loan terms. A clear decision.
             </p>
           </div>
-          <button
+          <div className="flex flex-wrap gap-2"><Link href="/documents" className="btn btn-outline">Upload PDFs</Link><button type="button" className="btn btn-outline" disabled={locked||source.loading} onClick={importLibrary}>Import reviewed PDFs</button><button
             type="button"
             className="btn btn-primary"
             disabled={locked || source.loading}
             onClick={demoFive}
           >
             Load 5 demo offers
-          </button>
+          </button></div>
         </div>
         {savedId && (
           <p className="bc-notice">
@@ -842,11 +849,12 @@ function MultiOffers() {
         ))}
       </Panel>
       <fieldset disabled={locked} className="bi-stack">
-        <SourceBar {...source} />
+        <SourceBar {...source} setRecord={record=>{clear();source.setRecord(record);}} />
       </fieldset>
-      {source.record && (
+      {(!source.loading) && (
         <Panel>
           <h2>Enter lender quotes</h2>
+          {!source.record&&<p className="bc-notice">Select a saved assessment or load the fictional demo profile above before calculating affordability.</p>}
           <p className="text-xs bc-muted">
             Use the same principal and tenure for all offers. Enter annual fixed interest and all
             known upfront fees.

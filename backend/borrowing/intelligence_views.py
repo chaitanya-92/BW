@@ -6,7 +6,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from .engine import assess, CAPS
 from .intelligence import enrich, questions_for_lender, compare_terms
-from .models import Assessment, RuleSet, OfferComparison
+from .models import Assessment, RuleSet, OfferComparison, LoanDocument
 from .offer_advisor import evaluate, grok_explain
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import throttle_classes
@@ -137,6 +137,11 @@ def comparisons(request):
     result=evaluate(data["offers"],data["amount"],data["tenure"],base)
     result["ruleVersion"]=rule.version
     inputs={"amount":data["amount"],"tenure":data["tenure"],"offers":data["offers"],"source":"assessment" if "assessmentId" in data else "provided profile"}
+    ids=request.data.get("documentIds",[])
+    if not isinstance(ids,list) or len(ids)>5 or any(type(pk) is not int or pk<1 for pk in ids):
+        return Response({"detail":"Invalid document references."},status=400)
+    docs=LoanDocument.objects.filter(owner=request.user,pk__in=ids).defer("content")
+    inputs["documents"]=[{"id":d.pk,"name":d.name} for d in docs if d.review.get("verified")]
     row=OfferComparison.objects.create(owner=request.user,assessment_id=data.get("assessmentId"),rule_set=rule,inputs=inputs,result=result)
     return Response(saved_row(row),status=201)
 
