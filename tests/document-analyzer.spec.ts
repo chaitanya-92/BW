@@ -61,4 +61,15 @@ test("drag and drop validates non-PDF files", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("accepts multiple PDFs and keeps each result separate",async({page})=>{await page.goto("/documents");await page.locator('input[type="file"]').setInputFiles([{name:"A.pdf",mimeType:"application/pdf",buffer:samplePdf()},{name:"B.pdf",mimeType:"application/pdf",buffer:samplePdf()}]);await expect(page.getByText("Ready for review",{exact:true})).toHaveCount(2,{timeout:30000});await page.getByRole("button",{name:/B.pdf Ready for review/}).click();await expect(page.getByTestId("document-findings")).toContainText("B.pdf");});
+test("accepts multiple PDFs and keeps each result separate", async ({ page }) => {
+  await page.goto("/documents");
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: "A.pdf", mimeType: "application/pdf", buffer: samplePdf() },
+    { name: "B.pdf", mimeType: "application/pdf", buffer: samplePdf() },
+  ]);
+  await expect(page.getByText("Ready for review", { exact: true })).toHaveCount(2, {
+    timeout: 30000,
+  });
+  await page.getByRole("button", { name: /B.pdf Ready for review/ }).click();
+  await expect(page.getByTestId("document-findings")).toContainText("B.pdf");
+});

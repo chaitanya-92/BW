@@ -635,32 +635,44 @@ function MultiOffers() {
     [consent, setConsent] = useState(false),
     [fictional, setFictional] = useState(false);
   const locked = busy || aiBusy;
-  const [imported,setImported]=useState(null);
+  const [imported, setImported] = useState(null);
   function clear() {
     setData(null);
     setAi(null);
     setError("");
     setConsent(false);
   }
-  useEffect(()=>{
-    try{
-      const raw=sessionStorage.getItem("bc-verified-offers");
-      if(!raw)return;
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("bc-verified-offers");
+      if (!raw) return;
       sessionStorage.removeItem("bc-verified-offers");
-      const incoming=JSON.parse(raw);
-      if(!Array.isArray(incoming.offers)||incoming.offers.length<1||incoming.offers.length>5)return;
-      setImported(incoming);setAmount(String(incoming.amount));setTenure(String(incoming.tenure));
-      setOffers(incoming.offers.length===1?[...incoming.offers,{name:"Offer 2",rate:"",fee:""}]:incoming.offers);
-      setFictional(false);clear();
-    }catch{}
-  },[]);
+      const incoming = JSON.parse(raw);
+      if (
+        !Array.isArray(incoming.offers) ||
+        incoming.offers.length < 1 ||
+        incoming.offers.length > 5
+      )
+        return;
+      setImported(incoming);
+      setAmount(String(incoming.amount));
+      setTenure(String(incoming.tenure));
+      setOffers(
+        incoming.offers.length === 1
+          ? [...incoming.offers, { name: "Offer 2", rate: "", fee: "" }]
+          : incoming.offers,
+      );
+      setFictional(false);
+      clear();
+    } catch {}
+  }, []);
   useEffect(() => {
     if (source.record) {
-      setAmount(String(imported?.amount??source.record.answers.amount));
-      setTenure(String(imported?.tenure??source.record.answers.tenure));
+      setAmount(String(imported?.amount ?? source.record.answers.amount));
+      setTenure(String(imported?.tenure ?? source.record.answers.tenure));
       clear();
     }
-  }, [source.record,imported]);
+  }, [source.record, imported]);
   function edit(i, key, value) {
     setOffers((old) => old.map((o, j) => (i === j ? { ...o, [key]: value } : o)));
     clear();
@@ -740,7 +752,15 @@ function MultiOffers() {
             Load 5 demo offers
           </button>
         </div>
-        {imported && <p className="bc-notice">Verified document terms imported. Select your assessment or load a demo profile before comparing. <Link className="link" href="/documents">Review more documents</Link></p>}
+        {imported && (
+          <p className="bc-notice">
+            Verified document terms imported. Select your assessment or load a demo profile before
+            comparing.{" "}
+            <Link className="link" href="/documents">
+              Review more documents
+            </Link>
+          </p>
+        )}
         {fictional && (
           <p className="bc-notice">Fictional demonstration offers — not real lender quotes.</p>
         )}
