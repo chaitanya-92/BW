@@ -1,4 +1,5 @@
 "use client";
+import { PageLoader, ConfirmDialog } from "../ui/Feedback";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -60,7 +61,7 @@ export function ReportLibrary() {
           {error}
         </p>
       )}
-      {!rows && !error && <p>Loading…</p>}
+      {!rows && !error && <PageLoader/>}
       {rows?.length === 0 && <p>No saved reports. Complete an assessment while signed in.</p>}
       {rows?.length > 0 && (
         <div className="overflow-x-auto">

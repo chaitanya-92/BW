@@ -1,4 +1,5 @@
 "use client";
+import { PageLoader, ConfirmDialog } from "../ui/Feedback";
 import { notify } from "../ui/toast";
 
 import Link from "next/link";
@@ -38,13 +39,14 @@ function useRows(path) {
 export function SavedOffers() {
   const { rows, setRows, error, setError } = useRows("offers");
   const [busy, setBusy] = useState(null);
+  const [pendingDelete,setPendingDelete]=useState(null);
   async function remove(id) {
-    if (!window.confirm("Delete this saved offer?")) return;
     setBusy(id);
     try {
       await api("offers/" + id, { method: "DELETE" });
       setRows((old) => old.filter((x) => x.id !== id));
       notify("Saved offer deleted.");
+      setPendingDelete(null);
     } catch (e) {
       notify(e.message, "error");
       setError(e.message);
@@ -61,7 +63,7 @@ export function SavedOffers() {
         </Link>
       </div>
       <ErrorBox error={error} />
-      {!rows && !error && <p className="mt-4">Loading saved offers…</p>}
+      {!rows && !error && <PageLoader label="Loading saved offers…"/>}
       {rows?.length === 0 && (
         <p className="mt-4">No saved offers. Compare terms against a saved assessment.</p>
       )}
@@ -98,7 +100,7 @@ export function SavedOffers() {
                     <button
                       className="btn btn-outline btn-xs"
                       disabled={busy === o.id}
-                      onClick={() => remove(o.id)}
+                      onClick={() => setPendingDelete(o.id)}
                     >
                       Delete
                     </button>
@@ -109,6 +111,7 @@ export function SavedOffers() {
           </table>
         </div>
       )}
+      <ConfirmDialog open={pendingDelete!==null} title="Delete saved offer?" description="This saved comparison will be permanently removed." confirmLabel="Delete offer" danger busy={busy!==null} onCancel={()=>setPendingDelete(null)} onConfirm={()=>remove(pendingDelete)}/>
       <p className="text-xs mt-3 bc-muted">
         Compare total costs only for equivalent loan amounts and terms. Benchmark rates are project
         assumptions.
@@ -202,7 +205,7 @@ export function QuestionManager() {
         </p>
         <ErrorBox error={error} />
       </Panel>
-      {!rows && !error && <p>Loading definitions…</p>}
+      {!rows && !error && <PageLoader label="Loading definitions…"/>}
       <div className="grid gap-3 lg:grid-cols-2">
         {rows?.map((q) => (
           <QuestionEditor key={q.key} question={q} onSaved={setRows} />

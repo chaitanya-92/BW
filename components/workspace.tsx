@@ -460,8 +460,7 @@ function Assessment() {
               </div>
             ))}
             <Notice>
-              Results are calculated by Django using project heuristics. Signed-in users save
-              assessments; guest results remain in this tab.
+              Results are calculated by Django using project heuristics. Your assessment is saved to your account.
             </Notice>
           </div>
         )}
@@ -484,7 +483,7 @@ function Assessment() {
             </button>
           ) : (
             <button className="btn btn-primary" disabled={busy} onClick={generate}>
-              {busy ? "Calculating…" : "Generate results"}
+              {busy && <span className="loading loading-spinner loading-sm" aria-hidden="true"/>}{busy ? "Calculating…" : "Generate results"}
             </button>
           )}
         </div>
