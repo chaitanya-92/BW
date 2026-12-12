@@ -11,8 +11,13 @@ test("document analyzer detects fictional text locally", async ({ page }) => {
   await expect(findings).toHaveCount(0);
 });
 
-function samplePdf(rate=12, fee=0) {
-  const stream = "BT /F1 12 Tf 50 700 Td (Loan amount: INR 300,000) Tj 0 -20 Td (Annual interest rate: "+rate+"%) Tj 0 -20 Td (Loan tenure: 36 months) Tj 0 -20 Td (Processing fee: INR "+fee+") Tj ET";
+function samplePdf(rate = 12, fee = 0) {
+  const stream =
+    "BT /F1 12 Tf 50 700 Td (Loan amount: INR 300,000) Tj 0 -20 Td (Annual interest rate: " +
+    rate +
+    "%) Tj 0 -20 Td (Loan tenure: 36 months) Tj 0 -20 Td (Processing fee: INR " +
+    fee +
+    ") Tj ET";
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -74,21 +79,35 @@ test("accepts multiple PDFs and keeps each result separate", async ({ page }) =>
   await expect(page.getByTestId("document-findings")).toContainText("B.pdf");
 });
 
-test("five loan PDFs parse and transfer verified terms",async({page})=>{
- test.setTimeout(90000);
- await page.route("**/api/assessments",route=>route.fulfill({json:[]}));
- await page.goto("/documents");
- await page.locator('input[type="file"]').setInputFiles(Array.from({length:5},(_,i)=>({name:"Lender "+(i+1)+".pdf",mimeType:"application/pdf",buffer:samplePdf(11+i,100*i)})));
- await expect(page.getByText("Ready for review",{exact:true})).toHaveCount(5,{timeout:60000});
- for(let i=1;i<=5;i++){
-  await page.getByRole("button",{name:new RegExp("Lender "+i+"\\.pdf Ready for review")}).click();
-  await expect(page.getByLabel("Principal (₹)",{exact:true})).toHaveValue("300000");
-  await expect(page.getByLabel("Annual fixed interest (%)",{exact:true})).toHaveValue(String(10+i));
-  await page.getByRole("checkbox",{name:/I verified these terms/}).check();
- }
- await page.getByRole("button",{name:"Transfer 5 verified offers to compare lenders"}).click();
- await expect(page).toHaveURL(/multi-offers/);
- await page.getByRole("button",{name:"Load demo profile"}).click();
- await expect(page.getByLabel("Lender name",{exact:true})).toHaveCount(5);
- await expect(page.getByLabel("Annual rate (%)",{exact:true}).first()).toHaveValue("11");
+test("five loan PDFs parse and transfer verified terms", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.route("**/api/assessments", (route) => route.fulfill({ json: [] }));
+  await page.goto("/documents");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles(
+      Array.from({ length: 5 }, (_, i) => ({
+        name: "Lender " + (i + 1) + ".pdf",
+        mimeType: "application/pdf",
+        buffer: samplePdf(11 + i, 100 * i),
+      })),
+    );
+  await expect(page.getByText("Ready for review", { exact: true })).toHaveCount(5, {
+    timeout: 60000,
+  });
+  for (let i = 1; i <= 5; i++) {
+    await page
+      .getByRole("button", { name: new RegExp("Lender " + i + "\\.pdf Ready for review") })
+      .click();
+    await expect(page.getByLabel("Principal (₹)", { exact: true })).toHaveValue("300000");
+    await expect(page.getByLabel("Annual fixed interest (%)", { exact: true })).toHaveValue(
+      String(10 + i),
+    );
+    await page.getByRole("checkbox", { name: /I verified these terms/ }).check();
+  }
+  await page.getByRole("button", { name: "Transfer 5 verified offers to compare lenders" }).click();
+  await expect(page).toHaveURL(/multi-offers/);
+  await page.getByRole("button", { name: "Load demo profile" }).click();
+  await expect(page.getByLabel("Lender name", { exact: true })).toHaveCount(5);
+  await expect(page.getByLabel("Annual rate (%)", { exact: true }).first()).toHaveValue("11");
 });
