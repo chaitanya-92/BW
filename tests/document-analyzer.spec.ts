@@ -147,7 +147,9 @@ test("five loan PDFs parse and transfer verified terms", async ({ page }) => {
     .getByRole("button", { name: "Confirm & compare offers", exact: true })
     .click();
   await expect(page).toHaveURL(/multi-offers/);
-  await page.getByRole("button", { name: "Load demo profile" }).click();
+  await expect(page.getByRole("button",{name:"Compare lenders",exact:true})).toBeEnabled();
+  await expect(page.getByRole("button",{name:"Load 5 demo offers"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Load demo profile"})).toHaveCount(0);
   await expect(page.getByLabel("Lender name", { exact: true })).toHaveCount(5);
   await expect(page.getByLabel("Annual rate (%)", { exact: true }).first()).toHaveValue("11");
 });

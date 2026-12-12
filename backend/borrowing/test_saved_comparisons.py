@@ -55,3 +55,16 @@ class StoredLoanTests(TestCase):
         self.client.force_authenticate(user=self.user)
         self.assertEqual(self.client.delete(f"/api/comparisons/{pk}/").status_code,204)
         self.assertFalse(OfferComparison.objects.exists())
+
+    def test_cost_only_without_assessment(self):
+        offers=[{"name":"A","rate":11.5,"fee":6000},{"name":"B","rate":12,"fee":0}]
+        response=self.client.post("/api/comparisons/",{"amount":450000,"tenure":36,"offers":offers},format="json")
+        self.assertEqual(response.status_code,201,response.data)
+        row=response.json()
+        self.assertEqual(row["result"]["mode"],"cost_only")
+        self.assertEqual(row["result"]["bestOfferId"],2)
+        self.assertIsNone(row["result"]["safeEmi"])
+        self.assertIsNone(row["result"]["offers"][0]["fitsSafeEmi"])
+        self.assertIsNone(row["result"]["offers"][0]["negotiation"]["fits"])
+        self.assertIsNone(row["assessmentId"])
+        self.assertEqual(self.client.get(f'/api/comparisons/{row["id"]}/').json()["result"],row["result"])
