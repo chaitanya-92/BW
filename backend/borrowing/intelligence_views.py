@@ -7,6 +7,10 @@ from rest_framework.response import Response
 from .engine import assess, CAPS
 from .intelligence import enrich, questions_for_lender, compare_terms
 from .models import Assessment, RuleSet
+from .offer_advisor import evaluate, grok_explain
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import throttle_classes
+from rest_framework.throttling import UserRateThrottle
 from .serializers import AssessmentInput
 from .views import active_rules
 
@@ -98,6 +102,23 @@ def multi_offer(request):
     s.is_valid(raise_exception=True)
     data=s.validated_data
     answers,rule,base=source(request,data)
-    return Response({"offers":compare_terms(data["offers"],data["amount"],data["tenure"],base),
-                     "safeEmi":base["safeEmi"],"ruleVersion":rule.version,
-                     "disclaimer":"Same principal and tenure; total includes entered upfront fees only. No offer is a recommendation."})
+    result=evaluate(data["offers"],data["amount"],data["tenure"],base)
+    result["ruleVersion"]=rule.version
+    return Response(result)
+
+class AdvisorThrottle(UserRateThrottle):
+    rate="5/hour"
+    scope="loan_advisor"
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+@throttle_classes([AdvisorThrottle])
+def explain_offers(request):
+    if request.data.get("consent") is not True:
+        return Response({"detail":"Confirm sending anonymous calculated comparison metrics to Grok."},status=400)
+    s=MultiInput(data=request.data)
+    s.is_valid(raise_exception=True)
+    data=s.validated_data
+    answers,rule,base=source(request,data)
+    comparison=evaluate(data["offers"],data["amount"],data["tenure"],base)
+    return Response(grok_explain(comparison))
