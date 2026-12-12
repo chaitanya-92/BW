@@ -7,3 +7,8 @@ node_modules/
 public/pdf.worker.min.mjs
 
 release-evidence/
+
+backend/.venv*/
+backend/db.sqlite3*
+__pycache__/
+backend/staticfiles/

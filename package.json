@@ -14,7 +14,8 @@
     "predev": "node scripts/prepare-pdf-worker.mjs",
     "prebuild": "node scripts/prepare-pdf-worker.mjs",
     "check:dependencies": "node scripts/check-dependencies.mjs",
-    "dev:postgres": "bash scripts/dev-postgres.sh"
+    "dev:postgres": "bash scripts/dev-postgres.sh",
+    "dev:neon": "bash scripts/dev-neon.sh"
   },
   "dependencies": {
     "next": "^15.2.0",
