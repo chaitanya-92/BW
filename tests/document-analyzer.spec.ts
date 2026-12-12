@@ -105,12 +105,12 @@ test("five loan PDFs parse and transfer verified terms", async ({ page }) => {
     await expect(page.getByLabel("Annual fixed interest (%)", { exact: true })).toHaveValue(
       String(10 + i),
     );
-    await page.getByRole("checkbox", { name: /I verified these terms/ }).check();
+    // Bulk confirmation replaces individual verification.
   }
-  await page.getByRole("button", { name: "Transfer 5 verified offers to compare lenders" }).click();
+  await page.getByRole("button", { name: "Review & transfer all 5 offers" }).click();
   await page
-    .getByRole("dialog", { name: "Transfer verified offers?" })
-    .getByRole("button", { name: "Transfer offers", exact: true })
+    .getByRole("dialog", { name: "Review and transfer all offers?" })
+    .getByRole("button", { name: "Confirm & compare offers", exact: true })
     .click();
   await expect(page).toHaveURL(/multi-offers/);
   await page.getByRole("button", { name: "Load demo profile" }).click();

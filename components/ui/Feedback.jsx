@@ -36,6 +36,8 @@ export function ConfirmDialog({
   onCancel,
   onConfirm,
   danger = false,
+  details = null,
+  wide = false,
 }) {
   const ref = useRef(null);
   const titleId = useId();
@@ -50,7 +52,7 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={ref}
-      className="bc-confirm-dialog"
+      className={"bc-confirm-dialog"+(wide?" bc-confirm-wide":"")}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       onCancel={(e) => {
@@ -71,7 +73,8 @@ export function ConfirmDialog({
         <p id={descriptionId} className="break-words">
           {description}
         </p>
-        <div className="flex justify-end gap-2">
+        {details}
+        <div className="flex flex-wrap justify-end gap-2">
           <button
             type="button"
             data-confirm-cancel

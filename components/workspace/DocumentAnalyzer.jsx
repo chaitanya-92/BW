@@ -169,10 +169,12 @@ export default function DocumentAnalyzer() {
   const current = docs.find((d) => d.id === selected);
   const ready = docs.filter((d) => d.status === "ready"),
     verified = ready.filter((d) => d.verified && validTerms(d.terms));
-  const equivalent = verified.every(
+  const candidates=ready.filter(d=>validTerms(d.terms));
+  const allReady=docs.length>0&&candidates.length===docs.length;
+  const equivalent = candidates.every(
     (d) =>
-      Number(d.terms.amount) === Number(verified[0]?.terms.amount) &&
-      Number(d.terms.tenure) === Number(verified[0]?.terms.tenure),
+      Number(d.terms.amount) === Number(candidates[0]?.terms.amount) &&
+      Number(d.terms.tenure) === Number(candidates[0]?.terms.tenure),
   );
   function patch(id, changes) {
     setDocs((old) => old.map((d) => (d.id === id ? { ...d, ...changes } : d)));
@@ -258,21 +260,21 @@ export default function DocumentAnalyzer() {
     notify("Document review cleared.");
   }
   function transfer() {
-    if (!verified.length || !equivalent) return;
+    if (busy || !allReady || !equivalent) return;
     try {
       sessionStorage.setItem(
         "bc-verified-offers",
         JSON.stringify({
-          amount: verified[0].terms.amount,
-          tenure: verified[0].terms.tenure,
-          offers: verified.map((d) => ({
+          amount: candidates[0].terms.amount,
+          tenure: candidates[0].terms.tenure,
+          offers: candidates.map((d) => ({
             name: d.terms.name,
             rate: d.terms.rate,
             fee: d.terms.fee,
           })),
         }),
       );
-      notify("Verified loan terms transferred.");
+      notify(candidates.length+" reviewed offers transferred.");
       router.push("/multi-offers");
     } catch {
       notify("Unable to transfer terms. Enter them manually.", "error");
@@ -400,6 +402,12 @@ export default function DocumentAnalyzer() {
             ))}
           </div>
         )}
+        {docs.length>0&&<div className="bc-doc-batch-actions">
+          <div><h2>Compare all loan offers</h2><p className="text-xs bc-muted">{candidates.length} of {docs.length} documents have complete comparison terms. {verified.length} individually reviewed.</p>
+          {!busy&&!allReady&&<p role="alert" className="text-sm">Correct incomplete terms or remove unreadable documents before transferring the batch.</p>}
+          {!equivalent&&<p role="alert" className="text-sm">All offers must have the same principal and tenure. Review the unmatched terms.</p>}</div>
+          <button type="button" className="btn btn-primary" disabled={busy||!allReady||!equivalent} onClick={()=>setConfirmation({type:"transfer"})}>Review & transfer all {docs.length} offer{docs.length===1?"":"s"}</button>
+        </div> 
         <details className="bc-doc-paste">
           <summary>Or paste offer text</summary>
           <label className="bc-field">
@@ -527,31 +535,6 @@ export default function DocumentAnalyzer() {
           </p>
         </section>
       )}
-      {ready.length > 0 && (
-        <section className="bc-panel bi-panel">
-          <h2>Compare verified offers</h2>
-          <p className="text-sm">
-            {verified.length} of {ready.length} readable documents verified.
-          </p>
-          {!equivalent && (
-            <p role="alert" className="bc-notice">
-              Verified offers have different amounts or tenures. Compare equivalent quotes only;
-              deselect or remove the unmatched document.
-            </p>
-          )}
-          <button
-            className="btn btn-primary w-fit"
-            disabled={busy || !verified.length || !equivalent}
-            onClick={() => setConfirmation({ type: "transfer" })}
-          >
-            Transfer {verified.length} verified offer{verified.length === 1 ? "" : "s"} to compare
-            lenders
-          </button>
-          {verified.length === 1 && (
-            <p className="text-xs bc-muted">Add a second quote on the comparison page.</p>
-          )}
-        </section>
-      )}
       <ConfirmDialog
         open={confirmation !== null}
         title={
@@ -559,7 +542,7 @@ export default function DocumentAnalyzer() {
             ? "Remove document?"
             : confirmation?.type === "clear"
               ? "Clear document review?"
-              : "Transfer verified offers?"
+              : "Review and transfer all offers?"
         }
         description={
           confirmation?.type === "remove"
@@ -570,24 +553,17 @@ export default function DocumentAnalyzer() {
               ? "All " +
                 docs.length +
                 " documents, extracted terms and unsaved edits will be cleared. Your original files will remain on your device."
-              : "Transfer " +
-                verified.length +
-                " verified offer" +
-                (verified.length === 1 ? "" : "s") +
-                " to Compare lenders? " +
-                (docs.length > verified.length
-                  ? docs.length -
-                    verified.length +
-                    " unverified or unreadable document(s) will not be included. "
-                  : "") +
-                "The document review will close when you continue."
+              : "Check the following extracted values against your original documents. Confirming means you have verified every listed offer, including fixed interest and all upfront charges. The current document review will close."
         }
+        details={confirmation?.type==="transfer"?<div className="overflow-x-auto"><table className="table table-sm"><thead><tr><th>Lender</th><th>Principal</th><th>Months</th><th>Rate</th><th>Fees</th></tr></thead><tbody>{candidates.map(d=><tr key={d.id}><td>{d.terms.name}</td><td>₹{Number(d.terms.amount).toLocaleString("en-IN")}</td><td>{d.terms.tenure}</td><td>{d.terms.rate}%</td><td>₹{Number(d.terms.fee).toLocaleString("en-IN")}</td></tr>)}</tbody></table></div>:null}
+        wide={confirmation?.type==="transfer"}
+        busy={busy}
         confirmLabel={
           confirmation?.type === "remove"
             ? "Remove document"
             : confirmation?.type === "clear"
               ? "Clear all"
-              : "Transfer offers"
+              : "Confirm & compare offers"
         }
         danger={confirmation?.type !== "transfer"}
         onCancel={() => setConfirmation(null)}
