@@ -407,7 +407,7 @@ export default function DocumentAnalyzer() {
           {!busy&&!allReady&&<p role="alert" className="text-sm">Correct incomplete terms or remove unreadable documents before transferring the batch.</p>}
           {!equivalent&&<p role="alert" className="text-sm">All offers must have the same principal and tenure. Review the unmatched terms.</p>}</div>
           <button type="button" className="btn btn-primary" disabled={busy||!allReady||!equivalent} onClick={()=>setConfirmation({type:"transfer"})}>Review & transfer all {docs.length} offer{docs.length===1?"":"s"}</button>
-        </div> 
+        </div>}
         <details className="bc-doc-paste">
           <summary>Or paste offer text</summary>
           <label className="bc-field">
