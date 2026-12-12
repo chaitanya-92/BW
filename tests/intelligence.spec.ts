@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./authenticated-fixture";
 
 test("borrower navigation hides administration and exposes tools", async ({ page }) => {
   await page.goto("/dashboard");

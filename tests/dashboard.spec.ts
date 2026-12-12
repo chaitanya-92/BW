@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./authenticated-fixture";
 
 test("dashboard shows honest empty states and a working repayment estimate", async ({ page }) => {
   await page.goto("/dashboard");

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./authenticated-fixture";
 
 for (const width of [1440, 390]) {
   test("landing chapters fill viewport at " + width, async ({ page }) => {

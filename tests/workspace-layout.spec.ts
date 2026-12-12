@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./authenticated-fixture";
 
 test("workspace shell matches the Munnicato split-grid layout", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

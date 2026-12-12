@@ -297,13 +297,14 @@ export function ResultView() {
 export function HistoryView() {
   const { data, setData, error, setError } = useRemote("assessments");
   const [busy, setBusy] = useState(null);
+  const [pendingDelete,setPendingDelete]=useState(null);
   async function remove(id) {
-    if (!window.confirm("Delete this assessment permanently?")) return;
     setBusy(id);
     try {
       await api("assessments/" + id, { method: "DELETE" });
       setData((rows) => rows.filter((row) => row.id !== id));
       notify("Assessment deleted.");
+      setPendingDelete(null);
     } catch (e) {
       notify(e.message, "error");
       setError(e.message);
@@ -353,7 +354,7 @@ export function HistoryView() {
                         className="btn btn-ghost btn-xs"
                         aria-label="Delete assessment"
                         disabled={busy === row.id}
-                        onClick={() => remove(row.id)}
+                        onClick={() => setPendingDelete(row.id)}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -365,6 +366,7 @@ export function HistoryView() {
           </table>
         </div>
       )}
+      <ConfirmDialog open={pendingDelete!==null} title="Delete assessment?" description="This assessment and its saved comparisons will be permanently removed." confirmLabel="Delete assessment" danger busy={busy!==null} onCancel={()=>setPendingDelete(null)} onConfirm={()=>remove(pendingDelete)}/>
     </Panel>
   );
 }

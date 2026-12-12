@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./authenticated-fixture";
 
 test("assessment dropdown keeps all option labels above the animated hover surface", async ({
   page,

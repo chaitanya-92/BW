@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./authenticated-fixture";
 
 test("sidebar shows all navigation without a search or category dropdown", async ({ page }) => {
   await page.goto("/dashboard");

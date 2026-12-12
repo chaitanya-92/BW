@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./authenticated-fixture";
 
 test("landing and horizontal feature track share botanical scrollbar tokens", async ({ page }) => {
   await page.goto("/");
