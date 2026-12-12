@@ -47,4 +47,16 @@ test("extracts text from a real one-page PDF without uploading it", async ({ pag
   await expect(page.getByTestId("document-findings")).toContainText("300,000", { timeout: 20000 });
 });
 
-test("drag and drop validates non-PDF files",async({page})=>{await page.goto("/documents");const zone=page.locator(".bc-drop-zone");await expect(zone).toBeVisible();await zone.evaluate(el=>{const dataTransfer=new DataTransfer();dataTransfer.items.add(new File(["not pdf"],"offer.txt",{type:"text/plain"}));el.dispatchEvent(new DragEvent("drop",{bubbles:true,dataTransfer}));});await expect(page.getByText("Select a PDF of 5 MB or less.",{exact:true}).first()).toBeVisible();});
+test("drag and drop validates non-PDF files", async ({ page }) => {
+  await page.goto("/documents");
+  const zone = page.locator(".bc-drop-zone");
+  await expect(zone).toBeVisible();
+  await zone.evaluate((el) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File(["not pdf"], "offer.txt", { type: "text/plain" }));
+    el.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
+  });
+  await expect(
+    page.getByText("Select a PDF of 5 MB or less.", { exact: true }).first(),
+  ).toBeVisible();
+});

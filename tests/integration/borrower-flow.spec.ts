@@ -92,13 +92,19 @@ test("register, load demo, generate result, save and reopen history", async ({ p
   await page.goto("/saved-offers");
   await expect(page.getByRole("button", { name: "Delete", exact: true })).toHaveCount(1);
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await page.getByRole("dialog", { name: "Delete saved offer?" }).getByRole("button",{name:"Delete offer"}).click();
+  await page
+    .getByRole("dialog", { name: "Delete saved offer?" })
+    .getByRole("button", { name: "Delete offer" })
+    .click();
   await expect(page.getByText("No saved offers.", { exact: false })).toBeVisible();
   await page.goto("/admin/rules");
   await expect(page).toHaveURL(/dashboard/);
   await page.getByRole("button", { name: "Open profile" }).click();
   await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
-  await page.getByRole("dialog", {name:"Sign out?"}).getByRole("button",{name:"Sign out",exact:true}).click();
+  await page
+    .getByRole("dialog", { name: "Sign out?" })
+    .getByRole("button", { name: "Sign out", exact: true })
+    .click();
   await expect(page).toHaveURL(/login/);
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);

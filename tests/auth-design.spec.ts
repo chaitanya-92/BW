@@ -12,7 +12,9 @@ test("auth form supports password visibility and requires sign in", async ({ pag
   await page.getByRole("button", { name: "Hide password" }).click();
   await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
   await expect(page.getByRole("link", { name: "Continue as guest" })).toHaveCount(0);
-  await page.route("**/api/me", route=>route.fulfill({status:401,json:{detail:"Authentication required."}}));
+  await page.route("**/api/me", (route) =>
+    route.fulfill({ status: 401, json: { detail: "Authentication required." } }),
+  );
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/login\?next=/);
   await expect(page.locator("#borrower-workspace")).toHaveCount(0);
