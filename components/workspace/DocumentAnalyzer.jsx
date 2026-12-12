@@ -164,8 +164,30 @@ export default function DocumentAnalyzer() {
     [busy, setBusy] = useState(false),
     [dragging, setDragging] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
-  const [loading,setLoading]=useState(true),[loadError,setLoadError]=useState(""),[retry,setRetry]=useState(0);
-  useEffect(()=>{let live=true;setLoading(true);setLoadError("");api("documents").then(rows=>{if(live){setDocs(rows.map(d=>({...d,stored:true})));setSelected(rows[0]?.id??null);}}).catch(e=>{if(live)setLoadError(e.message);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[retry]);
+  const [loading, setLoading] = useState(true),
+    [loadError, setLoadError] = useState(""),
+    [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    setLoadError("");
+    api("documents")
+      .then((rows) => {
+        if (live) {
+          setDocs(rows.map((d) => ({ ...d, stored: true })));
+          setSelected(rows[0]?.id ?? null);
+        }
+      })
+      .catch((e) => {
+        if (live) setLoadError(e.message);
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [retry]);
   const input = useRef(null),
     reading = useRef(false),
     dragDepth = useRef(0),
@@ -183,7 +205,16 @@ export default function DocumentAnalyzer() {
   function patch(id, changes) {
     setDocs((old) => old.map((d) => (d.id === id ? { ...d, ...changes } : d)));
   }
-  function reviewData(d,verified=d.verified){return {text:d.text||"",rows:d.rows||[],terms:d.terms||{},status:d.status,error:d.error||"",verified:!!verified};}
+  function reviewData(d, verified = d.verified) {
+    return {
+      text: d.text || "",
+      rows: d.rows || [],
+      terms: d.terms || {},
+      status: d.status,
+      error: d.error || "",
+      verified: !!verified,
+    };
+  }
   async function addFiles(files) {
     if (reading.current || loading || loadError || !files.length) return;
     setError("");
@@ -208,23 +239,40 @@ export default function DocumentAnalyzer() {
         patch(d.id, { status: "reading" });
         let review;
         try {
-          const text=await extract(d.file),rows=analyze(text);
-          review={status:"ready",text,rows,terms:reviewTerms(rows,d.name),verified:false};
-        } catch(e) {
-          review={status:"error",error:e.message||"Unable to read PDF."};
+          const text = await extract(d.file),
+            rows = analyze(text);
+          review = {
+            status: "ready",
+            text,
+            rows,
+            terms: reviewTerms(rows, d.name),
+            verified: false,
+          };
+        } catch (e) {
+          review = { status: "error", error: e.message || "Unable to read PDF." };
         }
         try {
-          const form=new FormData();form.append("file",d.file);form.append("review",JSON.stringify(reviewData(review)));
-          const saved=await api("documents",{method:"POST",data:form});
-          setDocs(old=>old.map(row=>row.id===d.id?{...saved,stored:true}:row));
-          setSelected(old=>old===d.id?saved.id:old);
-          if(saved.status==="ready")success++;
-        } catch(e) {
-          patch(d.id,{...review,status:"error",error:e.message||"Could not save PDF. Remove this row and upload again.",stored:false});
+          const form = new FormData();
+          form.append("file", d.file);
+          form.append("review", JSON.stringify(reviewData(review)));
+          const saved = await api("documents", { method: "POST", data: form });
+          setDocs((old) => old.map((row) => (row.id === d.id ? { ...saved, stored: true } : row)));
+          setSelected((old) => (old === d.id ? saved.id : old));
+          if (saved.status === "ready") success++;
+        } catch (e) {
+          patch(d.id, {
+            ...review,
+            status: "error",
+            error: e.message || "Could not save PDF. Remove this row and upload again.",
+            stored: false,
+          });
         }
       }
       if (success)
-        notify(success + " of " + batch.length + " documents saved and extracted. Review the terms.", "info");
+        notify(
+          success + " of " + batch.length + " documents saved and extracted. Review the terms.",
+          "info",
+        );
       if (success !== batch.length) {
         setError("Some documents could not be read or saved. Check their individual errors.");
         notify("Some documents could not be read.", "error");
@@ -253,42 +301,86 @@ export default function DocumentAnalyzer() {
   }
   async function remove(id) {
     setBusy(true);
-    try{
-      if(docs.find(d=>d.id===id)?.stored)await api("documents/"+id,{method:"DELETE"});
-      setDocs(old=>old.filter(d=>d.id!==id));
-      if(selected===id)setSelected(docs.find(d=>d.id!==id)?.id??null);
-      setError("");setConfirmation(null);notify("Document removed.");
-    }catch(e){notify(e.message,"error");}finally{setBusy(false);}
+    try {
+      if (docs.find((d) => d.id === id)?.stored) await api("documents/" + id, { method: "DELETE" });
+      setDocs((old) => old.filter((d) => d.id !== id));
+      if (selected === id) setSelected(docs.find((d) => d.id !== id)?.id ?? null);
+      setError("");
+      setConfirmation(null);
+      notify("Document removed.");
+    } catch (e) {
+      notify(e.message, "error");
+    } finally {
+      setBusy(false);
+    }
   }
   async function clear() {
     setBusy(true);
-    try{
-      await api("documents/clear",{method:"DELETE"});
-      setDocs([]);setSelected(null);setPaste("");setError("");setConfirmation(null);
-      if(input.current)input.current.value="";
+    try {
+      await api("documents/clear", { method: "DELETE" });
+      setDocs([]);
+      setSelected(null);
+      setPaste("");
+      setError("");
+      setConfirmation(null);
+      if (input.current) input.current.value = "";
       notify("Document review cleared.");
-    }catch(e){notify(e.message,"error");}finally{setBusy(false);}
+    } catch (e) {
+      notify(e.message, "error");
+    } finally {
+      setBusy(false);
+    }
   }
-  async function saveReview(d){
+  async function saveReview(d) {
     setBusy(true);
-    try{
-      const saved=await api("documents/"+d.id,{method:"POST",data:reviewData(d)});
-      patch(d.id,{...saved,stored:true});notify("Review saved.");
-    }catch(e){notify(e.message,"error");}finally{setBusy(false);}
+    try {
+      const saved = await api("documents/" + d.id, { method: "POST", data: reviewData(d) });
+      patch(d.id, { ...saved, stored: true });
+      notify("Review saved.");
+    } catch (e) {
+      notify(e.message, "error");
+    } finally {
+      setBusy(false);
+    }
   }
   async function transfer() {
-    if(busy||!allReady||!equivalent)return;
+    if (busy || !allReady || !equivalent) return;
     setBusy(true);
-    try{
-      for(const d of candidates.filter(d=>d.stored))await api("documents/"+d.id,{method:"POST",data:reviewData(d,true)});
-      sessionStorage.setItem("bc-verified-offers",JSON.stringify({amount:candidates[0].terms.amount,tenure:candidates[0].terms.tenure,offers:candidates.map(d=>({name:d.terms.name,rate:d.terms.rate,fee:d.terms.fee})),documentIds:candidates.filter(d=>d.stored).map(d=>d.id)}));
-      setConfirmation(null);notify(candidates.length+" reviewed offers transferred.");
+    try {
+      for (const d of candidates.filter((d) => d.stored))
+        await api("documents/" + d.id, { method: "POST", data: reviewData(d, true) });
+      sessionStorage.setItem(
+        "bc-verified-offers",
+        JSON.stringify({
+          amount: candidates[0].terms.amount,
+          tenure: candidates[0].terms.tenure,
+          offers: candidates.map((d) => ({
+            name: d.terms.name,
+            rate: d.terms.rate,
+            fee: d.terms.fee,
+          })),
+          documentIds: candidates.filter((d) => d.stored).map((d) => d.id),
+        }),
+      );
+      setConfirmation(null);
+      notify(candidates.length + " reviewed offers transferred.");
       router.push("/multi-offers");
-    }catch(e){notify(e.message||"Unable to transfer terms.","error");}
-    finally{setBusy(false);}
+    } catch (e) {
+      notify(e.message || "Unable to transfer terms.", "error");
+    } finally {
+      setBusy(false);
+    }
   }
-  if(loading)return <ContentSkeleton kind="list" label="Loading your documents…"/>;
-  if(loadError)return <section className="bc-panel"><p role="alert">{loadError}</p><button className="btn btn-primary" onClick={()=>setRetry(v=>v+1)}>Retry document library</button></section>;
+  if (loading) return <ContentSkeleton kind="list" label="Loading your documents…" />;
+  if (loadError)
+    return (
+      <section className="bc-panel">
+        <p role="alert">{loadError}</p>
+        <button className="btn btn-primary" onClick={() => setRetry((v) => v + 1)}>
+          Retry document library
+        </button>
+      </section>
+    );
   return (
     <div className="bi-stack">
       <section className="bc-panel bi-panel">
@@ -297,7 +389,8 @@ export default function DocumentAnalyzer() {
           <div>
             <h2>Private document review</h2>
             <p className="text-xs bc-muted">
-              PDFs and extracted text are saved privately to your account in the database. Extraction runs in your browser. Original files are never sent to Grok.
+              PDFs and extracted text are saved privately to your account in the database.
+              Extraction runs in your browser. Original files are never sent to Grok.
             </p>
           </div>
         </div>
@@ -398,7 +491,15 @@ export default function DocumentAnalyzer() {
                     </small>
                   </span>
                 </button>
-                {d.stored&&<a className="btn btn-outline btn-xs" href={"/api/documents/"+d.id+"/download"} download={d.name}>Download PDF</a>}
+                {d.stored && (
+                  <a
+                    className="btn btn-outline btn-xs"
+                    href={"/api/documents/" + d.id + "/download"}
+                    download={d.name}
+                  >
+                    Download PDF
+                  </a>
+                )}
                 <button
                   className="btn btn-ghost btn-square btn-sm"
                   disabled={busy}
@@ -556,14 +657,22 @@ export default function DocumentAnalyzer() {
             <input
               type="checkbox"
               className="checkbox checkbox-sm"
-              disabled={busy||!validTerms(current.terms)}
+              disabled={busy || !validTerms(current.terms)}
               checked={current.verified}
               onChange={(e) => patch(current.id, { verified: e.target.checked })}
             />
             I verified these terms against the PDF, including fixed interest, principal, tenure and
             all upfront charges.
           </label>
-          {current.stored&&<button className="btn btn-outline btn-sm w-fit" disabled={busy} onClick={()=>saveReview(current)}>Save reviewed terms</button>}
+          {current.stored && (
+            <button
+              className="btn btn-outline btn-sm w-fit"
+              disabled={busy}
+              onClick={() => saveReview(current)}
+            >
+              Save reviewed terms
+            </button>
+          )}
           <p className="text-xs bc-muted">
             Pattern extraction may misread values. Scanned PDFs require manual text. The comparison
             uses fixed-rate loans with equal amount and tenure.
