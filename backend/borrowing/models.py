@@ -99,3 +99,31 @@ class GoogleIdentity(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="google_identity")
     subject = models.CharField(max_length=255, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class LoanDocument(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="loan_documents")
+    name = models.CharField(max_length=255)
+    size = models.PositiveIntegerField()
+    digest = models.CharField(max_length=64)
+    content = models.BinaryField()
+    review = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [models.UniqueConstraint(fields=["owner", "digest"], name="unique_owner_loan_pdf")]
+
+
+class OfferComparison(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="offer_comparisons")
+    assessment = models.ForeignKey(Assessment, null=True, blank=True, on_delete=models.SET_NULL)
+    rule_set = models.ForeignKey(RuleSet, on_delete=models.PROTECT)
+    inputs = models.JSONField()
+    result = models.JSONField()
+    ai = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]

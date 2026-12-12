@@ -1,7 +1,9 @@
 from django.urls import path
-from . import views, intelligence_views, google_auth
+from . import views, intelligence_views, google_auth, document_views
 
 urlpatterns = [
+    path("documents/",document_views.documents),path("documents/clear/",document_views.clear_documents),path("documents/<int:pk>/",document_views.document),path("documents/<int:pk>/download/",document_views.download),
+    path("comparisons/",intelligence_views.comparisons),path("comparisons/<int:pk>/",intelligence_views.comparison_detail),path("comparisons/<int:pk>/explain/",intelligence_views.comparison_explain),
     path("auth/google/config/",google_auth.config),
     path("auth/google/start/",google_auth.start),
     path("auth/google/callback/",google_auth.callback),

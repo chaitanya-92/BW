@@ -6,7 +6,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from .engine import assess, CAPS
 from .intelligence import enrich, questions_for_lender, compare_terms
-from .models import Assessment, RuleSet
+from .models import Assessment, RuleSet, OfferComparison
 from .offer_advisor import evaluate, grok_explain
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import throttle_classes
@@ -122,3 +122,40 @@ def explain_offers(request):
     answers,rule,base=source(request,data)
     comparison=evaluate(data["offers"],data["amount"],data["tenure"],base)
     return Response(grok_explain(comparison))
+
+def saved_row(row):
+    return {"id":row.pk,"assessmentId":row.assessment_id,"createdAt":row.created_at.isoformat(),"inputs":row.inputs,"result":row.result,"ai":row.ai}
+
+@api_view(["GET","POST"])
+@permission_classes([IsAuthenticated])
+def comparisons(request):
+    if request.method=="GET":
+        return Response([saved_row(row) for row in OfferComparison.objects.filter(owner=request.user)[:100]])
+    s=MultiInput(data=request.data);s.is_valid(raise_exception=True)
+    data=s.validated_data
+    answers,rule,base=source(request,data)
+    result=evaluate(data["offers"],data["amount"],data["tenure"],base)
+    result["ruleVersion"]=rule.version
+    inputs={"amount":data["amount"],"tenure":data["tenure"],"offers":data["offers"],"source":"assessment" if "assessmentId" in data else "provided profile"}
+    row=OfferComparison.objects.create(owner=request.user,assessment_id=data.get("assessmentId"),rule_set=rule,inputs=inputs,result=result)
+    return Response(saved_row(row),status=201)
+
+@api_view(["GET","DELETE"])
+@permission_classes([IsAuthenticated])
+def comparison_detail(request,pk):
+    row=get_object_or_404(OfferComparison,owner=request.user,pk=pk)
+    if request.method=="DELETE":
+        row.delete();return Response(status=204)
+    return Response(saved_row(row))
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+@throttle_classes([AdvisorThrottle])
+def comparison_explain(request,pk):
+    if request.data.get("consent") is not True:
+        return Response({"detail":"Confirm sending calculated comparison metrics to Grok."},status=400)
+    row=get_object_or_404(OfferComparison,owner=request.user,pk=pk)
+    ai=grok_explain(row.result)
+    if ai["status"]=="ok":
+        row.ai=ai;row.save(update_fields=["ai"])
+    return Response(ai)
