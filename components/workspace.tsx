@@ -1,5 +1,6 @@
 "use client";
 import { notify } from "./ui/toast";
+import { ContentSkeleton } from "./ui/ContentSkeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ const WorkspaceSelect = SharedSelect as unknown as ComponentType<{
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
   placeholder?: string;
+  disabled?: boolean;
 }>;
 import BorrowerDashboard from "./dashboard/BorrowerDashboard";
 import OfferView from "./workspace/OfferView";
@@ -46,7 +48,7 @@ import {
 } from "lucide-react";
 const descriptions: Record<string, [string, string]> = {
   reports: ["My reports", "Download PDF reports from saved assessments."],
-  documents: ["Loan document analyzer", "Review extracted loan terms privately in your browser."],
+  documents: ["Loan document analyzer", "Review and manage your private saved loan documents."],
   health: ["Financial health", "Explore the explainable readiness index."],
   simulator: ["What-if simulator", "Explore changes to your modeled borrowing capacity."],
   stress: ["Stress simulator", "Explore income, expense and interest rate shocks."],
@@ -334,6 +336,21 @@ const extraFields: Field[] = [
     help: "Optional productive-use signal.",
   },
 ];
+// Only products supported by the current decision engine are offered here.
+const purposeProducts: Record<string,string[]> = {
+  Personal:["Personal loan","Loan against property","Gold loan"],
+  Education:["Personal loan","Loan against property","Gold loan"],
+  Medical:["Personal loan","Loan against property","Gold loan"],
+  Business:["Business loan","Loan against property","Gold loan"],
+  "Home renovation":["Personal loan","Loan against property","Gold loan"],
+  "Debt consolidation":["Personal loan","Loan against property","Gold loan"],
+};
+const limits: Record<string,[number,number,boolean?]> = {
+  amount:[1,1e9],tenure:[1,600,true],age:[18,100,true],income:[1,1e9],
+  employmentYears:[0,80],businessYears:[0,80],sources:[1,100,true],
+  savings:[0,120],cardUtilization:[0,100],dependents:[0,50,true],
+  offerRate:[0,100],offerAmount:[1,1e9],offerTenure:[1,600,true],
+};
 function Assessment() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -345,7 +362,7 @@ function Assessment() {
       const raw = sessionStorage.getItem("bc-persona-input");
       if (raw) {
         setValues(
-          Object.fromEntries(Object.entries(JSON.parse(raw)).map(([k, v]) => [k, String(v)])),
+          Object.fromEntries(Object.entries(JSON.parse(raw)).map(([k, v]) => [k, k==="credit"&&v==="Above 750"?"750+":String(v)])),
         );
         sessionStorage.removeItem("bc-persona-input");
       }
@@ -386,7 +403,7 @@ function Assessment() {
       live = false;
     };
   }, []);
-  const sections = definitions
+  const rawSections = definitions
     ? [0, 1, 2]
         .map((section) =>
           definitions.filter(
@@ -400,21 +417,48 @@ function Assessment() {
         [...basicIncome, ...(branches[values.employment] || []), ...extraFields],
         [],
       ];
+  const sections=rawSections.map(section=>section.filter(f=>f.key!=="coIncome"||values.coBorrower==="true").map(f=>{
+    if(f.key==="product")return {...f,options:(purposeProducts[values.purpose]||[]).filter(p=>f.options?.includes(p)),help:values.purpose==="Education"?"Dedicated education loans are not modeled. These are general borrowing alternatives, subject to lender conditions.":"Select a supported product for your chosen purpose."};
+    if(f.key==="coIncome")return {...f,optional:false};
+    return f;
+  }));
   const titles = ["Loan details", "About you", "Income and obligations", "Review answers"];
-  const fields = sections[step];
-  const valid = fields.every((f) => {
-    const value = values[f.key];
-    if (!value) return Boolean(f.optional);
-    if (f.kind !== "number") return true;
-    const n = Number(value);
-    return (
+  const fields=sections[step];
+  function change(key:string,value:string){
+    setError("");
+    setValues(old=>{
+      const next={...old,[key]:value};
+      if(key==="purpose"&&!purposeProducts[value]?.includes(old.product))delete next.product;
+      if(key==="employment"&&old.employment!==value){
+        for(const k of ["employmentYears","itr","businessYears","incomeMin","incomeMax","sources","recentGigBounce","incomeStability"])delete next[k];
+      }
+      if(key==="coBorrower"&&value!=="true")delete next.coIncome;
+      return next;
+    });
+  }
+  function fieldError(f:Field){
+    const value=values[f.key];
+    if(value===undefined||value==="")return f.optional?"":"Required";
+    if(f.options)return f.options.includes(value)?"":"Choose an available option";
+    if(f.kind!=="number")return "";
+    const [min,max,whole]=limits[f.key]||[0,1e9,false];
+    const n=Number(value);
+    if(!Number.isFinite(n)||n<min||n>max||(whole&&!Number.isInteger(n)))return "Enter "+(whole?"a whole number":"a value")+" from "+min+" to "+max+".";
+    if(f.key==="coIncome"&&n<=0)return "Enter committed income above zero.";
+    if(f.key==="incomeMax"&&(n<=0||n<Number(values.incomeMin)))return "Maximum income must be positive and at least the minimum.";
+    return "";
+  }
+  const valid=fields.every(f=>!fieldError(f));
+  const complete=sections.flat().every(f=>!fieldError(f));
+  return (
       Number.isFinite(n) &&
       n >= 0 &&
       (!["amount", "tenure", "age", "income"].includes(f.key) || n > 0)
     );
   });
   return (
-    <div className="max-w-3xl">
+    <div className="bc-assessment-layout">
+      <aside className="bc-panel bc-assessment-steps" aria-label="Assessment steps"><h2>Assessment journey</h2>{titles.map((title,i)=><button key={title} type="button" className={"bc-step-item"+(step===i?" current":"")} aria-current={step===i?"step":undefined} disabled={busy||i>step} onClick={()=>setStep(i)}><span>{i<step?"✓":String(i+1).padStart(2,"0")}</span><strong>{title}</strong></button>)}<p className="text-xs bc-muted">Your results are saved after the final review.</p><Link href="/personas" className="btn btn-outline btn-sm">Explore demo profiles</Link></aside>
       <Panel>
         <div className="flex justify-between gap-2 items-center">
           <h2>{titles[step]}</h2>
@@ -434,20 +478,26 @@ function Assessment() {
                       value: option,
                       label: option === "true" ? "Yes" : option === "false" ? "No" : option,
                     }))}
-                    placeholder="Select"
-                    onChange={(value) => setValues({ ...values, [f.key]: value })}
+                    placeholder={f.key==="product"&&!values.purpose?"Select loan purpose first":"Select"}
+                    disabled={busy||(f.key==="product"&&!values.purpose)}
+                    onChange={(value) => change(f.key,value)}
                   />
                 ) : (
                   <input
                     className="input"
                     id={"assessment-" + f.key}
                     type={f.kind || "text"}
-                    min="0"
+                    min={f.key==="coIncome"?1:(limits[f.key]?.[0]??0)}
+                    max={limits[f.key]?.[1]??1e9}
+                    step={limits[f.key]?.[2]?1:"any"}
+                    disabled={busy}
+                    aria-invalid={Boolean(values[f.key]&&fieldError(f))}
                     value={values[f.key] || ""}
-                    onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
+                    onChange={(e) => change(f.key,e.target.value)}
                   />
                 )}
-                <span className="text-xs bc-muted font-normal">Why we ask: {f.help}</span>
+                <span className="text-xs bc-muted font-normal">{f.help}</span>
+                {values[f.key]&&fieldError(f)&&<span className="text-xs text-error" role="alert">{fieldError(f)}</span>}
               </div>
             ))}
           </div>
@@ -456,7 +506,7 @@ function Assessment() {
             {sections.flat().map((f) => (
               <div key={f.key} className="flex justify-between gap-4 border-b border-base-300 pb-2">
                 <span>{f.label}</span>
-                <strong>{values[f.key] || "Not supplied"}</strong>
+                <strong>{values[f.key]==="true"?"Yes":values[f.key]==="false"?"No":values[f.key]||"Not supplied"}</strong>
               </div>
             ))}
             <Notice>
@@ -470,10 +520,10 @@ function Assessment() {
             {error}
           </div>
         )}
-        <div className="flex justify-between mt-6">
+        <div className="bc-assessment-actions">
           <button
             className="btn btn-outline"
-            disabled={step === 0}
+            disabled={step === 0 || busy}
             onClick={() => setStep(step - 1)}
           >
             Back
@@ -483,7 +533,7 @@ function Assessment() {
               Continue <ArrowRight size={16} />
             </button>
           ) : (
-            <button className="btn btn-primary" disabled={busy} onClick={generate}>
+            <button className="btn btn-primary" disabled={busy||!complete} onClick={generate}>
               {busy && <span className="loading loading-spinner loading-sm" aria-hidden="true" />}
               {busy ? "Calculating…" : "Generate results"}
             </button>

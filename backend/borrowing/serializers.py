@@ -1,8 +1,11 @@
 from math import isfinite
 from rest_framework import serializers
 
+PURPOSE_PRODUCTS = {purpose: ("Personal loan", "Loan against property", "Gold loan") for purpose in ("Personal", "Education", "Medical", "Home renovation", "Debt consolidation")}
+PURPOSE_PRODUCTS["Business"] = ("Business loan", "Loan against property", "Gold loan")
+
 class AssessmentInput(serializers.Serializer):
-    purpose = serializers.CharField(max_length=100)
+    purpose = serializers.ChoiceField(choices=list(PURPOSE_PRODUCTS))
     product = serializers.ChoiceField(choices=["Personal loan", "Loan against property", "Gold loan", "Business loan"])
     amount = serializers.FloatField(min_value=1, max_value=1e9)
     tenure = serializers.IntegerField(min_value=1, max_value=600)
@@ -37,6 +40,8 @@ class AssessmentInput(serializers.Serializer):
     shock = serializers.BooleanField(required=False)
 
     def validate(self, data):
+        if data["product"] not in PURPOSE_PRODUCTS[data["purpose"]]:
+            raise serializers.ValidationError({"product":"Select a supported product for the chosen loan purpose."})
         for key, value in data.items():
             if isinstance(value, float) and not isfinite(value):
                 raise serializers.ValidationError({key: "Enter a finite number."})

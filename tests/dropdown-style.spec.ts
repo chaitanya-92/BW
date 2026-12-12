@@ -50,3 +50,16 @@ test("assessment fields have aligned dropdown triggers", async ({ page }) => {
   const b = await product.boundingBox();
   expect(a?.y).toBe(b?.y);
 });
+
+test("loan products depend on purpose and stale choices clear",async({page})=>{
+ await page.goto("/assessment");
+ const purpose=page.getByRole("combobox",{name:"Loan purpose"}),product=page.getByRole("combobox",{name:"Loan product"});
+ await expect(product).toBeDisabled();
+ await purpose.click();await page.getByRole("option",{name:"Business",exact:true}).click();
+ await product.click();await expect(page.getByRole("option",{name:"Personal loan",exact:true})).toHaveCount(0);
+ await page.getByRole("option",{name:"Business loan",exact:true}).click();
+ await purpose.click();await page.getByRole("option",{name:"Education",exact:true}).click();
+ await expect(product).toHaveText("Select");
+ await product.click();await expect(page.getByRole("option",{name:"Business loan",exact:true})).toHaveCount(0);
+ await expect(page.getByRole("option",{name:"Personal loan",exact:true})).toBeVisible();
+});

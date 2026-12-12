@@ -382,36 +382,35 @@ export function HistoryView() {
 }
 
 export function PersonasView() {
-  const router = useRouter();
-  const { data, error } = useRemote("personas");
-  function choose(persona) {
-    try {
-      sessionStorage.setItem("bc-persona-input", JSON.stringify(persona.answers));
-    } catch {}
-    notify("Demo profile loaded.", "info");
-    router.push("/assessment");
+  const router=useRouter();
+  const {data,error}=useRemote("personas");
+  function choose(persona){
+    try{sessionStorage.setItem("bc-persona-input",JSON.stringify(persona.answers));}catch{notify("Unable to load the demo profile.","error");return;}
+    notify("Demo profile loaded.","info");router.push("/assessment");
   }
-  return (
-    <>
-      <ErrorMessage error={error} />
-      {!data && !error && <ContentSkeleton label="Loading sample profiles…" kind="list" />}
-      <div className="bc-cards">
-        {data?.map((p) => (
-          <Panel key={p.id}>
-            <div className="bc-icon-tile">
-              <Users size={19} />
-            </div>
-            <h3>{p.name}</h3>
-            <p className="mt-2 text-xs">{p.description}</p>
-            <button className="btn btn-outline btn-sm mt-4" onClick={() => choose(p)}>
-              Load persona <ArrowRight size={14} />
-            </button>
-          </Panel>
-        ))}
-      </div>
-      {data?.length === 0 && <Notice>No active demo personas.</Notice>}
-    </>
-  );
+  const money=value=>Number.isFinite(Number(value))&&value!==null&&value!==undefined?currency(Number(value)):"Not supplied";
+  return <>
+    <ErrorMessage error={error}/>
+    {!data&&!error&&<ContentSkeleton label="Loading sample profiles…" kind="cards"/>}
+    <div className="bc-persona-grid">
+      {data?.map(p=>{
+        const a=p.answers||{};
+        const distress=Boolean((a.bounced||a.recentGigBounce)&&a.highCost&&a.shock);
+        return <article key={p.id} className="bc-panel bc-persona-card">
+          <div className="bc-persona-top"><div className="bc-icon-tile"><Users size={21}/></div><span className="bc-persona-type">{distress?"Distress scenario":a.employment||"Fictional profile"}</span></div>
+          <div className="bc-persona-heading"><h3>{p.name}</h3><p className="text-xs bc-muted">{p.description}</p></div>
+          <dl className="bc-persona-metrics">
+            <div><dt>Monthly income</dt><dd>{money(a.income)}</dd></div>
+            <div><dt>Existing EMI</dt><dd>{money(a.emi)}</dd></div>
+            <div><dt>Requested loan</dt><dd>{money(a.amount)}</dd></div>
+            <div><dt>Tenure</dt><dd>{a.tenure?a.tenure+" months":"Not supplied"}</dd></div>
+          </dl>
+          <div className="bc-persona-footer"><small className="bc-muted">Fictional demonstration</small><button className="btn btn-outline btn-sm" onClick={()=>choose(p)}>Load persona <ArrowRight size={14}/></button></div>
+        </article>;
+      })}
+    </div>
+    {data?.length===0&&<Notice>No active demo personas.</Notice>}
+  </>;
 }
 
 export function AdminView({ route }) {
