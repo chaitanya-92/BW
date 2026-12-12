@@ -67,7 +67,9 @@ test("register, load demo, generate result, save and reopen history", async ({ p
   await expect(page.getByRole("heading", { name: "Negotiation desk" })).toBeVisible();
   await expect(page).toHaveURL(/comparison=\d+/);
   await page.reload();
-  await expect(page.getByTestId("multi-offer-result").locator(".bi-offer-hero")).toContainText("Demo lender B");
+  await expect(page.getByTestId("multi-offer-result").locator(".bi-offer-hero")).toContainText(
+    "Demo lender B",
+  );
   await page.goto("/reports");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PDF" }).first().click();

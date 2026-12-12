@@ -1,6 +1,38 @@
 import { expect, test } from "./authenticated-fixture";
 
-test.beforeEach(async({page})=>{let seq=0;let rows:any[]=[];await page.route("**/api/csrf",route=>route.fulfill({json:{csrfToken:"test"}}));await page.route("**/api/comparisons",route=>route.fulfill({json:[]}));await page.route("**/api/documents",async route=>{if(route.request().method()==="GET")return route.fulfill({json:rows});const body=route.request().postDataBuffer()?.toString("utf8")||"";const review=body.match(/name="review"\r\n\r\n([^\r\n]+)/);const name=body.match(/filename="([^"]+)"/);if(!review||!name)return route.fulfill({status:400,json:{detail:"Invalid test upload"}});if(!name[1].endsWith(".pdf"))return route.fulfill({status:400,json:{detail:"Select a PDF of 5 MB or less."}});const row={id:++seq,name:name[1],...JSON.parse(review[1])};rows.push(row);return route.fulfill({status:201,json:row});});await page.route("**/api/documents/clear",route=>{rows=[];return route.fulfill({status:204});});await page.route(/\/api\/documents\/\d+$/,route=>{const id=Number(route.request().url().split("/").pop());if(route.request().method()==="DELETE"){rows=rows.filter(d=>d.id!==id);return route.fulfill({status:204});}const row=rows.find(d=>d.id===id);Object.assign(row,route.request().postDataJSON());return route.fulfill({json:row});});});
+test.beforeEach(async ({ page }) => {
+  let seq = 0;
+  let rows: any[] = [];
+  await page.route("**/api/csrf", (route) => route.fulfill({ json: { csrfToken: "test" } }));
+  await page.route("**/api/comparisons", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/documents", async (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: rows });
+    const body = route.request().postDataBuffer()?.toString("utf8") || "";
+    const review = body.match(/name="review"\r\n\r\n([^\r\n]+)/);
+    const name = body.match(/filename="([^"]+)"/);
+    if (!review || !name)
+      return route.fulfill({ status: 400, json: { detail: "Invalid test upload" } });
+    if (!name[1].endsWith(".pdf"))
+      return route.fulfill({ status: 400, json: { detail: "Select a PDF of 5 MB or less." } });
+    const row = { id: ++seq, name: name[1], ...JSON.parse(review[1]) };
+    rows.push(row);
+    return route.fulfill({ status: 201, json: row });
+  });
+  await page.route("**/api/documents/clear", (route) => {
+    rows = [];
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/api\/documents\/\d+$/, (route) => {
+    const id = Number(route.request().url().split("/").pop());
+    if (route.request().method() === "DELETE") {
+      rows = rows.filter((d) => d.id !== id);
+      return route.fulfill({ status: 204 });
+    }
+    const row = rows.find((d) => d.id === id);
+    Object.assign(row, route.request().postDataJSON());
+    return route.fulfill({ json: row });
+  });
+});
 
 test("document analyzer detects fictional text locally", async ({ page }) => {
   await page.goto("/documents");
@@ -148,4 +180,12 @@ test("document removal and clear require confirmation and cancellation preserves
   await expect(docs).toHaveCount(0);
 });
 
-test("uploaded PDFs return after page reload",async({page})=>{await page.goto("/documents");await page.locator('input[type="file"]').setInputFiles({name:"persistent.pdf",mimeType:"application/pdf",buffer:samplePdf()});await expect(page.getByRole("link",{name:"Download PDF"})).toBeVisible();await page.reload();await expect(page.getByRole("button",{name:/persistent.pdf Ready for review/})).toBeVisible();});
+test("uploaded PDFs return after page reload", async ({ page }) => {
+  await page.goto("/documents");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "persistent.pdf", mimeType: "application/pdf", buffer: samplePdf() });
+  await expect(page.getByRole("link", { name: "Download PDF" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: /persistent.pdf Ready for review/ })).toBeVisible();
+});
