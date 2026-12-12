@@ -138,7 +138,8 @@ function Chrome({
         if (!value?.id) {
           setUser(null);
           setSession({ path, state: "guest" });
-          if(!auth)router.replace("/login?next="+encodeURIComponent(path+window.location.search));
+          if (!auth)
+            router.replace("/login?next=" + encodeURIComponent(path + window.location.search));
           return;
         }
         setUser(value);

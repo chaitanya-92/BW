@@ -1,35 +1,39 @@
 /** @param {string} path @param {{ method?: string, data?: unknown }} [options] */
 export async function api(path, { method = "GET", data } = {}) {
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("bc:request",{detail:1}));
+  if (typeof window !== "undefined")
+    window.dispatchEvent(new CustomEvent("bc:request", { detail: 1 }));
   try {
-  const headers = { Accept: "application/json" };
-  if (method !== "GET") {
-    const csrf = await fetch("/api/csrf", { credentials: "same-origin", cache: "no-store" });
-    if (!csrf.ok) throw new Error("Django backend is unavailable.");
-    headers["X-CSRFToken"] = (await csrf.json()).csrfToken;
-    headers["Content-Type"] = "application/json";
+    const headers = { Accept: "application/json" };
+    if (method !== "GET") {
+      const csrf = await fetch("/api/csrf", { credentials: "same-origin", cache: "no-store" });
+      if (!csrf.ok) throw new Error("Django backend is unavailable.");
+      headers["X-CSRFToken"] = (await csrf.json()).csrfToken;
+      headers["Content-Type"] = "application/json";
+    }
+    const response = await fetch("/api/" + path, {
+      method,
+      headers,
+      credentials: "same-origin",
+      cache: "no-store",
+      body: data === undefined ? undefined : JSON.stringify(data),
+    });
+    if (response.status === 204) return null;
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail =
+        payload.detail ||
+        Object.entries(payload)
+          .map(([k, v]) => k + ": " + v)
+          .join("; ");
+      const error = new Error(typeof detail === "string" && detail ? detail : "Request failed.");
+      error.status = response.status;
+      throw error;
+    }
+    return payload;
+  } finally {
+    if (typeof window !== "undefined")
+      window.dispatchEvent(new CustomEvent("bc:request", { detail: -1 }));
   }
-  const response = await fetch("/api/" + path, {
-    method,
-    headers,
-    credentials: "same-origin",
-    cache: "no-store",
-    body: data === undefined ? undefined : JSON.stringify(data),
-  });
-  if (response.status === 204) return null;
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const detail =
-      payload.detail ||
-      Object.entries(payload)
-        .map(([k, v]) => k + ": " + v)
-        .join("; ");
-    const error = new Error(typeof detail === "string" && detail ? detail : "Request failed.");
-    error.status = response.status;
-    throw error;
-  }
-  return payload;
-  } finally {if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("bc:request",{detail:-1}));}
 }
 export const currency = (amount) =>
   new Intl.NumberFormat("en-IN", {
