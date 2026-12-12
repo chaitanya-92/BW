@@ -8,7 +8,7 @@ async function capture(page: Page, name: string) {
 test.skip(process.env.BC_INTEGRATION !== "1", "Requires a running Django backend");
 
 test("register, load demo, generate result, save and reopen history", async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const email = "demo-" + Date.now() + "@example.com";
   const password = "A-strong-demo-pass-92!";
@@ -85,6 +85,18 @@ test("register, load demo, generate result, save and reopen history", async ({ p
   await page.getByRole("heading", { name: "Amortization schedule" }).waitFor();
   await capture(page, "10-calculator");
   await page.goto("/documents");
+  await page.locator('input[type="file"]').setInputFiles([ {name:"Lender-A.pdf",mimeType:"application/pdf",buffer:samplePdf(11.5,6000)}, {name:"Lender-B.pdf",mimeType:"application/pdf",buffer:samplePdf(12,0)} ]);
+  await expect(page.getByRole("link",{name:"Download PDF"})).toHaveCount(2);
+  await page.reload();
+  await expect(page.getByRole("link",{name:"Download PDF"})).toHaveCount(2);
+  await page.getByRole("button",{name:"Review & transfer all 2 offers"}).click();
+  await page.getByRole("dialog",{name:"Review and transfer all offers?"}).getByRole("button",{name:"Confirm & compare offers"}).click();
+  await expect(page).toHaveURL(/multi-offers/);
+  await page.getByRole("button",{name:"Load demo profile"}).click();
+  await expect(page.getByLabel("Lender name",{exact:true})).toHaveCount(2);
+  await page.getByRole("button",{name:"Compare lenders",exact:true}).click();
+  await expect(page.getByTestId("multi-offer-result")).toBeVisible();
+  await page.goto("/documents");
   await page.getByRole("button", { name: "Load fictional example" }).click();
   await expect(page.getByTestId("document-findings")).toContainText("300,000");
   await capture(page, "11-document");
@@ -118,3 +130,37 @@ test("register, load demo, generate result, save and reopen history", async ({ p
   await page.goto("/history");
   await expect(page.getByRole("link", { name: "View", exact: true })).toHaveCount(1);
 });
+
+function samplePdf(rate = 12, fee = 0) {
+  const stream =
+    "BT /F1 12 Tf 50 700 Td (Loan amount: INR 300,000) Tj 0 -20 Td (Annual interest rate: " +
+    rate +
+    "%) Tj 0 -20 Td (Loan tenure: 36 months) Tj 0 -20 Td (Processing fee: INR " +
+    fee +
+    ") Tj ET";
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Length " + Buffer.byteLength(stream) + " >>\nstream\n" + stream + "\nendstream",
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  objects.forEach((obj, i) => {
+    offsets.push(Buffer.byteLength(pdf));
+    pdf += i + 1 + " 0 obj\n" + obj + "\nendobj\n";
+  });
+  const xref = Buffer.byteLength(pdf);
+  pdf +=
+    "xref\n0 6\n0000000000 65535 f \n" +
+    offsets
+      .slice(1)
+      .map((n) => String(n).padStart(10, "0") + " 00000 n \n")
+      .join("") +
+    "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" +
+    xref +
+    "\n%%EOF\n";
+  return Buffer.from(pdf);
+}
+

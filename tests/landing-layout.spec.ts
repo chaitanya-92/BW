@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./authenticated-fixture";
 
 for (const width of [1440, 1024, 768, 390, 320]) {
   test("hero never overlaps at width " + width, async ({ page }) => {
