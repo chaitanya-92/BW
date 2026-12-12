@@ -1127,9 +1127,9 @@ export function DashboardIntelligence({ record }) {
     ["Financial health", "/health", HeartPulse],
     ["What-if simulator", "/simulator", SlidersHorizontal],
     ["Stress simulator", "/stress", ShieldAlert],
-    ["Compare lenders", "/multi-offers", Scale],
+    ["Negotiation assistant", "/negotiation", Scale],
     ["Readiness roadmap", "/roadmap", Route],
-    ["Loan document analyzer", "/documents", FileText],
+
   ];
   return (
     <div className="bi-stack">
@@ -1146,7 +1146,7 @@ export function DashboardIntelligence({ record }) {
             </Link>
           ))}
         </div>
-        <p className="text-xs bc-muted">Use a saved assessment or a fictional demo profile.</p>
+
       </Panel>
     </div>
   );

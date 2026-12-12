@@ -89,3 +89,5 @@ test("sidebar navigation keeps shell mounted and loads skeleton in content only"
     sidebar.getByRole("link", { name: "Negotiation assistant", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 });
+
+test("sidebar route changes reset only the content scroll",async({page})=>{await page.route("**/api/assessments",route=>route.fulfill({json:[]}));await page.setViewportSize({width:1280,height:700});await page.goto("/dashboard");await expect(page.getByTestId("borrower-dashboard")).toBeVisible();const main=page.locator("#borrower-workspace");await main.evaluate(el=>el.scrollTop=el.scrollHeight);await expect.poll(()=>main.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);await page.getByRole("complementary",{name:"Workspace navigation"}).getByRole("link",{name:"Loan document analyzer",exact:true}).click();await expect(page.getByRole("heading",{name:"Loan document analyzer",exact:true})).toBeVisible();await expect.poll(()=>main.evaluate(el=>el.scrollTop)).toBe(0);});

@@ -4,7 +4,7 @@ import { PageLoader, ConfirmDialog } from "../ui/Feedback";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useId, useRef, useState } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import {
   ArrowRight,
@@ -77,6 +77,7 @@ function NavigationLinks({ path, collapsed, close, admin = false, signedIn = fal
               <Link
                 key={item.href}
                 href={item.href}
+                scroll={false}
                 title={item.label}
                 aria-label={item.label}
                 aria-current={path === item.href ? "page" : undefined}
@@ -187,8 +188,8 @@ function Chrome({
     window.addEventListener("bc:session-expired", expired);
     return () => window.removeEventListener("bc:session-expired", expired);
   }, [auth, router]);
-  useEffect(() => {
-    if (contentRef.current) contentRef.current.scrollTop = 0;
+  useLayoutEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTo({top:0,left:0,behavior:"instant"});
   }, [path]);
 
   useEffect(() => {

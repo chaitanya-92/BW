@@ -256,3 +256,22 @@
     margin-bottom: 2px;
   }
 }
+
+/* Stable scroll container and resilient compact financial cards. */
+.bc-workspace-chrome > .bc-workspace {scroll-behavior:auto;overflow-anchor:none;scroll-padding-block:16px;container-type:inline-size;}
+.bc-workspace-chrome .bc-workspace-page {min-width:0;overflow-wrap:anywhere;}
+.bc-workspace-chrome .bc-page-head {margin-bottom:18px;}
+.bc-workspace-chrome .bc-panel {min-width:0;}
+.bc-workspace-chrome .bc-panel .overflow-x-auto {max-width:100%;min-width:0;}
+.bc-workspace-chrome .table :is(th,td){vertical-align:middle;}
+.bc-workspace-chrome .bc-field :is(.input,.textarea,.select){min-width:0;max-width:100%;}
+.bc-workspace-chrome .bc-profile-identity>div{min-width:0;overflow-wrap:anywhere;}
+.bd-offer-entry {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+.bc-workspace-chrome .bd-stat{grid-template-columns:23px minmax(0,1fr);align-items:start;gap:6px 10px;}
+.bc-workspace-chrome .bd-stat>strong{grid-column:2;font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:anywhere;}
+.bc-workspace-chrome .bd-main-grid{align-items:stretch;}
+.bd-main-grid>section{min-width:0;}
+.bd-dashboard .bd-empty .btn{margin-top:4px;}
+.bd-dashboard .bi-tool-grid .btn{white-space:normal;text-align:left;min-width:0;}
+@container (max-width:850px){.bc-workspace-chrome .bd-main-grid{grid-template-columns:minmax(0,1fr);}.bc-workspace-chrome .bd-calculator-fields{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (max-width:520px){.bc-workspace-chrome .bd-stats,.bc-workspace-chrome .bd-calculator-fields,.bc-workspace-chrome .bd-output-grid,.bc-workspace-chrome .bi-tool-grid,.bc-workspace-chrome .bi-offer-row{grid-template-columns:minmax(0,1fr);}.bd-offer-entry .bd-actions{width:100%;}.bd-offer-entry .bd-actions .btn{flex:1;}.bc-workspace-chrome .bc-panel{padding:14px;}}

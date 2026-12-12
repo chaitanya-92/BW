@@ -11,6 +11,7 @@ import {
   Calculator,
   ClipboardList,
   FileClock,
+  FileText,
   WalletCards,
   Scale,
   ShieldCheck,
@@ -23,10 +24,10 @@ import { motion } from "motion/react";
 import { useStudioMotion } from "../motion/StudioMotionPolicy.jsx";
 
 const shortcuts = [
-  { href: "/assessment", label: "New assessment", icon: ClipboardList },
-  { href: "/calculator", label: "Loan calculator", icon: Calculator },
-  { href: "/offers", label: "Review lender offer", icon: Scale },
   { href: "/personas", label: "Demo personas", icon: Users },
+  { href: "/reports", label: "My reports", icon: FileText },
+  { href: "/saved-offers", label: "Saved offers", icon: Scale },
+  { href: "/settings", label: "Settings", icon: CircleHelp },
 ];
 
 const metrics = [
@@ -195,12 +196,14 @@ export default function BorrowerDashboard() {
   >([]);
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [retry,setRetry]=useState(0);
   const [guest, setGuest] = useState(null);
   useEffect(() => {
     setGuest(guestResult());
   }, []);
   useEffect(() => {
     let live = true;
+    setLoading(true);
     api("assessments")
       .then((rows) => {
         if (live) {
@@ -208,14 +211,14 @@ export default function BorrowerDashboard() {
           setConnected(true);
         }
       })
-      .catch(() => {})
+      .catch(() => {if(live)setConnected(false);})
       .finally(() => {
         if (live) setLoading(false);
       });
     return () => {
       live = false;
     };
-  }, []);
+  }, [retry]);
   const latest = records[0];
   if (loading) return <ContentSkeleton heading label="Loading overview…" />;
   return (
@@ -242,15 +245,14 @@ export default function BorrowerDashboard() {
           </span>
           <div>
             <span className="bd-kicker">YOUR NEXT STEP</span>
-            <h2 id="bd-next-heading">Start your borrowing assessment</h2>
+            <h2 id="bd-next-heading">{latest?"Your latest borrowing assessment":"Start your borrowing assessment"}</h2>
             <p>
-              Build your financial profile to understand affordability, borrowing capacity and
-              repayment options.
+              {latest?"Review your saved results and explore repayment alternatives.":"Understand affordability, borrowing capacity and repayment options."}
             </p>
           </div>
         </div>
-        <Link href="/assessment" className="btn btn-primary">
-          Start assessment <ArrowRight size={16} />
+        <Link href={latest?"/results?id="+latest.id:"/assessment"} className="btn btn-primary">
+          {latest?"View results":"Start assessment"} <ArrowRight size={16} />
         </Link>
       </section>
 
@@ -281,7 +283,7 @@ export default function BorrowerDashboard() {
         ))}
       </section>
 
-      <DashboardIntelligence record={latest || guest} />
+      <section className="bc-panel bd-offer-entry" aria-label="Loan offer analysis"><div className="bd-next-content"><span className="bd-icon"><FileText size={23}/></span><div><h2>Compare your loan offers</h2><p className="text-xs bc-muted">Review up to five sanction letters, compare costs and explore negotiation targets.</p></div></div><div className="bd-actions"><Link href="/multi-offers" className="btn btn-outline">Enter offers</Link><Link href="/documents" className="btn btn-primary">Upload PDFs <ArrowRight size={15}/></Link></div></section>
       <div className="bd-main-grid">
         <QuickRepayment />
         <section className="bc-panel bd-panel" aria-labelledby="bd-progress-heading">
@@ -312,6 +314,7 @@ export default function BorrowerDashboard() {
         </section>
       </div>
 
+      <DashboardIntelligence record={latest || guest} />
       <div className="bd-main-grid">
         <section className="bc-panel bd-panel" aria-labelledby="bd-recent-heading">
           <div className="bd-section-heading">
@@ -342,12 +345,13 @@ export default function BorrowerDashboard() {
           ) : (
             <div className="bd-empty">
               <FileClock size={25} className="text-primary" aria-hidden="true" />
-              <strong>No connected assessment records</strong>
+              <strong>{connected?"No saved assessments yet":"Unable to load assessment records"}</strong>
               <p>
                 {connected
                   ? "Start an assessment to create your first record."
                   : "Check the backend connection to retrieve saved history."}
               </p>
+              {connected?<Link href="/assessment" className="btn btn-outline btn-sm">Create assessment</Link>:<button className="btn btn-outline btn-sm" onClick={()=>setRetry(v=>v+1)}>Retry</button>}
             </div>
           )}
         </section>
