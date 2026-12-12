@@ -1129,7 +1129,6 @@ export function DashboardIntelligence({ record }) {
     ["Stress simulator", "/stress", ShieldAlert],
     ["Negotiation assistant", "/negotiation", Scale],
     ["Readiness roadmap", "/roadmap", Route],
-
   ];
   return (
     <div className="bi-stack">
@@ -1146,7 +1145,6 @@ export function DashboardIntelligence({ record }) {
             </Link>
           ))}
         </div>
-
       </Panel>
     </div>
   );

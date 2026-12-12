@@ -189,7 +189,7 @@ function Chrome({
     return () => window.removeEventListener("bc:session-expired", expired);
   }, [auth, router]);
   useLayoutEffect(() => {
-    if (contentRef.current) contentRef.current.scrollTo({top:0,left:0,behavior:"instant"});
+    if (contentRef.current) contentRef.current.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [path]);
 
   useEffect(() => {

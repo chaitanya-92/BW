@@ -52,7 +52,7 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={ref}
-      className={"bc-confirm-dialog"+(wide?" bc-confirm-wide":"")}
+      className={"bc-confirm-dialog" + (wide ? " bc-confirm-wide" : "")}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       onCancel={(e) => {

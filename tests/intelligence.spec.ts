@@ -25,9 +25,7 @@ test("scenario controls use shared backend without saving", async ({ page }) => 
       residualAfterEmi: 17000,
     },
   };
-  await page.route("**/api/assessments", (route) =>
-    route.fulfill({ json: [] }),
-  );
+  await page.route("**/api/assessments", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/csrf", (route) => route.fulfill({ json: { csrfToken: "test" } }));
   await page.route("**/api/simulate", (route) => {
     const body = route.request().postDataJSON();

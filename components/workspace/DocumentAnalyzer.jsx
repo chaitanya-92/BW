@@ -169,8 +169,8 @@ export default function DocumentAnalyzer() {
   const current = docs.find((d) => d.id === selected);
   const ready = docs.filter((d) => d.status === "ready"),
     verified = ready.filter((d) => d.verified && validTerms(d.terms));
-  const candidates=ready.filter(d=>validTerms(d.terms));
-  const allReady=docs.length>0&&candidates.length===docs.length;
+  const candidates = ready.filter((d) => validTerms(d.terms));
+  const allReady = docs.length > 0 && candidates.length === docs.length;
   const equivalent = candidates.every(
     (d) =>
       Number(d.terms.amount) === Number(candidates[0]?.terms.amount) &&
@@ -274,7 +274,7 @@ export default function DocumentAnalyzer() {
           })),
         }),
       );
-      notify(candidates.length+" reviewed offers transferred.");
+      notify(candidates.length + " reviewed offers transferred.");
       router.push("/multi-offers");
     } catch {
       notify("Unable to transfer terms. Enter them manually.", "error");
@@ -402,12 +402,36 @@ export default function DocumentAnalyzer() {
             ))}
           </div>
         )}
-        {docs.length>0&&<div className="bc-doc-batch-actions">
-          <div><h2>Compare all loan offers</h2><p className="text-xs bc-muted">{candidates.length} of {docs.length} documents have complete comparison terms. {verified.length} individually reviewed.</p>
-          {!busy&&!allReady&&<p role="alert" className="text-sm">Correct incomplete terms or remove unreadable documents before transferring the batch.</p>}
-          {!equivalent&&<p role="alert" className="text-sm">All offers must have the same principal and tenure. Review the unmatched terms.</p>}</div>
-          <button type="button" className="btn btn-primary" disabled={busy||!allReady||!equivalent} onClick={()=>setConfirmation({type:"transfer"})}>Review & transfer all {docs.length} offer{docs.length===1?"":"s"}</button>
-        </div>}
+        {docs.length > 0 && (
+          <div className="bc-doc-batch-actions">
+            <div>
+              <h2>Compare all loan offers</h2>
+              <p className="text-xs bc-muted">
+                {candidates.length} of {docs.length} documents have complete comparison terms.{" "}
+                {verified.length} individually reviewed.
+              </p>
+              {!busy && !allReady && (
+                <p role="alert" className="text-sm">
+                  Correct incomplete terms or remove unreadable documents before transferring the
+                  batch.
+                </p>
+              )}
+              {!equivalent && (
+                <p role="alert" className="text-sm">
+                  All offers must have the same principal and tenure. Review the unmatched terms.
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busy || !allReady || !equivalent}
+              onClick={() => setConfirmation({ type: "transfer" })}
+            >
+              Review & transfer all {docs.length} offer{docs.length === 1 ? "" : "s"}
+            </button>
+          </div>
+        )}
         <details className="bc-doc-paste">
           <summary>Or paste offer text</summary>
           <label className="bc-field">
@@ -555,8 +579,35 @@ export default function DocumentAnalyzer() {
                 " documents, extracted terms and unsaved edits will be cleared. Your original files will remain on your device."
               : "Check the following extracted values against your original documents. Confirming means you have verified every listed offer, including fixed interest and all upfront charges. The current document review will close."
         }
-        details={confirmation?.type==="transfer"?<div className="overflow-x-auto"><table className="table table-sm"><thead><tr><th>Lender</th><th>Principal</th><th>Months</th><th>Rate</th><th>Fees</th></tr></thead><tbody>{candidates.map(d=><tr key={d.id}><td>{d.terms.name}</td><td>₹{Number(d.terms.amount).toLocaleString("en-IN")}</td><td>{d.terms.tenure}</td><td>{d.terms.rate}%</td><td>₹{Number(d.terms.fee).toLocaleString("en-IN")}</td></tr>)}</tbody></table></div>:null}
-        wide={confirmation?.type==="transfer"}
+        details={
+          confirmation?.type === "transfer" ? (
+            <div className="overflow-x-auto">
+              <table className="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Lender</th>
+                    <th>Principal</th>
+                    <th>Months</th>
+                    <th>Rate</th>
+                    <th>Fees</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {candidates.map((d) => (
+                    <tr key={d.id}>
+                      <td>{d.terms.name}</td>
+                      <td>₹{Number(d.terms.amount).toLocaleString("en-IN")}</td>
+                      <td>{d.terms.tenure}</td>
+                      <td>{d.terms.rate}%</td>
+                      <td>₹{Number(d.terms.fee).toLocaleString("en-IN")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null
+        }
+        wide={confirmation?.type === "transfer"}
         busy={busy}
         confirmLabel={
           confirmation?.type === "remove"
