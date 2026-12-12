@@ -57,12 +57,12 @@ def offer_apr(amount, rate, tenure, fee):
         else: high=mid
     return round((low+high)*600,2)
 
-def compare_terms(offers, amount, tenure, baseline):
+def compare_terms(offers, amount, tenure, baseline=None):
     rows=[]
     for offer in offers:
         rate,fee=offer["rate"],offer["fee"]
         payment=emi(amount,rate,tenure)
         rows.append({"name":offer["name"],"rate":rate,"apr":offer_apr(amount,rate,tenure,fee),"fee":fee,"emi":round(payment,2),
                      "interest":round(payment*tenure-amount,2),"total":round(payment*tenure+fee,2),
-                     "fitsSafeEmi":payment<=baseline["safeEmi"] and not baseline.get("explanation",{}).get("distressOverride",False)})
+                     "fitsSafeEmi":None if baseline is None else payment<=baseline["safeEmi"] and not baseline.get("explanation",{}).get("distressOverride",False)})
     return rows

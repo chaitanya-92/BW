@@ -60,6 +60,14 @@ class MultiInput(Source):
             raise serializers.ValidationError("Fees must be less than finite principal.")
         return data
 
+class SavedMultiInput(MultiInput):
+    def validate(self,data):
+        if "assessmentId" in data and "answers" in data:
+            raise serializers.ValidationError("Choose at most one borrower source.")
+        if not isfinite(data["amount"]) or any(o["fee"]>=data["amount"] for o in data["offers"]):
+            raise serializers.ValidationError("Fees must be less than finite principal.")
+        return data
+
 def source(request,data):
     if "assessmentId" in data:
         if not request.user.is_authenticated:
@@ -131,12 +139,17 @@ def saved_row(row):
 def comparisons(request):
     if request.method=="GET":
         return Response([saved_row(row) for row in OfferComparison.objects.filter(owner=request.user)[:100]])
-    s=MultiInput(data=request.data);s.is_valid(raise_exception=True)
+    s=SavedMultiInput(data=request.data);s.is_valid(raise_exception=True)
     data=s.validated_data
-    answers,rule,base=source(request,data)
+    if "assessmentId" in data or "answers" in data:
+        answers,rule,base=source(request,data)
+    else:
+        version,_=active_rules()
+        rule=RuleSet.objects.get(version=version)
+        base=None
     result=evaluate(data["offers"],data["amount"],data["tenure"],base)
     result["ruleVersion"]=rule.version
-    inputs={"amount":data["amount"],"tenure":data["tenure"],"offers":data["offers"],"source":"assessment" if "assessmentId" in data else "provided profile"}
+    inputs={"amount":data["amount"],"tenure":data["tenure"],"offers":data["offers"],"source":"assessment" if "assessmentId" in data else "provided profile" if "answers" in data else "cost only"}
     ids=request.data.get("documentIds",[])
     if not isinstance(ids,list) or len(ids)>5 or any(type(pk) is not int or pk<1 for pk in ids):
         return Response({"detail":"Invalid document references."},status=400)

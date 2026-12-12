@@ -76,7 +76,7 @@ function SavedComparisonGroups() {
                 <th>Comparison</th>
                 <th>Amount</th>
                 <th>Offers</th>
-                <th>Best modeled fit</th>
+                <th>Comparison outcome</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -92,7 +92,7 @@ function SavedComparisonGroups() {
                   <td>{currency(row.result.amount)}</td>
                   <td>{row.result.offers.length}</td>
                   <td>
-                    {row.result.offers.find((o) => o.offerId === row.result.bestOfferId)?.name ||
+                    {row.result.mode==="cost_only"?"Lowest cost: ":""}{row.result.offers.find((o) => o.offerId === row.result.bestOfferId)?.name ||
                       "No suitable offer"}
                   </td>
                   <td>

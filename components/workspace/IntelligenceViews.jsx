@@ -657,19 +657,19 @@ function HealthOrAdvice({ mode }) {
 }
 function MultiOffers() {
   const source = useSource();
-  const [amount, setAmount] = useState("300000"),
-    [tenure, setTenure] = useState("36");
+  const [assessmentId,setAssessmentId]=useState("");
+  const [amount, setAmount] = useState(""),
+    [tenure, setTenure] = useState("");
   const [offers, setOffers] = useState([
-    { name: "Offer A", rate: "12", fee: "3000" },
-    { name: "Offer B", rate: "14", fee: "0" },
+    { name: "", rate: "", fee: "" },
+    { name: "", rate: "", fee: "" },
   ]);
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [ai, setAi] = useState(null),
     [aiBusy, setAiBusy] = useState(false),
-    [consent, setConsent] = useState(false),
-    [fictional, setFictional] = useState(false);
+    [consent, setConsent] = useState(false);
   const locked = busy || aiBusy;
   const [imported, setImported] = useState(null);
   const [savedId, setSavedId] = useState(null),
@@ -735,17 +735,9 @@ function MultiOffers() {
           ? [...incoming.offers, { name: "Offer 2", rate: "", fee: "" }]
           : incoming.offers,
       );
-      setFictional(false);
       clear();
     } catch {}
   }, []);
-  useEffect(() => {
-    if (source.record && !savedId && !restoring) {
-      setAmount(String(imported?.amount ?? source.record.answers.amount));
-      setTenure(String(imported?.tenure ?? source.record.answers.tenure));
-      clear();
-    }
-  }, [source.record, imported, restoring]);
   async function importLibrary() {
     setBusy(true);
     try {
@@ -777,7 +769,6 @@ function MultiOffers() {
       setOffers(incoming.offers);
       setAmount(String(incoming.amount));
       setTenure(String(incoming.tenure));
-      setFictional(false);
       notify("Saved documents imported.");
     } catch (e) {
       notify(e.message, "error");
@@ -791,7 +782,7 @@ function MultiOffers() {
   }
   function payload() {
     return {
-      ...sourcePayload(source.record),
+      ...(assessmentId?{assessmentId:Number(assessmentId)}:{}),
       amount,
       tenure,
       offers,
@@ -800,10 +791,6 @@ function MultiOffers() {
   }
   async function runComparison(e) {
     e.preventDefault();
-    if (!source.record) {
-      notify("Select a borrower assessment or demo profile first.", "error");
-      return;
-    }
     setBusy(true);
     clear();
     try {
@@ -819,27 +806,6 @@ function MultiOffers() {
     } finally {
       setBusy(false);
     }
-  }
-  function loadFive() {
-    setImported(null);
-    source.setRecord({ answers: demo, demo: true });
-    setAmount("450000");
-    setTenure("36");
-    // Profile and shared terms are identical; these names are fictional.
-    setOffers([
-      { name: "Demo lender A", rate: "11.5", fee: "6000" },
-      { name: "Demo lender B", rate: "12", fee: "0" },
-      { name: "Demo lender C", rate: "13.5", fee: "3000" },
-      { name: "Demo lender D", rate: "15.5", fee: "4500" },
-      { name: "Demo lender E", rate: "18", fee: "8000" },
-    ]);
-    setFictional(true);
-    clear();
-  }
-  // Use a consistent fictional borrower, amount and tenure across every quote.
-  function demoFive() {
-    loadFive();
-    source.setRecord({ answers: { ...demo, amount: 450000, tenure: 36 }, demo: true });
   }
   async function explain() {
     setAiBusy(true);
@@ -866,6 +832,7 @@ function MultiOffers() {
   }
   if (restoring) return <ContentSkeleton kind="cards" label="Loading comparison…" />;
   const best = data?.offers.find((o) => o.offerId === data.bestOfferId);
+  const costOnly=data?.mode==="cost_only";
   return (
     <div className="bi-stack">
       <Panel>
@@ -888,14 +855,7 @@ function MultiOffers() {
             >
               Import reviewed PDFs
             </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={locked || source.loading}
-              onClick={demoFive}
-            >
-              Load 5 demo offers
-            </button>
+
           </div>
         </div>
         {savedId && (
@@ -911,16 +871,13 @@ function MultiOffers() {
         )}
         {imported && (
           <p className="bc-notice">
-            Verified document terms imported. Select your assessment or load a demo profile before
-            comparing.{" "}
+            Verified document terms imported. Compare costs directly, or select an assessment for affordability.{" "}
             <Link className="link" href="/documents">
               Review more documents
             </Link>
           </p>
         )}
-        {fictional && (
-          <p className="bc-notice">Fictional demonstration offers — not real lender quotes.</p>
-        )}
+
       </Panel>
       <Panel>
         <div className="flex flex-wrap justify-between gap-2">
@@ -943,26 +900,12 @@ function MultiOffers() {
           </a>
         ))}
       </Panel>
+      {!savedId && <Panel>
+        <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Affordability check (optional)</h2><p className="text-xs bc-muted">Compare costs directly or select a saved assessment to check repayment capacity.</p></div><div className="flex flex-wrap items-end gap-2"><label className="bc-field">Borrower assessment<select className="select" disabled={locked||source.loading} value={assessmentId} onChange={e=>{setAssessmentId(e.target.value);clear();}}><option value="">Cost comparison only</option>{source.records.map(row=><option key={row.id} value={row.id}>Assessment #{row.id} · {currency(row.answers.amount)}</option>)}</select></label><Link className="btn btn-outline btn-sm" href="/assessment">New assessment</Link></div></div>
+      </Panel>}
       {!savedId && (
-        <fieldset disabled={locked} className="bi-stack">
-          <SourceBar
-            {...source}
-            setRecord={(record) => {
-              clear();
-              source.setRecord(record);
-            }}
-          />
-        </fieldset>
-      )}
-      {!savedId && !source.loading && (
         <Panel>
           <h2>Enter lender quotes</h2>
-          {!source.record && (
-            <p className="bc-notice">
-              Select a saved assessment or load the fictional demo profile above before calculating
-              affordability.
-            </p>
-          )}
           <p className="text-xs bc-muted">
             Use the same principal and tenure for all offers. Enter annual fixed interest and all
             known upfront fees.
@@ -1046,32 +989,17 @@ function MultiOffers() {
                   onClick={() => {
                     setOffers((old) => [
                       ...old,
-                      { name: "Offer " + (old.length + 1), rate: "12", fee: "0" },
+                      { name: "", rate: "", fee: "" },
                     ]);
                     clear();
                   }}
                 >
                   Add lender
                 </button>
-                <button className="btn btn-primary btn-sm" disabled={locked || !source.record}>
+                <button className="btn btn-primary btn-sm" disabled={locked}>
                   {busy ? "Comparing…" : "Compare lenders"}
                 </button>
-                {fictional && (
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => {
-                      setFictional(false);
-                      setOffers([
-                        { name: "Offer A", rate: "", fee: "" },
-                        { name: "Offer B", rate: "", fee: "" },
-                      ]);
-                      clear();
-                    }}
-                  >
-                    Clear fictional quotes
-                  </button>
-                )}
+
               </div>
             </fieldset>
             <ErrorBox error={error} />
@@ -1084,13 +1012,13 @@ function MultiOffers() {
           <div className="bi-offer-hero">
             <div>
               <p className="text-xs bc-muted">
-                {best
+                {costOnly?"Lowest total borrowing cost":best
                   ? "Lowest modeled cost among affordable offers"
                   : "No offer fits the modeled safety limit"}
               </p>
               <h2>{best ? best.name : "No suitable offer"}</h2>
               <p className="text-sm">
-                {best
+                {costOnly?"Affordability has not been assessed. Check repayment capacity before accepting.":best
                   ? "Review written loan terms before accepting."
                   : data.distress
                     ? "Distress override triggered. Consider repayment assistance, not additional borrowing."
@@ -1099,7 +1027,7 @@ function MultiOffers() {
             </div>
             <div>
               <p className="text-xs bc-muted">Safe EMI ceiling</p>
-              <strong>{currency(data.safeEmi)}</strong>
+              <strong>{costOnly?"Not assessed":currency(data.safeEmi)}</strong>
             </div>
             {best && (
               <div>
@@ -1138,7 +1066,7 @@ function MultiOffers() {
                         {o.rank ?? i + 1}. {o.name}
                       </strong>
                       {o.offerId === data.bestOfferId && (
-                        <small className="block">Best modeled fit</small>
+                        <small className="block">{costOnly?"Lowest cost":"Best modeled fit"}</small>
                       )}
                     </td>
                     <td>{o.rate}%</td>
@@ -1148,7 +1076,7 @@ function MultiOffers() {
                     <td>{currency(o.fee)}</td>
                     <td>{currency(o.total)}</td>
                     <td>
-                      {o.fitsSafeEmi ? "Within ceiling" : "Outside ceiling or distress flagged"}
+                      {costOnly?"Not assessed":o.fitsSafeEmi ? "Within ceiling" : "Outside ceiling or distress flagged"}
                     </td>
                   </tr>
                 ))}
@@ -1159,7 +1087,7 @@ function MultiOffers() {
           <div className="bi-stack">
             <h2>Negotiation desk</h2>
             <p className="text-xs bc-muted">
-              Ask each lender to match the lower modeled rate and lowest entered fee. Targets are
+              Ask each lender to match a competitive quoted rate and lowest entered fee. Targets are
               hypothetical; lender acceptance is not predicted.
             </p>
             <div className="bi-negotiation-grid">
@@ -1189,7 +1117,7 @@ function MultiOffers() {
                       </div>
                     </div>
                     <p className="text-xs bc-muted">
-                      {o.negotiation.fits
+                      {costOnly?"Affordability not assessed.":o.negotiation.fits
                         ? "Target EMI fits modeled ceiling."
                         : "Target still fails affordability or distress check."}
                     </p>
